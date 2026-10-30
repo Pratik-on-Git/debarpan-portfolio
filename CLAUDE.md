@@ -1,0 +1,128 @@
+@AGENTS.md
+
+# Debarpan Portfolio — project guide
+
+Client portfolio for **Debarpan** (designer + rapper) with a private admin portal
+that only the owner can sign in to. Built by the same team as EnergyFlow
+(`../EnergyFlow`) and deliberately follows its file structure, naming and API
+conventions — check EnergyFlow's `MASTER_DOCUMENTATION.md` when unsure how
+something "should" look, then adapt it to TypeScript + Next 16.
+
+## Scope (current)
+
+- Public pages: **/designer**, **/rapper**, **/contact** (`/` → 307 → `/designer`, set in `next.config.ts` until a real home page exists).
+- Admin portal: **/admin/dashboard**, **/admin/leads**, **/admin/leads/details/[id]**, **/admin/trash?trashof=leads**, **/admin/settings**.
+- Only feature with data: **contact-form leads**. Page copy lives in `lib/content/*.ts` (marked `TODO(content)`).
+- **Designer page is built from the Figma design** (see Design system). Still missing from the client: experience details for Graphe / Sconto / Quatred Arts, Hibiscus District phone screenshots (+ more showcase slides), the macOS wallpaper, and descriptions/links for the desktop projects (only Flexworx has copy, and it's the Hibiscus text placeholder from the design).
+- **Rapper page** still uses the generic pre-design layout (`PageHero`/`Section`/`ContentPending`) — waiting on its Figma.
+
+## Stack — and what's different from EnergyFlow
+
+- **Next 16.4** (App Router, Turbopack). Read `node_modules/next/dist/docs/` before using an API. Key differences from EnergyFlow (Next 15):
+  - `middleware.js` → **`proxy.ts`** (export `proxy`, Node runtime).
+  - **Cache Components + Partial Prefetching are ON.** Any `cookies()`, `headers()`, `searchParams`, `params`, `usePathname()`/`useSearchParams()`, `Date.now()` or DB read must sit behind `<Suspense>` or a `"use cache"` scope, or the build fails ("blocking route"). Pattern used: static server `page.tsx` → client component inside `<Suspense>`.
+  - `revalidateTag(tag, profile)` needs 2 args; `updateTag` for read-your-writes.
+  - Admin GET route handlers call `connection()` (inside `requireAdmin`) so they're never prerendered; `catchError` calls `unstable_rethrow` so Next's control-flow errors aren't swallowed.
+- **TypeScript strict** (EnergyFlow is JS). React 19.3, Tailwind v4, shadcn **base-vega** style = **Base UI** primitives (no `asChild`; use `render` prop, or `buttonVariants()` on a `<Link>`). `cn` comes from the `cn` package.
+- **Geist** (sans) + **Geist Mono** everywhere, via `next/font/google` in `app/layout.tsx` → `--font-geist-*` → mapped to `font-sans`/`font-mono` in `app/globals.css`. Don't add other fonts.
+- MongoDB + **Mongoose 9** (pre hooks have no `next`; use `returnDocument: "after"`, not `new: true`; filter type is `QueryFilter`). **Zod 4** (`z.email()`, `{ error: "…" }`, `z.iso.datetime()`), `@hookform/resolvers` 6, react-hook-form, TanStack Query (admin only), sonner, Nodemailer 10, jose, bcryptjs.
+- `package.json` has `"type": "module"`. Node ≥ 22.18 (scripts/tests use Node's built-in TS type stripping).
+
+## Structure (EnergyFlow layout)
+
+```text
+app/
+  layout.tsx, globals.css, not-found.tsx, error.tsx, robots.ts, sitemap.ts
+  (root)/(website)/{designer,rapper,contact}/page.tsx + layout.tsx (Header/Footer)
+  (root)/(admin)/admin/{dashboard,leads,leads/details/[id],trash,settings,[...missing]}/page.tsx + layout.tsx + not-found.tsx
+  (root)/auth/login/page.tsx + layout.tsx           ← no register / forgot-password, by design
+  api/auth/{login,verify-otp,resend-otp,logout,logout-all,me,change-password}/route.ts
+  api/lead/route.ts (GET admin list · POST public form), get/[id], update, mark-read, delete, export, stats
+components/ui/                      shadcn primitives (+ native-select.tsx)
+components/Application/Website/     Header(+HeaderNav), Footer, portfolio/ (Section, SectionHeader, PageHero, ContactCta, ContentPending, NotFoundContent), contact/ContactForm
+components/Application/Admin/       AdminShell, AdminProviders, PageHeader, AdminEmptyState, ConfirmDialog, TrashView, leads/*, dashboard/*, settings/*
+components/Application/Auth/        LoginFlow
+email/                              _shared.ts + one template per file (adminOtp, leadNotification, passwordChanged)
+hooks/                              useDebounce, useUnsavedChanges
+lib/                                helpers/config; lib/services/* = server-only data access; lib/content/* = page copy
+models/                             Admin.model.ts, AdminOtp.model.ts, Lead.model.ts
+routes/                             WebsiteRoute.ts, AdminPanelRoute.ts (path constants — never hardcode paths)
+scripts/admin.mts                   owner account CLI
+tests/*.test.ts                     node:test on pure lib modules
+proxy.ts
+```
+
+## Design system (from the client's Figma "HOME" frame, 1280px wide)
+
+- Canvas `#EBEBEB`; rounded section cards `#E5E5E5`, radius 50px (28px on phones), 1180px wide inside a 1280px frame with 50px gutters (`max-w-[1280px] px-4 sm:px-[50px]`). Gap between cards 75px.
+- Colours are Tailwind tokens in `app/globals.css` → `bg-pf-canvas`, `bg-pf-card`, `bg-pf-band`, `bg-pf-stone`, `text-pf-cream`, `bg-pf-screen`, `bg-pf-panel`, `bg-pf-tabs`, `text-pf-umber`, `text-pf-body`, `bg-pf-night`, `text-pf-mint`, `bg-pf-finder`, `bg-pf-pill`. Use these, not raw hex, for new sections.
+- Type: Geist everywhere. Display headlines 51.66px / line-height 1.15 / tracking −0.05em (`text-[clamp(2rem,4.38cqw,3.23rem)] leading-[1.15] tracking-[-0.05em]`); body 14–16px tracking −0.015em. `font-accent` (Funnel Display) is only for the gradient "Beautifully." accent.
+- Sizing: each card is an `@container`; positions/sizes copied from Figma are expressed in `cqw` (px ÷ 1180 or ÷ 1280 × 100) so the composition scales instead of breaking at breakpoints. Phones get a stacked layout via `md:` overrides.
+- Header (all public pages) is **sticky** with a progressive blur: a `::before` layer (`backdrop-blur-md` + 70% canvas tint) masked solid behind the content and faded across the bottom padding. The header is `pointer-events-none` with `pointer-events-auto` on its controls, so the see-through faded strip never blocks clicks; `[id]` anchors use `scroll-margin-top: 10rem` to clear it. Contents: name + email · pill nav (black active capsule) · "Grid Off/On" toggle that overlays the layout grid (`lib/gridOverlay.ts`, `useSyncExternalStore` + localStorage, synced across tabs).
+- Designer page = `components/Application/Website/designer/*`: `DesignerHero` (CSS foldable bezel `DeviceFrame`, `Portrait`, `StatusCluster`, ARIA `ExperienceTabs`), `InterfaceShowcase` (carousel: buttons, dots, ←/→, swipe; no autoplay; controls hide with one slide), `ShowTime` (macOS desktop; folders are a radio group that drives the copy; double-click/Enter opens `href`). Device/phone/laptop frames are drawn in CSS; images are optional with designed fallbacks.
+- **Live mock-up clocks** (device status bar, phone status bars, Mac menu bar) use `<LiveClock format fallback timeZone />` (`components/Application/Website/LiveClock.tsx`). One shared minute timer in `lib/liveClock.ts` (`useSyncExternalStore`): server/hydration render the design's static fallback (no `Date` on the server — Cache Components), then the real time; re-aligned to each minute boundary, catches up on tab visibility/focus, stops when no clock is mounted. Formats in `lib/clockFormat.ts` (`status` "9:41", `menuTime` "9:41 AM", `menuDate` "Mon Jun 22"; tested). `DESIGNER_CONTENT.clock.timeZone`: undefined = visitor's local time, or an IANA zone like "Asia/Kolkata" for Debarpan's time; invalid zones fall back.
+- Images live in `public/img/<section>/` (portrait: `public/img/profile/profile.png`, 576×620 = 3× the tile). `next/image` in Next 16 uses `preload`, not the deprecated `priority`.
+
+## Smooth scrolling (Lenis 1.3.27)
+
+- One global instance: `components/Application/LenisProvider.tsx` (`<ReactLenis root>` in `app/layout.tsx`, so portfolio, auth and admin). Read it with `useLenis()`; for programmatic scrolling use `lenis.scrollTo(target)` — never `scrollTo({ behavior: "smooth" })` or CSS `scroll-behavior: smooth`.
+- Options (module constant; the React adapter rebuilds the instance if options change): `autoRaf`, `anchors` (honours `scroll-margin-top`, so the global `[id] { scroll-margin-top: 10rem }` clears the sticky header), `allowNestedScroll` (sidebar, sheets, dialogs, tables, textareas scroll natively), `stopInertiaOnNavigate`, `respectReducedMotion`, `syncTouch: false` (touch stays native), `autoToggle: false`.
+- **Overlays:** `ScrollLockSync` watches `<html>`/`<body>` and pauses Lenis whenever anything locks page scroll (Base UI sets `overflow-y: hidden` on `<html>`), resuming when it unlocks. Chosen over `autoToggle`, which needs `transition-behavior` (Safari ≥ 17.4/Firefox ≥ 129) and writes inline `overflow` that fights Base UI's lock.
+- **Navigation:** `RouteSync` drops an in-flight glide on pathname change (layout effect, before paint) and on `popstate`, so Next's scroll-to-top and the browser's back/forward restoration win. Query-only changes are untouched.
+- **Same-page `#hash` links must be plain `<a>`** (see `CtaLink` in `PageHero`), not `<Link>` — Next's own instant hash scroll would fight the glide. Skip-link targets (`main#main-content`, `main#admin-content`) have `tabIndex={-1}`.
+- Lenis CSS lives in `app/globals.css` (copied from `lenis/dist/lenis.css`, minus the `.lenis-stopped { overflow: clip }` self-lock and the autoToggle transition — keep in sync on upgrades). Lenis sets `html { height: auto }`, so full-height layouts use `min-h-svh`, not `min-h-full`.
+- Scrollable areas that must never be smoothed can opt out with `data-lenis-prevent` (or `-wheel`/`-touch`/`-vertical`/`-horizontal`).
+- Verified end to end (19 checks: glide, overlay pause/resume, mid-glide link/back navigation, anchors + header offset + hash + focus, reduced motion, nested scroll, short pages, phone overflow, console) — see Visual verification for the method.
+
+## Visual verification
+
+Pixel work is checked against the Figma by screenshotting a production build: `NEXT_DIST_DIR=.next-check npx next build && NEXT_DIST_DIR=.next-check npx next start -p 3456`, then `puppeteer-core` with the installed Chrome (installed in the session scratchpad, not the project) at 1280px and at 390px with `isMobile` (plain `chrome --headless --window-size` can't go below ~500px wide). The script also reports any element wider than the viewport. On Windows, stopping the background `npx next start` task leaves the node child running: free the port by killing the PID whose command line is `next … start -p 3456`.
+
+## Conventions
+
+- Naming: components PascalCase `.tsx`; Next special files lowercase; models `Name.model.ts` exporting `NameModel` via `mongoose.models.X || mongoose.model(...)`; hooks `useX.ts`; emails camelCase functions returning HTML built from `email/_shared.ts` (always `esc()` user input).
+- Routes: constants in `routes/*`. Admin: `ADMIN_<ENTITY>_SHOW / _DETAILS(id)`, trash `ADMIN_TRASH_OF(entity)`. New admin page → add constant + `lib/adminSidebarMenu.ts` entry.
+- **API route recipe**: `const guard = await requireAdmin(request); if (!guard.ok) return guard.res` → `connectDB()` → Zod `safeParse` (`validationError(error)` returns `{fields}`) → work → `response(success, status, message, data)`; `catch → catchError(error, "friendly message")`. HTTP status always equals `statusCode` (unlike EnergyFlow). Public mutations: `isSameOrigin` + `rateLimit`.
+- Resource layout mirrors EnergyFlow: `route.ts` (list), `get/[id]`, `update`, `delete` (PUT `SD` trash / `RSD` restore, DELETE `PD` — **only already-trashed rows**), `export`.
+- Soft delete via `deletedAt` (null = live). Escape regex input with `escapeRegex`. Status/notes edits use optimistic concurrency on `updatedAt` (409 → "Reload latest (discard edits)"). Read-state and trash changes use `timestamps: false` so they don't trigger false conflicts.
+- Shared vocabularies (inquiry types, statuses, limits) live **only** in `lib/leadConfig.ts`; schemas **only** in `lib/zodSchema.ts` (used by client and server).
+- Pure modules (`leadConfig`, `zodSchema`, `safeRedirect`, `csv`, `passwordPolicy`, `generateTicketId`, `format`) use relative `./x.ts` imports so `node --test` can load them; everything else uses `@/`.
+- Client fetches go through `lib/apiClient.ts` (`apiFetch` public, `adminFetch` admin — on 401 it clears the cookie and redirects to sign-in with a callback). Admin query keys in `lib/adminQueries.ts`; invalidate those keys after mutations.
+- Comments explain *why*, in full sentences, like EnergyFlow. 4-space indent, double quotes, no semicolons.
+
+## Admin authentication (single owner)
+
+- Sign-in = **password → 6-digit code emailed to the owner** → session.
+  - Step 1 (`/api/auth/login`) only succeeds for the email in **`ADMIN_EMAIL`**; any other email gets the same "Incorrect email or password" (bcrypt runs against a dummy hash, so timing matches). It sets a signed **challenge cookie** (10 min, path `/api/auth`).
+  - Step 2 (`/api/auth/verify-otp`) requires that cookie — knowing the email is never enough (fixes EnergyFlow's reset-without-OTP hole). Code stored as HMAC bound to the challenge; 5 attempts; consumed atomically; resend has 30 s cooldown, max 3.
+  - Session: HS256 JWT (`AUTH_SECRET`) in httpOnly, SameSite=Strict cookie (`__Host-dp_admin` in prod), 12 h. Carries `sessionVersion`; bumping it (password change, "sign out everywhere", CLI) revokes all sessions.
+- Two layers: `proxy.ts` = optimistic signature check + redirects (no DB). **`requireAdmin()` in `lib/authentication.ts` = the real check** (DB: account exists, email still equals ADMIN_EMAIL, sessionVersion matches) + same-origin check on mutations. Every admin API route must call it.
+- Lockout: 10 wrong passwords → 15 min lock (in DB, survives restarts). Per-IP throttles are in-memory (reset on restart, per instance) — acceptable here, same caveat as EnergyFlow.
+- Post-login redirect only accepts `/admin…` paths (`lib/safeRedirect.ts`) — fixes EnergyFlow's open redirect.
+- No public sign-up / forgot-password. Account management: `npm run admin -- create | reset-password | set-email | unlock | sign-out-all | status` (needs DB access = trust boundary; refuses a second admin).
+- Without SMTP in **development**, sign-in codes are printed to the server console. In **production** a failed send returns 503 (no code is created) — SMTP must work or the owner can't sign in.
+
+## Leads (contact form)
+
+- Public `POST /api/lead`: same-origin only, ≤16 KB body, 5 per IP / 10 min, Zod-cleaned (control/zero-width chars stripped, whitespace collapsed, email lowercased, name must contain a letter in any script), honeypot `website` + `elapsedMs < 2.5 s` → fake success (no write), duplicate (same email + message within 10 min) → returns the original `DP-XXXXXXXX` ref. Owner alert email sent with `after()` (never delays/fails the visitor) with Reply-To = visitor; outcome stored in `notifiedAt` / `notifyError` and shown on the lead page.
+- Form UX: draft kept in sessionStorage, `?for=designer|rapper` pre-selects the topic, server field errors mapped inline, reference shown on success.
+- Admin list: URL-synced search/filters/sort/page (server clamps out-of-range pages), per-page selection (dropped when the page or filters change), bulk read/unread/trash/restore/delete forever, CSV export (selected or filtered, ≤5000 rows, formula-injection safe, UTF-8 BOM), 60 s polling + refetch on focus, unread badge in sidebar.
+- Lead page: auto-marks read, status pipeline (New → Contacted → In discussion → Booked / Closed) with history, private notes (≤4000), unsaved-changes guard, conflict detection, reply/call/WhatsApp (+91 for bare Indian mobiles), trash/restore/purge.
+
+## Commands
+
+- `npm run dev` · `npm run build` · `npm run lint` · `npm run typecheck` · `npm test`
+- Build beside a running dev server: `NEXT_DIST_DIR=.next-check npx next build` (PowerShell: `$env:NEXT_DIST_DIR='.next-check'; npm run build`). ESLint/gitignore already ignore `.next-*`.
+- First run: copy `.env.example` → `.env.local` (or `.env`), fill it in, then `npm run admin -- create`.
+
+## Env vars (see `.env.example`)
+
+`NEXT_PUBLIC_SITE_URL`, `MONGODB_URI`, `MONGODB_DB_NAME`, `ADMIN_EMAIL`, `AUTH_SECRET` (≥32 chars; rotating it signs everyone out), `NODEMAILER_HOST/PORT/EMAIL/PASSWORD`, `LEAD_NOTIFICATION_EMAIL` (comma list; falls back to ADMIN_EMAIL).
+
+## Open items / decisions to revisit
+
+- Real content + images for Designer/Rapper (`lib/content/*`, `lib/site.ts` name/socials). Remote images need `images.remotePatterns` **and** CSP `img-src`; embeds (YouTube/Spotify) need CSP `frame-src` in `next.config.ts`.
+- Whether `/` should become a real landing page instead of redirecting to `/designer`.
+- No visitor auto-reply email (client chose owner-only alerts). Template pattern exists if wanted later.
+- If deployed on serverless with heavy abuse, move rate limits to a shared store (Upstash/Redis or Mongo TTL).
+- Keep this file updated as features land.
