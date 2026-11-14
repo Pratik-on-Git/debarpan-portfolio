@@ -86,8 +86,7 @@ test("password change enforces policy, confirmation and a new value", () => {
 })
 
 test("company is optional, one line and length-limited", () => {
-    const result = leadSubmitSchema.safeParse({ ...valid, company: "  Hibiscus
-  District  " })
+    const result = leadSubmitSchema.safeParse({ ...valid, company: "  Hibiscus\n  District  " })
     assert.ok(result.success)
     assert.equal(result.data.company, "Hibiscus District")
     assert.equal(leadSubmitSchema.safeParse({ ...valid, company: "x".repeat(121) }).success, false)
