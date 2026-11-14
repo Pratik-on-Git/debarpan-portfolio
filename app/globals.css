@@ -14,22 +14,24 @@
   /* Display accent from the design ("Beautifully.") — use sparingly. */
   --font-accent: var(--font-funnel-display), var(--font-geist-sans), sans-serif;
 
-  /* Portfolio palette (Figma "HOME" frame). */
-  --color-pf-canvas: #ebebeb;      /* page background */
-  --color-pf-card: #e5e5e5;        /* rounded section cards */
-  --color-pf-band: #dfdfdf;        /* top band of the hero card */
-  --color-pf-pill: #f9f7f2;        /* nav pill */
-  --color-pf-stone: #6c6456;       /* active tab, grid toggle */
-  --color-pf-cream: #fffce1;       /* text on stone */
-  --color-pf-screen: #ede9e6;      /* device screen */
+  /* Portfolio palette (Figma "HOME — Apple style" frame, dark). */
+  --color-pf-canvas: #000000;      /* page background */
+  --color-pf-stage: #060606;       /* hero band, "closer look" / layer stages */
+  --color-pf-card: #121212;        /* project & about cards */
+  --color-pf-panel: #1a1a1a;       /* experience panel inside the device */
+  --color-pf-pill: #161616;        /* nav pill, tags, footer chips */
+  --color-pf-raised: #212121;      /* active nav item / tab */
+  --color-pf-line: #2b2b2b;        /* card borders, dividers */
+  --color-pf-edge: #3a3a3c;        /* ghost buttons, leaders */
+  --color-pf-stone: #6c6456;       /* grid toggle knob */
+  --color-pf-cream: #fffce1;       /* text on buttons, role & dates */
+  --color-pf-ink: #f5f5f7;         /* headlines */
+  --color-pf-soft: #a1a1a6;        /* callout copy, tags */
+  --color-pf-muted: #86868b;       /* body copy */
+  --color-pf-subtle: #6e6e73;      /* secondary copy */
+  --color-pf-dim: #7c7c7c;         /* labels, inactive nav */
+  --color-pf-lilac: #bcc0ff;       /* eyebrows, text links */
   --color-pf-photo: #dad6d5;       /* portrait tile */
-  --color-pf-panel: #cdc8c4;       /* experience panel */
-  --color-pf-tabs: #ded9d6;        /* tab track */
-  --color-pf-umber: #332d22;       /* role & dates */
-  --color-pf-body: #2d2d2d;        /* body copy on light cards */
-  --color-pf-night: #000d08;       /* "show time" band */
-  --color-pf-mint: #b4e2dc;        /* headline on the dark band */
-  --color-pf-finder: #295bcf;      /* macOS selection */
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -163,6 +165,28 @@
   [id] {
     scroll-margin-top: 10rem;
   }
+}
+
+/* ── Portfolio utilities ──────────────────────────────────────────── */
+/* Primary pill ("View Project", "Hire me", "Start a project"). */
+@utility pf-button-gradient {
+  background-image: linear-gradient(90deg, #4a48c2 0%, #8a88d3 100%);
+}
+/* Gradient type ("Beautifully.", stats, "feel effortless."). */
+@utility pf-text-gradient {
+  background-image: linear-gradient(90deg, #667cff 0%, #885bff 65%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* The public site is dark (black canvas). The page root follows it so
+   overscroll / rubber-banding and native scrollbars match, while the admin
+   portal and sign-in keep the light theme. */
+html:has([data-site="portfolio"]) {
+  background-color: var(--color-pf-canvas);
+  color-scheme: dark;
 }
 
 /* ── Lenis (smooth scroll) ───────────────────────────────────────────

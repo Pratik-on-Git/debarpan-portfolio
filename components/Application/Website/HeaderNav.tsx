@@ -23,12 +23,13 @@ function LiveNav() {
     return <NavPill pathname={usePathname()} />
 }
 
-// Three equal segments in a cream pill; the active one is a black capsule.
-// Fits phones too (≥ 320px), so there's no separate mobile menu.
+// Three equal segments in a dark pill (#161616); the active one is a raised
+// #212121 capsule in cream. Fits phones too (≥ 320px), so there's no separate
+// mobile menu.
 function NavPill({ pathname }: { pathname: string | null }) {
     return (
-        <nav aria-label="Main" className="w-full lg:w-[30.4rem]">
-            <ul className="grid h-12 grid-cols-3 rounded-full bg-pf-pill p-1 shadow-[0_1px_0_rgba(0,0,0,0.03)] sm:h-14">
+        <nav aria-label="Main" className="w-full lg:w-[30.6rem]">
+            <ul className="grid h-12 grid-cols-3 rounded-full bg-pf-pill p-1 sm:h-14">
                 {NAV.map((item) => {
                     const active = isActive(pathname, item.href)
                     return (
@@ -37,9 +38,9 @@ function NavPill({ pathname }: { pathname: string | null }) {
                                 href={item.href}
                                 aria-current={active ? "page" : undefined}
                                 className={cn(
-                                    "flex flex-1 items-center justify-center rounded-full text-[15px] tracking-[-0.01em] text-[#1f1f1f] transition-colors duration-200 sm:text-base",
-                                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black",
-                                    active ? "bg-black text-white" : "hover:bg-black/[0.05]"
+                                    "flex flex-1 items-center justify-center rounded-full text-[15px] transition-colors duration-200 sm:text-base",
+                                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pf-lilac",
+                                    active ? "bg-pf-raised font-medium text-pf-cream" : "text-pf-dim hover:text-pf-cream"
                                 )}
                             >
                                 {item.label}

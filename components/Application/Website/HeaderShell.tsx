@@ -12,9 +12,9 @@ import useScrollHeader from "@/hooks/useScrollHeader"
 // Everything animates with transform/opacity only. The header's box never
 // changes size, so the page below never shifts while it morphs.
 //
-// Plain bar: no fill, just a blur of whatever passes underneath, masked solid
-// behind the controls and faded across the bottom padding (no hard edge).
-// The capsule brings its own blur, so the bar's blur fades out under it.
+// Plain bar: the design's full-width band — a faint grey tint,
+// rgba(66,66,66,0.2), over a blur of whatever passes underneath. The capsule
+// brings its own fill and blur, so the band fades out under it.
 //
 // Hide is quick and accelerating (gets out of the way); reveal is slower with
 // a long ease-out, so the capsule glides down and settles.
@@ -36,8 +36,7 @@ export default function HeaderShell({ children }: { children: ReactNode }) {
                 "group/header pointer-events-none sticky top-0 z-50",
                 "transition-[translate,visibility] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-[translate]",
                 "data-hidden:invisible data-hidden:-translate-y-full data-hidden:duration-300 data-hidden:ease-[cubic-bezier(0.55,0,1,0.45)]",
-                "before:absolute before:inset-0 before:backdrop-blur-md before:transition-opacity before:duration-500",
-                "before:mask-[linear-gradient(#000,#000_calc(100%-1.5rem),transparent)] sm:before:mask-[linear-gradient(#000,#000_calc(100%-2.6rem),transparent)]",
+                "before:absolute before:inset-0 before:bg-[rgba(66,66,66,0.2)] before:backdrop-blur-xl before:transition-opacity before:duration-500",
                 "data-floating:before:opacity-0",
             ].join(" ")}
         >

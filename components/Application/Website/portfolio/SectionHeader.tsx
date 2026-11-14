@@ -1,29 +1,36 @@
-import type { ReactNode } from "react"
 import { cn } from "@/lib/utils"
 
 type SectionHeaderProps = {
     eyebrow?: string
-    title: string
+    // One string, or one entry per line.
+    title: string | string[]
     description?: string
-    action?: ReactNode
     id?: string
     className?: string
 }
 
-// The one heading pattern every portfolio section uses:
-//   EYEBROW
-//   Title                                   [action]
-//   Optional description
-const SectionHeader = ({ eyebrow, title, description, action, id, className }: SectionHeaderProps) => (
-    <div className={cn("mb-10 flex flex-col gap-4 sm:mb-14 md:flex-row md:items-end md:justify-between", className)}>
-        <div className="max-w-2xl">
-            {eyebrow && <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">{eyebrow}</p>}
-            <h2 id={id} className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-                {title}
-            </h2>
-            {description && <p className="mt-4 text-base text-pretty text-muted-foreground sm:text-lg">{description}</p>}
-        </div>
-        {action && <div className="shrink-0">{action}</div>}
+// The heading pattern the design repeats ("Craft / Take a closer look.",
+// "Under the surface / Every layer, on purpose.", "Experience / Built on
+// structure."):
+//   Eyebrow           — 20px, lilac
+//   Title             — 64px Medium, tight
+//   Optional lead     — 24px, muted, up to 760px wide
+export const DISPLAY_TITLE = "text-[clamp(2.375rem,5vw,4rem)] leading-[1.04] font-medium tracking-[-0.03em] text-pf-ink"
+export const SECTION_LEAD = "text-[clamp(1.125rem,1.9vw,1.5rem)] leading-[1.25] tracking-[-0.015em] text-pf-muted"
+
+const SectionHeader = ({ eyebrow, title, description, id, className }: SectionHeaderProps) => (
+    <div className={cn("flex max-w-[760px] flex-col gap-4 sm:gap-6", className)}>
+        {eyebrow && <p className="text-lg leading-[1.45] font-medium tracking-[-0.015em] text-pf-lilac sm:text-xl">{eyebrow}</p>}
+        <h2 id={id} className={cn(DISPLAY_TITLE, "text-balance")}>
+            {Array.isArray(title)
+                ? title.map((line) => (
+                      <span key={line} className="block">
+                          {line}
+                      </span>
+                  ))
+                : title}
+        </h2>
+        {description && <p className={cn(SECTION_LEAD, "text-pretty")}>{description}</p>}
     </div>
 )
 

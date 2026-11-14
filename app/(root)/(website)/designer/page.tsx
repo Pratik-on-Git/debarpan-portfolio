@@ -1,7 +1,14 @@
 import type { Metadata } from "next"
+import About from "@/components/Application/Website/designer/About"
+import Anatomy from "@/components/Application/Website/designer/Anatomy"
+import CloserLook from "@/components/Application/Website/designer/CloserLook"
 import DesignerHero from "@/components/Application/Website/designer/DesignerHero"
-import InterfaceShowcase from "@/components/Application/Website/designer/InterfaceShowcase"
-import ShowTime from "@/components/Application/Website/designer/ShowTime"
+import ExperienceStats from "@/components/Application/Website/designer/ExperienceStats"
+import Highlights from "@/components/Application/Website/designer/Highlights"
+import LocalNav from "@/components/Application/Website/designer/LocalNav"
+import Process from "@/components/Application/Website/designer/Process"
+import SelectedWork from "@/components/Application/Website/designer/SelectedWork"
+import ContactCta from "@/components/Application/Website/portfolio/ContactCta"
 import { DESIGNER_CONTENT as content } from "@/lib/content/designer"
 import { WEBSITE_DESIGNER } from "@/routes/WebsiteRoute"
 
@@ -12,15 +19,25 @@ export const metadata: Metadata = {
     openGraph: { title: content.meta.title, description: content.meta.description, url: WEBSITE_DESIGNER },
 }
 
-// Built from the Figma "HOME" frame: profile device · interfaces carousel ·
-// "show time" desktop. Fully static (prerendered); the interactive parts are
-// small client islands. Copy and images: lib/content/designer.ts.
+// The home page ("/" redirects here). Built from the Figma "HOME — Apple
+// style" frame, top to bottom:
+//   local nav · overview (hero device) · highlights carousel · closer look ·
+//   layers · experience · selected work · process · about · closing CTA
+// Fully static (prerendered); the interactive parts are small client islands.
+// Copy and images: lib/content/designer.ts.
 export default function DesignerPage() {
     return (
-        <div className="pb-16 sm:pb-24">
+        <>
+            <LocalNav />
             <DesignerHero />
-            <InterfaceShowcase />
-            <ShowTime />
-        </div>
+            <Highlights />
+            <CloserLook />
+            <Anatomy />
+            <ExperienceStats />
+            <SelectedWork />
+            <Process />
+            <About />
+            <ContactCta source="designer" title={content.cta.title} accent={content.cta.accent} lead={content.cta.lead} label={content.cta.label} />
+        </>
     )
 }

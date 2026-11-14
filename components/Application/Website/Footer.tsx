@@ -1,30 +1,97 @@
-import Link from "next/link"
+import type { ReactNode } from "react"
+import { DESIGNER_CONTENT } from "@/lib/content/designer"
 import { SITE } from "@/lib/site"
-import { WEBSITE_CONTACT, WEBSITE_DESIGNER, WEBSITE_RAPPER } from "@/routes/WebsiteRoute"
+import { cn } from "@/lib/utils"
+import { WEBSITE_DESIGNER } from "@/routes/WebsiteRoute"
+import { PAGE_FRAME } from "./portfolio/Section"
+import SectionLink from "./SectionLink"
 
-// Static footer. No copyright year from `new Date()`: with Cache Components a
-// render-time clock read would block prerendering, and a build-time year goes
-// stale. Add a fixed year here if the client wants one.
+const LINK = "text-[13px] leading-[1.45] text-pf-muted transition-colors hover:text-pf-ink"
+
+// Site footer from the design: hairline · credit · Work / Studio / Connect
+// columns · hairline · copyright and coordinates. Static: the year is fixed in
+// lib/site.ts (a render-time clock read would block prerendering), and
+// links without an href (socials, résumé not shared yet) are left out.
 const Footer = () => {
+    const projects = DESIGNER_CONTENT.work.projects
+    const socials = SITE.socials.filter((social) => social.href)
+
     return (
-        <footer className="border-t border-black/[0.06]">
-            <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-[50px]">
-                <div>
-                    <p className="text-sm font-semibold">{SITE.name}</p>
-                    <p className="mt-1 text-sm text-muted-foreground">Designer &amp; rapper.</p>
+        <footer className="bg-black">
+            <div className={cn(PAGE_FRAME, "flex flex-col gap-10 pt-16 pb-12")}>
+                <hr className="border-pf-line" />
+                <p className="text-[13px] leading-[1.45] text-pf-subtle">{SITE.credit}</p>
+
+                <div className="grid grid-cols-2 gap-x-10 gap-y-10 sm:flex sm:gap-[120px]">
+                    <Column title="Work">
+                        {projects.map((project) => (
+                            <li key={project.id}>
+                                <SectionLink path={WEBSITE_DESIGNER} hash="work" className={LINK}>
+                                    {project.name}
+                                </SectionLink>
+                            </li>
+                        ))}
+                        <li>
+                            <SectionLink path={WEBSITE_DESIGNER} hash="work" className={LINK}>
+                                All projects
+                            </SectionLink>
+                        </li>
+                    </Column>
+
+                    <Column title="Studio">
+                        <li>
+                            <SectionLink path={WEBSITE_DESIGNER} hash="about" className={LINK}>
+                                About
+                            </SectionLink>
+                        </li>
+                        <li>
+                            <SectionLink path={WEBSITE_DESIGNER} hash="process" className={LINK}>
+                                Process
+                            </SectionLink>
+                        </li>
+                        {SITE.resume && (
+                            <li>
+                                <a href={SITE.resume} target="_blank" rel="noopener noreferrer" className={LINK}>
+                                    Résumé
+                                </a>
+                            </li>
+                        )}
+                    </Column>
+
+                    <Column title="Connect">
+                        <li>
+                            <a href={`mailto:${SITE.email}`} className={LINK}>
+                                {SITE.email}
+                            </a>
+                        </li>
+                        {socials.map((social) => (
+                            <li key={social.label}>
+                                <a href={social.href} target="_blank" rel="noopener noreferrer" className={LINK}>
+                                    {social.label}
+                                </a>
+                            </li>
+                        ))}
+                    </Column>
                 </div>
-                <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
-                    <Link href={WEBSITE_DESIGNER} className="hover:text-foreground">Designer</Link>
-                    <Link href={WEBSITE_RAPPER} className="hover:text-foreground">Rapper</Link>
-                    <Link href={WEBSITE_CONTACT} className="hover:text-foreground">Contact</Link>
-                    {SITE.socials.map((social) => (
-                        <a key={social.href} href={social.href} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">
-                            {social.label}
-                        </a>
-                    ))}
-                </nav>
+
+                <hr className="border-pf-line" />
+                <div className="flex flex-col gap-2 text-[13px] leading-[1.45] text-pf-subtle sm:flex-row sm:justify-between">
+                    <p>
+                        Copyright © {SITE.copyrightYear} {SITE.name}. All rights reserved.
+                    </p>
+                    <p>{SITE.location}</p>
+                </div>
             </div>
         </footer>
+    )
+}
+
+function Column({ title, children }: { title: string; children: ReactNode }) {
+    return (
+        <nav aria-label={title}>
+            <h2 className="text-[13px] leading-[1.45] font-medium text-pf-ink">{title}</h2>
+            <ul className="mt-3 flex flex-col gap-3">{children}</ul>
+        </nav>
     )
 }
 

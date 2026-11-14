@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 const ContentPending = ({ label, className }: { label: string; className?: string }) => (
     <div
         className={cn(
-            "flex min-h-40 items-center justify-center rounded-2xl border border-dashed border-border px-6 py-10 text-center text-sm text-muted-foreground",
+            "flex min-h-44 items-center justify-center rounded-[28px] border border-dashed border-pf-line bg-pf-card/60 px-6 py-10 text-center text-base text-pf-muted sm:rounded-[40px]",
             className
         )}
     >

@@ -12,9 +12,10 @@ import "./globals.css"
 // mapped to Tailwind's font-sans / font-mono in globals.css.
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"], display: "swap" })
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], display: "swap" })
-// The design's one display accent ("Beautifully." on the Designer page).
-// Not preloaded: it's below the fold and used for a single word.
-const funnelDisplay = Funnel_Display({ variable: "--font-funnel-display", subsets: ["latin"], weight: "400", display: "swap", preload: false })
+// The design's one display accent ("Beautifully." on the Designer page),
+// Medium (500) as in the design. Not preloaded: it's below the fold and used
+// for a single word.
+const funnelDisplay = Funnel_Display({ variable: "--font-funnel-display", subsets: ["latin"], weight: "500", display: "swap", preload: false })
 
 export const metadata: Metadata = {
     metadataBase: new URL(SITE.url),
@@ -36,8 +37,9 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-    // Browser chrome matches the portfolio canvas.
-    themeColor: "#ebebeb",
+    // Admin portal and sign-in are light; the public site overrides this with
+    // its black canvas in app/(root)/(website)/layout.tsx.
+    themeColor: "#ffffff",
 }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

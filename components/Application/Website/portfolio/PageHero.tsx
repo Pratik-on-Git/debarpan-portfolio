@@ -1,7 +1,8 @@
 import Link from "next/link"
 import type { ReactNode } from "react"
-import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { pillClassName } from "./Pill"
+import { PAGE_FRAME } from "./Section"
 
 type Cta = { href: string; label: string }
 
@@ -28,26 +29,29 @@ const CtaLink = ({ cta, className }: { cta: Cta; className: string }) =>
         </Link>
     )
 
-// Top of each portfolio page: one <h1>, a lead, up to two actions.
+// Top of the secondary portfolio pages (Rapper): one <h1>, a lead and up to
+// two pill actions, in the same black card with glows as the Designer hero.
 const PageHero = ({ eyebrow, title, lead, primary, secondary, aside }: PageHeroProps) => (
-    <section>
-        <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 pb-16 pt-14 sm:px-8 sm:pb-24 sm:pt-20 lg:grid-cols-[1.3fr_1fr] lg:items-end">
-            <div>
-                <p className="mb-5 font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">{eyebrow}</p>
-                <h1 className="text-5xl font-semibold leading-[1.02] tracking-tight text-balance sm:text-7xl">{title}</h1>
-                <p className="mt-6 max-w-xl text-lg text-pretty text-muted-foreground sm:text-xl">{lead}</p>
-                {(primary || secondary) && (
-                    <div className="mt-9 flex flex-wrap gap-3">
-                        {primary && (
-                            <CtaLink cta={primary} className={cn(buttonVariants({ size: "lg" }), "h-11 rounded-full px-6")} />
-                        )}
-                        {secondary && (
-                            <CtaLink cta={secondary} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11 rounded-full px-6")} />
-                        )}
-                    </div>
-                )}
+    <section className={cn(PAGE_FRAME, "pt-6 sm:pt-16 lg:pt-24")}>
+        <div className="relative isolate overflow-hidden rounded-[28px] border border-pf-line bg-black px-6 py-14 sm:rounded-[50px] sm:px-12 sm:py-20 lg:px-[100px] lg:py-28">
+            <div
+                aria-hidden
+                className="absolute inset-0 -z-10 bg-[radial-gradient(70%_60%_at_0%_100%,rgba(64,52,214,0.45)_0%,transparent_70%),radial-gradient(40%_70%_at_95%_0%,rgba(5,120,205,0.35)_0%,transparent_75%)]"
+            />
+            <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+                <div>
+                    <p className="mb-5 text-lg leading-[1.45] font-medium tracking-[-0.015em] text-pf-lilac sm:text-xl">{eyebrow}</p>
+                    <h1 className="text-[clamp(2.75rem,6vw,4.75rem)] leading-[1.02] font-medium tracking-[-0.04em] text-balance text-pf-ink">{title}</h1>
+                    <p className="mt-6 max-w-xl text-[clamp(1.125rem,1.9vw,1.5rem)] leading-[1.25] tracking-[-0.015em] text-pretty text-pf-muted">{lead}</p>
+                    {(primary || secondary) && (
+                        <div className="mt-10 flex flex-wrap gap-4">
+                            {primary && <CtaLink cta={primary} className={pillClassName()} />}
+                            {secondary && <CtaLink cta={secondary} className={pillClassName({ variant: "ghost" })} />}
+                        </div>
+                    )}
+                </div>
+                {aside && <div>{aside}</div>}
             </div>
-            {aside && <div>{aside}</div>}
         </div>
     </section>
 )

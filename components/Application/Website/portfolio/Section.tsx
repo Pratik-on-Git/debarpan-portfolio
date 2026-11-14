@@ -1,26 +1,25 @@
 import type { ComponentProps, ElementType, ReactNode } from "react"
 import { cn } from "@/lib/utils"
 
-const TONES = {
-    // Sit on the design's #EBEBEB canvas (website layout) instead of white.
-    page: "bg-transparent",
-    muted: "bg-black/[0.03]",
-    inverse: "bg-foreground text-background",
-} as const
+// The design's frame: 1180px of content in a 1280px frame (50px gutters).
+export const PAGE_FRAME = "mx-auto w-full max-w-[1280px] px-4 sm:px-[50px]"
+
+// Rounded dark card used across the site (#121212, hairline #2B2B2B,
+// radius 50px — 28px on phones).
+export const CARD = "rounded-[28px] border border-pf-line bg-pf-card sm:rounded-[50px]"
 
 type SectionProps = {
     as?: ElementType
-    tone?: keyof typeof TONES
     className?: string
     containerClassName?: string
     children: ReactNode
 } & Omit<ComponentProps<"section">, "className" | "children">
 
-// Portfolio section shell: background tone + shared vertical rhythm, content
-// held in the max-width container (EnergyFlow storefront/Section pattern).
-const Section = ({ as: Tag = "section", tone = "page", className, containerClassName, children, ...props }: SectionProps) => (
-    <Tag className={cn("py-16 sm:py-24", TONES[tone], className)} {...props}>
-        <div className={cn("mx-auto w-full max-w-6xl px-5 sm:px-8", containerClassName)}>{children}</div>
+// Portfolio section shell: the design's 160px rhythm between sections
+// (scaled down on phones), content held in the 1280px frame.
+const Section = ({ as: Tag = "section", className, containerClassName, children, ...props }: SectionProps) => (
+    <Tag className={cn("pt-24 sm:pt-32 lg:pt-40", className)} {...props}>
+        <div className={cn(PAGE_FRAME, containerClassName)}>{children}</div>
     </Tag>
 )
 

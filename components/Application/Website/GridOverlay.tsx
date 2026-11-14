@@ -14,7 +14,7 @@ export default function GridOverlay() {
         <div aria-hidden className="pointer-events-none fixed inset-0 z-[60]">
             <div className="mx-auto grid h-full w-full max-w-[1280px] grid-cols-4 gap-3 px-4 md:grid-cols-12 md:gap-5 md:px-[50px]">
                 {Array.from({ length: 12 }, (_, index) => (
-                    <div key={index} className={index >= 4 ? "hidden h-full bg-rose-500/[0.07] md:block" : "h-full bg-rose-500/[0.07]"} />
+                    <div key={index} className={index >= 4 ? "hidden h-full bg-[#885bff]/[0.09] md:block" : "h-full bg-[#885bff]/[0.09]"} />
                 ))}
             </div>
         </div>

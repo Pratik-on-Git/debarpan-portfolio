@@ -2,10 +2,20 @@ import Image from "next/image"
 import type { ImageAsset } from "@/lib/content/designer"
 import { cn } from "@/lib/utils"
 
-// Portrait tile (191.83×206.36 in the design). The image fills the tile; the
-// tile colour shows through any transparent corners. Without an image it
-// shows a monogram on the same tile, so the layout never shifts.
-export default function Portrait({ image, name, className }: { image: ImageAsset | null; name: string; className?: string }) {
+type PortraitProps = {
+    image: ImageAsset | null
+    name: string
+    sizes: string
+    // Only the first portrait on the page (hero) should be preloaded.
+    preload?: boolean
+    className?: string
+}
+
+// Portrait tile (#DAD6D5). The image fills the tile; the tile colour shows
+// through any transparent corners. Without an image it shows a monogram on
+// the same tile, so the layout never shifts. Size and radius come from the
+// caller (they differ per use: device screen, laptop, about card).
+export default function Portrait({ image, name, sizes, preload = false, className }: PortraitProps) {
     const initials = name
         .split(/\s+/)
         .map((part) => part[0])
@@ -15,9 +25,9 @@ export default function Portrait({ image, name, className }: { image: ImageAsset
         .toUpperCase()
 
     return (
-        <div className={cn("relative aspect-[192/206] shrink-0 overflow-hidden rounded-[clamp(14px,2.1cqw,24px)] bg-pf-photo", className)}>
+        <div className={cn("relative shrink-0 overflow-hidden bg-pf-photo", className)}>
             {image ? (
-                <Image src={image.src} alt={image.alt} fill sizes="(min-width: 1024px) 192px, 120px" className="object-cover" preload />
+                <Image src={image.src} alt={image.alt} fill sizes={sizes} className="object-cover" preload={preload} />
             ) : (
                 <span
                     aria-hidden
