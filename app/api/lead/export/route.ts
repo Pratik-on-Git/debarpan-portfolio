@@ -32,13 +32,14 @@ export async function GET(request: Request) {
 
         const leads = await LeadModel.find(filter).sort(sort).lean()
         const csv = toCsv(
-            ["Reference", "Received (UTC)", "Name", "Email", "Phone", "About", "From page", "Status", "Read", "Message", "Notes"],
+            ["Reference", "Received (UTC)", "Name", "Email", "Phone", "Company", "About", "From page", "Status", "Read", "Message", "Notes"],
             leads.map((lead) => [
                 lead.ticketId,
                 lead.createdAt,
                 lead.name,
                 lead.email,
                 lead.phone,
+                lead.company,
                 inquiryLabel(lead.inquiryType),
                 lead.source,
                 statusMeta(lead.status).label,

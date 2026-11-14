@@ -81,6 +81,7 @@ export async function POST(request: Request) {
                 name: lead.name,
                 email: lead.email,
                 phone: lead.phone ?? "",
+                company: lead.company ?? "",
                 inquiryType: lead.inquiryType,
                 source: lead.source ?? "",
                 message: lead.message,

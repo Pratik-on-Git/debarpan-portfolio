@@ -16,6 +16,8 @@ test("valid submissions are normalised", () => {
     assert.equal(result.data.name, "Asha Rao")
     assert.equal(result.data.email, "asha.rao@example.com")
     assert.equal(result.data.phone, "")
+    // Company is optional and defaults to empty.
+    assert.equal(result.data.company, "")
     assert.equal(result.data.website, "")
 })
 
@@ -81,4 +83,12 @@ test("password change enforces policy, confirmation and a new value", () => {
     assert.equal(changePasswordSchema.safeParse({ ...base, confirmPassword: "nope" }).success, false)
     assert.equal(changePasswordSchema.safeParse({ ...base, password: "short", confirmPassword: "short" }).success, false)
     assert.equal(changePasswordSchema.safeParse({ ...base, password: base.currentPassword, confirmPassword: base.currentPassword }).success, false)
+})
+
+test("company is optional, one line and length-limited", () => {
+    const result = leadSubmitSchema.safeParse({ ...valid, company: "  Hibiscus
+  District  " })
+    assert.ok(result.success)
+    assert.equal(result.data.company, "Hibiscus District")
+    assert.equal(leadSubmitSchema.safeParse({ ...valid, company: "x".repeat(121) }).success, false)
 })

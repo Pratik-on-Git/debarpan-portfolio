@@ -11,6 +11,8 @@ const leadSchema = new mongoose.Schema(
         name: { type: String, required: true, trim: true, maxlength: LEAD_LIMITS.nameMax },
         email: { type: String, required: true, lowercase: true, trim: true, maxlength: LEAD_LIMITS.emailMax },
         phone: { type: String, trim: true, default: "", maxlength: LEAD_LIMITS.phoneMax },
+        // Company or product the enquiry is for (optional).
+        company: { type: String, trim: true, default: "", maxlength: LEAD_LIMITS.companyMax },
         inquiryType: { type: String, enum: INQUIRY_TYPE_VALUES, required: true },
         message: { type: String, required: true, maxlength: LEAD_LIMITS.messageMax },
         // Which portfolio page sent them (designer / rapper / contact).

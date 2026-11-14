@@ -118,8 +118,8 @@ const ContactForm = () => {
 
     if (ticketId) {
         return (
-            <div className="flex flex-col items-start gap-5 rounded-2xl border border-border p-6 sm:p-8" role="status">
-                <CheckCircle2Icon className="size-8" aria-hidden />
+            <div className="flex flex-col items-start gap-5 rounded-[28px] border border-pf-line bg-pf-card p-6 sm:rounded-[40px] sm:p-10" role="status">
+                <CheckCircle2Icon className="size-8 text-pf-lilac" aria-hidden />
                 <div>
                     <h2 className="text-2xl font-semibold tracking-tight">Message received.</h2>
                     <p className="mt-2 text-muted-foreground">Thanks for reaching out — you&apos;ll hear back by email soon.</p>
@@ -155,7 +155,7 @@ const ContactForm = () => {
     }
 
     return (
-        <form onSubmit={(event) => handleSubmit(onSubmit)(event)} noValidate className="rounded-2xl border border-border p-6 sm:p-8" aria-busy={submitting}>
+        <form onSubmit={(event) => handleSubmit(onSubmit)(event)} noValidate className="rounded-[28px] border border-pf-line bg-pf-card p-6 sm:rounded-[40px] sm:p-10" aria-busy={submitting}>
             <FieldGroup className="gap-5">
                 <div className="grid gap-5 sm:grid-cols-2">
                     <Field data-invalid={Boolean(formState.errors.name)}>
@@ -243,7 +243,7 @@ const ContactForm = () => {
                     </p>
                 )}
 
-                <Button type="submit" size="lg" disabled={submitting} className="h-11 w-full rounded-full sm:w-auto sm:px-8">
+                <Button type="submit" size="lg" disabled={submitting} className="h-14 w-full rounded-full pf-button-gradient text-base text-pf-cream hover:brightness-110 sm:w-auto sm:px-[50px]">
                     {submitting && <Loader2Icon className="animate-spin" aria-hidden />}
                     {submitting ? "Sending…" : "Send message"}
                 </Button>

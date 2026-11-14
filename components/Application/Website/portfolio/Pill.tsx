@@ -38,7 +38,7 @@ export function ProjectButton({ href, label, className }: { href?: string; label
         )
     }
     return (
-        <span aria-disabled="true" title="Case study coming soon" className={pillClassName({ className: cn("cursor-default opacity-60 hover:brightness-100", className) })}>
+        <span aria-disabled="true" title="Case study coming soon" className={pillClassName({ className: cn("cursor-default opacity-80 hover:brightness-100", className) })}>
             {label}
             <span className="sr-only"> (coming soon)</span>
         </span>

@@ -9,6 +9,7 @@ type LeadForEmail = {
     name: string
     email: string
     phone: string
+    company: string
     inquiryType: string
     source: string
     message: string
@@ -30,6 +31,7 @@ ${detailRows([
         ["Name", esc(lead.name)],
         ["Email", link(lead.email, `mailto:${lead.email}`)],
         ["Phone", lead.phone ? link(lead.phone, `tel:${lead.phone.replace(/[^\d+]/g, "")}`) : ""],
+        ["Company", esc(lead.company)],
         ["About", esc(inquiryLabel(lead.inquiryType))],
         ["From page", esc(lead.source || "—")],
         ["Received", esc(formatDateTime(lead.createdAt))],

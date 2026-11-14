@@ -100,10 +100,15 @@ function HotspotPin({ spot, open, onToggle }: { spot: Hotspot; open: boolean; on
             >
                 <PlusIcon className="size-[max(14px,1.6cqw)]" strokeWidth={1.75} />
             </button>
+            {/* Closed callouts fade out, then go `invisible` (out of the
+                accessibility tree, like `hidden`, but still animatable). */}
             <div
                 id={calloutId}
-                hidden={!open}
-                className="absolute z-10 animate-in rounded-[max(14px,1.7cqw)] border border-white/[0.12] bg-[rgba(28,28,30,0.8)] px-[max(14px,1.7cqw)] pt-[max(11px,1.36cqw)] pb-[max(12px,1.53cqw)] backdrop-blur-md duration-300 fade-in-0 zoom-in-95"
+                className={cn(
+                    "absolute z-10 rounded-[max(14px,1.7cqw)] border border-white/[0.12] bg-[rgba(28,28,30,0.8)] px-[max(14px,1.7cqw)] pt-[max(11px,1.36cqw)] pb-[max(12px,1.53cqw)] backdrop-blur-md",
+                    "transition-[opacity,scale,visibility] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]",
+                    open ? "visible scale-100 opacity-100" : "invisible scale-95 opacity-0"
+                )}
                 style={{ left: pctX(spot.callout.x), top: pctY(spot.callout.y), width: cqw(spot.callout.width) }}
             >
                 <p className="text-[max(14px,1.53cqw)] leading-[1.45] font-medium tracking-[-0.015em] text-pf-ink">{spot.title}</p>

@@ -288,6 +288,7 @@ function LeadView({ lead, crumbs }: { lead: LeadDTO; crumbs: { href?: string; la
                                 <IconButton label="Copy email" onClick={() => copy(lead.email, "Email")} />
                             </Detail>
                             <Detail label="Phone">{lead.phone || <span className="text-muted-foreground">Not given</span>}</Detail>
+                            <Detail label="Company">{lead.company || <span className="text-muted-foreground">Not given</span>}</Detail>
                             <Detail label="Reference">
                                 <span className="font-mono">{lead.ticketId}</span>
                                 <IconButton label="Copy reference" onClick={() => copy(lead.ticketId, "Reference")} />

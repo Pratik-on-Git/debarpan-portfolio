@@ -74,7 +74,7 @@ function DrawnFeed({ label, variant }: { label: string; variant: "front" | "back
                 </>
             ) : (
                 <>
-                    <div className={cn("mx-[3cqw] mt-[38cqw] h-[58cqw] rounded-[4cqw]", IMAGES.city)} />
+                    <div className={cn("mx-[3cqw] mt-[66cqw] h-[58cqw] rounded-[4cqw]", IMAGES.city)} />
                     <div className="mt-[3cqw] flex justify-center gap-[1.4cqw]">
                         {[0, 1, 2, 3].map((dot) => (
                             <span key={dot} className={cn("size-[1.5cqw] rounded-full", dot === 0 ? "bg-white" : "bg-white/40")} />

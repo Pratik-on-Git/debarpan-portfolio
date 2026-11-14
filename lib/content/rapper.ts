@@ -35,7 +35,9 @@ export const RAPPER_CONTENT = {
     shows: [] as Show[],
     about: [] as string[],
     cta: {
-        title: "Features, shows & collaborations.",
+        title: "Features, shows",
+        // Second line, in the gradient.
+        accent: "& collaborations.",
         lead: "Share the project, the date and the city — I'll take it from there.",
         label: "Get in touch",
     },

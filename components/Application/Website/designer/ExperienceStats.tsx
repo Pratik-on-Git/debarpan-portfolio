@@ -28,8 +28,9 @@ export default function ExperienceStats() {
             <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 sm:mt-[72px] lg:grid-cols-4 lg:gap-10">
                 {experienceStats.stats.map((stat) => (
                     // dt/dd order: the label names the figure for screen readers;
-                    // visually the figure leads (flex-col-reverse).
-                    <div key={stat.label} className="flex flex-col-reverse gap-2">
+                    // visually the figure leads (flex-col-reverse; justify-end
+                    // packs the pair at the top of the row).
+                    <div key={stat.label} className="flex flex-col-reverse justify-end gap-2">
                         <dt className="max-w-[240px] text-base leading-[1.45] tracking-[-0.015em] text-pf-muted sm:text-lg">{stat.label}</dt>
                         <dd className="pb-[0.04em] text-[clamp(3.5rem,6.9vw,5.5rem)] leading-none font-medium tracking-[-0.04em] pf-text-gradient">{stat.value}</dd>
                     </div>

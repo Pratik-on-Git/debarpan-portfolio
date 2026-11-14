@@ -45,6 +45,7 @@ export const LEAD_LIMITS = {
     nameMax: 80,
     emailMax: 254,
     phoneMax: 24,
+    companyMax: 120,
     messageMin: 10,
     messageMax: 2000,
     notesMax: 4000,

@@ -27,6 +27,7 @@ export type LeadDTO = {
     name: string
     email: string
     phone: string
+    company: string
     inquiryType: string
     message: string
     source: string
@@ -52,6 +53,7 @@ export function serializeLead(lead: Lead): LeadDTO {
         name: lead.name,
         email: lead.email,
         phone: lead.phone ?? "",
+        company: lead.company ?? "",
         inquiryType: lead.inquiryType,
         message: lead.message,
         source: lead.source ?? "",
@@ -73,7 +75,7 @@ export function serializeLead(lead: Lead): LeadDTO {
 }
 
 // Light list projection — the table never needs notes or history.
-export const LEAD_LIST_FIELDS = "ticketId name email phone inquiryType message source status isRead deletedAt createdAt updatedAt"
+export const LEAD_LIST_FIELDS = "ticketId name email phone company inquiryType message source status isRead deletedAt createdAt updatedAt"
 
 // ── Creation ─────────────────────────────────────────────────────────
 export function leadFingerprint(email: string, message: string) {
@@ -174,7 +176,7 @@ export function buildLeadQuery(params: Pick<LeadListParams, "view" | "q" | "stat
         filter.$and = words.map((word) => {
             const pattern = new RegExp(escapeRegex(word), "i")
             return {
-                $or: [{ name: pattern }, { email: pattern }, { ticketId: pattern }, { phone: pattern }, { message: pattern }],
+                $or: [{ name: pattern }, { email: pattern }, { ticketId: pattern }, { phone: pattern }, { company: pattern }, { message: pattern }],
             }
         })
     }

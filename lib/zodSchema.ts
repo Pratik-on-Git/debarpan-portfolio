@@ -47,6 +47,14 @@ const phoneField = z
         error: "That phone number has too many digits.",
     })
 
+// Company or product: optional, one line.
+const companyField = z
+    .string()
+    .optional()
+    .default("")
+    .transform((value) => singleLine(value ?? ""))
+    .pipe(z.string().max(LEAD_LIMITS.companyMax, { error: `Keep it under ${LEAD_LIMITS.companyMax} characters.` }))
+
 export const leadFormSchema = z.object({
     name: z
         .string({ error: "Enter your name." })
@@ -61,6 +69,7 @@ export const leadFormSchema = z.object({
         ),
     email: emailField,
     phone: phoneField,
+    company: companyField,
     inquiryType: z.enum(INQUIRY_TYPE_VALUES, { error: "Choose what this is about." }),
     message: z
         .string({ error: "Tell me a little about what you have in mind." })

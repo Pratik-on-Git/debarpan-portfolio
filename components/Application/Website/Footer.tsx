@@ -90,7 +90,7 @@ function Column({ title, children }: { title: string; children: ReactNode }) {
     return (
         <nav aria-label={title}>
             <h2 className="text-[13px] leading-[1.45] font-medium text-pf-ink">{title}</h2>
-            <ul className="mt-3 flex flex-col gap-3">{children}</ul>
+            <ul className="mt-3 flex flex-col gap-3 text-[13px] leading-[1.45]">{children}</ul>
         </nav>
     )
 }

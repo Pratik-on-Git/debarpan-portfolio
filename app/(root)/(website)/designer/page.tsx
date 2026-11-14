@@ -5,12 +5,12 @@ import CloserLook from "@/components/Application/Website/designer/CloserLook"
 import DesignerHero from "@/components/Application/Website/designer/DesignerHero"
 import ExperienceStats from "@/components/Application/Website/designer/ExperienceStats"
 import Highlights from "@/components/Application/Website/designer/Highlights"
-import LocalNav from "@/components/Application/Website/designer/LocalNav"
 import Process from "@/components/Application/Website/designer/Process"
 import SelectedWork from "@/components/Application/Website/designer/SelectedWork"
 import ContactCta from "@/components/Application/Website/portfolio/ContactCta"
+import LocalNav from "@/components/Application/Website/portfolio/LocalNav"
 import { DESIGNER_CONTENT as content } from "@/lib/content/designer"
-import { WEBSITE_DESIGNER } from "@/routes/WebsiteRoute"
+import { WEBSITE_CONTACT_FOR, WEBSITE_DESIGNER } from "@/routes/WebsiteRoute"
 
 export const metadata: Metadata = {
     title: content.meta.title,
@@ -28,7 +28,11 @@ export const metadata: Metadata = {
 export default function DesignerPage() {
     return (
         <>
-            <LocalNav />
+            <LocalNav
+                label={`${content.localNav.label} sections`}
+                items={content.localNav.items}
+                cta={{ label: content.localNav.cta, href: WEBSITE_CONTACT_FOR("designer") }}
+            />
             <DesignerHero />
             <Highlights />
             <CloserLook />

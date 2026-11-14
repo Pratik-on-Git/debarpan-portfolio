@@ -42,7 +42,7 @@ export default function Anatomy() {
                     {/* Blue → violet glow behind the stack */}
                     <div
                         aria-hidden
-                        className="absolute inset-0 -z-10 bg-[radial-gradient(38%_42%_at_72%_58%,rgba(118,104,255,0.34)_0%,rgba(136,91,255,0.12)_50%,transparent_80%)]"
+                        className="absolute inset-0 -z-10 bg-[radial-gradient(70%_28%_at_50%_22%,rgba(118,104,255,0.34)_0%,rgba(136,91,255,0.12)_50%,transparent_80%)] lg:bg-[radial-gradient(38%_42%_at_72%_58%,rgba(118,104,255,0.34)_0%,rgba(136,91,255,0.12)_50%,transparent_80%)]"
                     />
 
                     {/* The stack: 649 × 780 at (502, 90) on the stage */}
