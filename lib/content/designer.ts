@@ -26,7 +26,13 @@ export type ImageAsset = { src: string; alt: string; width: number; height: numb
 // Drawn halftone artwork (components/Application/Website/designer/Artwork.tsx).
 export type ArtMotif = "rings" | "pinwheel" | "chevron" | "loop"
 export type ArtTone = "blue" | "amber" | "teal" | "violet" | "pink"
-export type Art = { motif: ArtMotif; tone: ArtTone; image?: ImageAsset | null }
+// How a particle artwork moves (components/Application/Website/particles/behaviours.ts):
+// scan = Diagnose, pinwheel = Design, drive = Deliver, breathe = Sustain.
+export type ParticleStyle = "scan" | "pinwheel" | "drive" | "breathe"
+// `particles` brings the artwork to life: `src` is a two-tone trace of the image
+// (scripts/trace-process-art.mts) that a WebGL canvas draws as moving particles.
+export type ParticleArt = { src: string; style: ParticleStyle }
+export type Art = { motif: ArtMotif; tone: ArtTone; image?: ImageAsset | null; particles?: ParticleArt | null }
 
 // What fills the right side of a highlight card: two phones (back, cropped
 // by the top edge, and front) on a periwinkle glow, or a full-bleed image that
@@ -65,6 +71,8 @@ export type ProcessStep = { id: string; title: string; text: string; art: Art }
 // Process tiles: 528px squares (2× the 264px tile), cut from the design
 // export. TODO(content): swap in the original artwork files when shared.
 const processArt = (name: string): ImageAsset => ({ src: `/img/process/${name}.webp`, alt: "", width: 528, height: 528 })
+// Their traces, which the particles draw: rerun the script after replacing a webp.
+const processParticles = (name: string, style: ParticleStyle): ParticleArt => ({ src: `/img/process/${name}.svg`, style })
 
 const PROFILE_PORTRAIT: ImageAsset = {
     src: "/img/profile/profile.png",
@@ -185,25 +193,25 @@ export const DESIGNER_CONTENT = {
                 id: "diagnose",
                 title: "Diagnose",
                 text: "Begin with an honest, unfiltered diagnosis of where the challenge truly lies.",
-                art: { motif: "rings", tone: "blue", image: processArt("diagnose") },
+                art: { motif: "rings", tone: "blue", image: processArt("diagnose"), particles: processParticles("diagnose", "scan") },
             },
             {
                 id: "design",
                 title: "Design",
                 text: "Co-create an ambitious transformation architecture grounded in actual capability.",
-                art: { motif: "pinwheel", tone: "amber", image: processArt("design") },
+                art: { motif: "pinwheel", tone: "amber", image: processArt("design"), particles: processParticles("design", "pinwheel") },
             },
             {
                 id: "deliver",
                 title: "Deliver",
                 text: "Stay engaged through implementation, including its most demanding moments.",
-                art: { motif: "chevron", tone: "teal", image: processArt("deliver") },
+                art: { motif: "chevron", tone: "teal", image: processArt("deliver"), particles: processParticles("deliver", "drive") },
             },
             {
                 id: "sustain",
                 title: "Sustain",
                 text: "Develop the independence to sustain and evolve what has been built.",
-                art: { motif: "loop", tone: "violet", image: processArt("sustain") },
+                art: { motif: "loop", tone: "violet", image: processArt("sustain"), particles: processParticles("sustain", "breathe") },
             },
         ] as ProcessStep[],
     },

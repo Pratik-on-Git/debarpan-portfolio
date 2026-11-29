@@ -2,6 +2,7 @@ import Image from "next/image"
 import type { ReactNode } from "react"
 import type { Art, ArtMotif, ArtTone } from "@/lib/content/designer"
 import { cn } from "@/lib/utils"
+import ParticleGraphic from "../particles/ParticleGraphic"
 
 // Two-colour palettes of the design's halftone pieces: background ink and
 // the dot / shape colour.
@@ -27,8 +28,24 @@ type ArtworkProps = {
 // Halftone artwork from the design (process tiles, project cards). Uses the
 // client's image when `art.image` is set; otherwise draws the motif in SVG —
 // square-dot halftone bands and solid shapes in the tone's two colours — so
-// the composition holds before the real files arrive. Decorative.
+// the composition holds before the real files arrive. With `art.particles` the
+// picture comes alive (see particles/ParticleGraphic.tsx), and whichever of the two
+// it would have shown stays underneath as the static fallback. Decorative.
 export default function Artwork({ art, id, sizes, grain = 4, className }: ArtworkProps) {
+    if (art.particles) {
+        return (
+            <div className={cn("relative overflow-hidden", className)}>
+                <ParticleGraphic src={art.particles.src} style={art.particles.style}>
+                    <Still art={art} id={id} sizes={sizes} grain={grain} className="size-full" />
+                </ParticleGraphic>
+            </div>
+        )
+    }
+    return <Still art={art} id={id} sizes={sizes} grain={grain} className={className} />
+}
+
+// The artwork as a still picture: the client's image, or the drawn motif.
+function Still({ art, id, sizes, grain = 4, className }: ArtworkProps) {
     if (art.image) {
         return (
             <div className={cn("relative overflow-hidden", className)}>

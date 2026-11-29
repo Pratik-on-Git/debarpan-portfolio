@@ -15,8 +15,14 @@ const { process } = DESIGNER_CONTENT
 // tile (15px radius), an uppercase title 15px under it and a line of copy.
 //
 // Motion: the headline rises line by line and the lead fades up beside it;
-// the steps follow left to right. Hovering a step slowly pushes into its
-// artwork (a 1.2s ease-out zoom inside the tile's mask).
+// the steps follow left to right. Each tile's artwork is drawn in particles
+// (particles/, ported from MRIGAVEX's matching steps) that assemble as it comes
+// into view and keep moving, each step its own way: Diagnose scans in from the top
+// and focuses on the diamond, Design winds round its square, Deliver drives left
+// to right, Sustain breathes. The cursor plays with them (a lens, bending arms,
+// ripples, a clear halo) and a tap sends out a ring. A tile without particles
+// falls back to a slow push into its artwork (a 1.2s ease-out zoom) on hover:
+// zooming a particle canvas would resample its pixel-sharp dots.
 export default function Process() {
     return (
         // Bottom padding is 15px on desktop, not the band's 75: the Figma frame
@@ -50,7 +56,7 @@ export default function Process() {
                                         art={step.art}
                                         id={`process-${step.id}`}
                                         sizes="(min-width: 1024px) 264px, (min-width: 640px) 45vw, 100vw"
-                                        className="size-full transition-[scale] duration-[1200ms] ease-(--ease-pf) group-hover:scale-[1.06]"
+                                        className={cn("size-full", !step.art.particles && "transition-[scale] duration-[1200ms] ease-(--ease-pf) group-hover:scale-[1.06]")}
                                     />
                                 </div>
                                 <h3 className="mt-[15px] text-[23px] leading-none font-semibold tracking-[-0.025em] text-[#f7f7f7] uppercase">{step.title}</h3>
