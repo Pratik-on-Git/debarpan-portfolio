@@ -7,17 +7,17 @@
 // designed fallback (monogram portrait, drawn phone screens, drawn halftone
 // artwork), so the page never shows a broken image.
 //
-// Emphasis: in strings marked "**…** emphasis", wrap the bright words in
-// double asterisks — the rest renders in the muted colour (see Emphasis.tsx).
+// Emphasis: in strings marked "**…** emphasis", wrap the highlighted words
+// in double asterisks (see Emphasis.tsx).
 //
 // TODO(content): still missing from the client —
 //   • experience details for Graphe, Sconto, Quatred Arts
-//   • Hibiscus District phone screenshots, and real projects for the
-//     "Project Two" / "Project Three" placeholders (name, summary, artwork,
-//     case-study links) — the design itself marks these as placeholders
-//   • the "Projects shipped" figure (the design shows "00+")
-//   • process artwork (01.png, "Modular lilac pinwheel", "Converging
-//     ribbons", "Endless Loop") — drawn halftone fallbacks are used until then
+//   • Hibiscus District phone screenshots, The QA website image, and case
+//     study links for both ("View Project" reads "coming soon" until then)
+//   • more highlight slides (the design's cards 3 and 4 are copies of card 1)
+//   • the original process artwork files (01.png, "Modular lilac pinwheel",
+//     "Converging ribbons", "Endless Loop") — /public/img/process/ holds 2×
+//     crops from the design export until then
 
 export type ImageAsset = { src: string; alt: string; width: number; height: number }
 
@@ -26,8 +26,9 @@ export type ArtMotif = "rings" | "pinwheel" | "chevron" | "loop"
 export type ArtTone = "blue" | "amber" | "teal" | "violet" | "pink"
 export type Art = { motif: ArtMotif; tone: ArtTone; image?: ImageAsset | null }
 
-// What fills the right side of a project card: two phones (back, cropped by
-// the top edge, and front) or a piece of artwork.
+// What fills the right side of a highlight card: two phones (back, cropped
+// by the top edge, and front) on a periwinkle glow, or a full-bleed image that
+// fades into the card from the left (drawn artwork until the image exists).
 export type ProjectVisual =
     | { kind: "phones"; back: ImageAsset | null; front: ImageAsset | null }
     | { kind: "art"; art: Art }
@@ -45,34 +46,23 @@ export type Experience = {
 export type HighlightSlide = {
     id: string
     name: string
+    // The card's headline, one entry per line.
+    heading: string[]
+    // Optional gradient line under the headline ("Beautifully.").
+    accent?: string
     description: string
     href?: string // case study; without one the button reads "coming soon"
     visual: ProjectVisual
 }
 
-// Positions are design pixels on the 1180 × 760 "closer look" stage.
-export type Hotspot = {
-    id: string
-    title: string
-    text: string
-    pin: { x: number; y: number }
-    callout: { x: number; y: number; width: number }
-}
-
-export type Layer = { id: string; title: string; text: string }
-
-export type Stat = { value: string; label: string }
-
-export type WorkProject = {
-    id: string
-    tag: string
-    name: string
-    summary: string
-    href?: string
-    visual: ProjectVisual
-}
+// `live` adds the pulsing green dot ("12 • Projects Live").
+export type Stat = { value: string; label: string; live?: boolean }
 
 export type ProcessStep = { id: string; title: string; text: string; art: Art }
+
+// Process tiles: 528px squares (2× the 264px tile), cut from the design
+// export. TODO(content): swap in the original artwork files when shared.
+const processArt = (name: string): ImageAsset => ({ src: `/img/process/${name}.webp`, alt: "", width: 528, height: 528 })
 
 const PROFILE_PORTRAIT: ImageAsset = {
     src: "/img/profile/profile.png",
@@ -97,15 +87,15 @@ export const DESIGNER_CONTENT = {
         label: "Designer",
         items: [
             { id: "overview", label: "Overview" },
+            { id: "experience", label: "Experience" },
             { id: "work", label: "Work" },
             { id: "process", label: "Process" },
-            { id: "about", label: "About" },
         ],
         cta: "Hire me",
     },
 
     hero: {
-        // One entry per line of the headline. "**…** emphasis".
+        // One entry per line of the headline. "**…** emphasis" (bright).
         title: ["**UI-UX Lead &**", "**Visual Designer** currently", "based in 22° N & 88° E."],
     },
 
@@ -139,172 +129,85 @@ export const DESIGNER_CONTENT = {
         { id: "quatred-arts", company: "Quatred Arts" },
     ] as Experience[],
 
+    // Section 2 ("Experience"): headline, two-tone lead, four figures.
+    experienceStats: {
+        eyebrow: "Experience",
+        title: ["Serious structure.", "With a lil’ plot twist."],
+        // "**…** emphasis" (orange)
+        intro: "An architect’s training brings **rigour to grids, hierarchy and flow**. A visual designer’s eye brings the warmth. Together they shape products that feel **considered at every size**.",
+        stats: [
+            { value: "2019", label: "Designing professionally since" },
+            { value: "04", label: "Studios and Product teams" },
+            { value: "03", label: "Disciplines: Architecture, Visual Designer and UI/UX Designer" },
+            { value: "12", label: "Projects Live", live: true },
+        ] as Stat[],
+    },
+
+    // Section 3 ("Work"): the highlights gallery.
     highlights: {
         title: "Get the highlights.",
         seeAll: "See all work",
-        heading: ["Helping Businesses,", "Craft Interfaces."],
-        accent: "Beautifully.",
         cta: "View Project",
         slides: [
             {
                 id: "hibiscus-district",
                 name: "Hibiscus District",
+                heading: ["Helping Businesses,", "Craft Interfaces."],
+                accent: "Beautifully.",
                 description:
                     "Hibiscus District was designed as an immersive social experience driven by bold visual storytelling. Its distinctive aesthetic, intuitive navigation and consistent design create a premium identity.",
                 visual: { kind: "phones", back: null, front: null },
             },
             {
-                id: "project-two",
-                name: "Project Two",
-                description: "One line on the problem solved and the result. Replace with your project summary.",
+                id: "the-qa",
+                name: "The QA",
+                heading: ["Creativity takes", "centre stage."],
+                description:
+                    "The QA's website delights design lovers with thoughtful UI/UX, effortless navigation and playful micro-interactions. Each page brings its own character, making every scroll a fresh, engaging discovery.",
                 visual: { kind: "art", art: { motif: "pinwheel", tone: "pink" } },
-            },
-            {
-                id: "project-three",
-                name: "Project Three",
-                description: "One line on the problem solved and the result. Replace with your project summary.",
-                visual: { kind: "art", art: { motif: "loop", tone: "pink" } },
             },
         ] as HighlightSlide[],
     },
 
-    closerLook: {
-        eyebrow: "Craft",
-        title: "Take a closer look.",
-        intro: "The difference is in the details you stop noticing. Tap in and they are all still there.",
-        hotspots: [
-            {
-                id: "imagery",
-                title: "Imagery",
-                text: "Photography treated like type: cropped with intent.",
-                pin: { x: 200, y: 170 },
-                callout: { x: 20, y: 352, width: 222 },
-            },
-            {
-                id: "type-scale",
-                title: "Type scale",
-                text: "Five sizes, one family. Hierarchy you read at a glance.",
-                pin: { x: 650, y: 182 },
-                callout: { x: 706, y: 160, width: 242 },
-            },
-            {
-                id: "states",
-                title: "States",
-                text: "Active, resting, disabled. Every state designed.",
-                pin: { x: 1068, y: 383 },
-                callout: { x: 890, y: 444, width: 242 },
-            },
-            {
-                id: "radius",
-                title: "Radius",
-                text: "One corner language, from buttons to cards.",
-                pin: { x: 178, y: 558 },
-                callout: { x: 244, y: 458, width: 242 },
-            },
-        ] as Hotspot[],
-    },
-
-    anatomy: {
-        eyebrow: "Under the surface",
-        title: "Every layer, on purpose.",
-        intro: "What looks simple is four decisions, stacked precisely on top of each other.",
-        // Top to bottom, as stacked on the stage.
-        layers: [
-            { id: "interface", title: "Interface", text: "What people see and touch." },
-            { id: "type", title: "Type and colour", text: "Voice, hierarchy and mood." },
-            { id: "structure", title: "Structure", text: "Layout that explains itself." },
-            { id: "grid", title: "Grid", text: "The invisible rules underneath." },
-        ] as Layer[],
-    },
-
-    experienceStats: {
-        eyebrow: "Experience",
-        title: ["Built on structure.", "Finished with feeling."],
-        // "**…** emphasis"
-        intro: "An architect’s training brings **rigour to grids, hierarchy and flow**. A visual designer’s eye brings the warmth. Together they shape products that feel **considered at every size**.",
-        stats: [
-            { value: "2020", label: "Designing professionally since" },
-            { value: "4", label: "Studios and product teams" },
-            { value: "3", label: "Disciplines: architecture, visual and UI/UX" },
-            // TODO(content): real number.
-            { value: "00+", label: "Projects shipped (placeholder — add your number)" },
-        ] as Stat[],
-    },
-
-    work: {
-        title: "Selected work.",
-        subtitle: "Take a closer look.",
-        featuredCta: "View Project",
-        cardCta: "View case study",
-        // The first project is the large featured card; the rest pair up below.
-        projects: [
-            {
-                id: "hibiscus-district",
-                tag: "Social · Mobile app",
-                name: "Hibiscus District",
-                summary: "An immersive social experience driven by bold visual storytelling, intuitive navigation and a consistent, premium identity.",
-                visual: { kind: "phones", back: null, front: null },
-            },
-            {
-                id: "project-two",
-                tag: "Web · Dashboard",
-                name: "Project Two",
-                summary: "One line on the problem solved and the result. Replace with your project summary.",
-                visual: { kind: "art", art: { motif: "pinwheel", tone: "pink" } },
-            },
-            {
-                id: "project-three",
-                tag: "Brand · Identity",
-                name: "Project Three",
-                summary: "One line on the problem solved and the result. Replace with your project summary.",
-                visual: { kind: "art", art: { motif: "loop", tone: "pink" } },
-            },
-        ] as WorkProject[],
-    },
-
+    // Section 4 ("Process").
     process: {
-        title: "Every Move",
+        eyebrow: "Process",
+        title: "Every Move.",
         accent: "Matters.",
-        intro: "The design process began with research and exploration, turning insights into clear ideas. Through sketching, prototyping and careful iteration, each detail evolved into a cohesive user experience.",
+        // "**…** emphasis" (orange)
+        intro: "The design process began with research and exploration, **turning insights into clear ideas**. Through sketching, prototyping and careful iteration, **each detail evolved into a cohesive user experience**.",
         steps: [
             {
                 id: "diagnose",
                 title: "Diagnose",
                 text: "Begin with an honest, unfiltered diagnosis of where the challenge truly lies.",
-                art: { motif: "rings", tone: "blue" },
+                art: { motif: "rings", tone: "blue", image: processArt("diagnose") },
             },
             {
                 id: "design",
                 title: "Design",
                 text: "Co-create an ambitious transformation architecture grounded in actual capability.",
-                art: { motif: "pinwheel", tone: "amber" },
+                art: { motif: "pinwheel", tone: "amber", image: processArt("design") },
             },
             {
                 id: "deliver",
                 title: "Deliver",
                 text: "Stay engaged through implementation, including its most demanding moments.",
-                art: { motif: "chevron", tone: "teal" },
+                art: { motif: "chevron", tone: "teal", image: processArt("deliver") },
             },
             {
                 id: "sustain",
                 title: "Sustain",
                 text: "Develop the independence to sustain and evolve what has been built.",
-                art: { motif: "loop", tone: "violet" },
+                art: { motif: "loop", tone: "violet", image: processArt("sustain") },
             },
         ] as ProcessStep[],
-    },
-
-    about: {
-        label: "About",
-        portrait: PROFILE_PORTRAIT as ImageAsset | null,
-        // "**…** emphasis"
-        text: "I started out drawing buildings and now **design the interfaces people live in every day**. The scale changed. The discipline did not: clear structure, honest materials, and **details you only notice when they are missing**.",
     },
 
     cta: {
         title: "Let’s make it",
         accent: "feel effortless.",
         lead: "Have a product, a brand or an idea that deserves more care? Tell me about it.",
-        label: "Start a project",
+        label: "Hire Me",
     },
 }

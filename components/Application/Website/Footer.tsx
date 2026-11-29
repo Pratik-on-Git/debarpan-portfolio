@@ -1,46 +1,57 @@
 import type { ReactNode } from "react"
-import { DESIGNER_CONTENT } from "@/lib/content/designer"
+import Link from "next/link"
+import { revealDelay, STAGGER_MS } from "@/lib/motion"
 import { SITE } from "@/lib/site"
 import { cn } from "@/lib/utils"
-import { WEBSITE_DESIGNER } from "@/routes/WebsiteRoute"
+import { WEBSITE_CONTACT, WEBSITE_DESIGNER, WEBSITE_RAPPER } from "@/routes/WebsiteRoute"
 import { PAGE_FRAME } from "./portfolio/Section"
 import SectionLink from "./SectionLink"
 
-const LINK = "text-[13px] leading-[1.45] text-pf-muted transition-colors hover:text-pf-ink"
+const LINK = "text-[13px] leading-[1.45] text-pf-muted transition-colors duration-300 hover:text-pf-ink"
 
-// Site footer from the design: hairline · credit · Work / Studio / Connect
-// columns · hairline · copyright and coordinates. Static: the year is fixed in
-// lib/site.ts (a render-time clock read would block prerendering), and
-// links without an href (socials, résumé not shared yet) are left out.
+// Site footer from the design: a full-width hairline on top, then
+// Navigation / Studio / Connect columns (120px apart), an 1180px hairline and
+// the copyright line with the coordinates — 64px top, 48px bottom, 60px
+// between the rows.
+//
+// A soft periwinkle glow spills down from above the top edge (the design's
+// blurred ellipse sitting just above the footer, drawn as a gradient).
+//
+// Static: the year is fixed in lib/site.ts (a render-time clock read would
+// block prerendering), and links without an href (socials, résumé not shared
+// yet) are left out. The columns fade up one after another on scroll.
 const Footer = () => {
-    const projects = DESIGNER_CONTENT.work.projects
     const socials = SITE.socials.filter((social) => social.href)
 
     return (
-        <footer className="bg-black">
-            <div className={cn(PAGE_FRAME, "flex flex-col gap-10 pt-16 pb-12")}>
-                <hr className="border-pf-line" />
-                <p className="text-[13px] leading-[1.45] text-pf-subtle">{SITE.credit}</p>
-
+        <footer className="relative isolate overflow-hidden border-t border-pf-line bg-black">
+            <div
+                aria-hidden
+                className="absolute inset-0 -z-10 bg-[radial-gradient(48%_95%_at_46%_0%,rgba(40,58,130,0.32)_0%,rgba(24,34,84,0.18)_45%,transparent_100%)]"
+            />
+            <div className={cn(PAGE_FRAME, "flex flex-col gap-10 pt-16 pb-12 sm:gap-[60px]")}>
                 <div className="grid grid-cols-2 gap-x-10 gap-y-10 sm:flex sm:gap-[120px]">
-                    <Column title="Work">
-                        {projects.map((project) => (
-                            <li key={project.id}>
-                                <SectionLink path={WEBSITE_DESIGNER} hash="work" className={LINK}>
-                                    {project.name}
-                                </SectionLink>
-                            </li>
-                        ))}
+                    <Column title="Navigation" index={0}>
                         <li>
-                            <SectionLink path={WEBSITE_DESIGNER} hash="work" className={LINK}>
-                                All projects
-                            </SectionLink>
+                            <Link href={WEBSITE_DESIGNER} className={LINK}>
+                                Designer
+                            </Link>
+                        </li>
+                        <li>
+                            <Link href={WEBSITE_RAPPER} className={LINK}>
+                                Rapper
+                            </Link>
+                        </li>
+                        <li>
+                            <Link href={WEBSITE_CONTACT} className={LINK}>
+                                Contact
+                            </Link>
                         </li>
                     </Column>
 
-                    <Column title="Studio">
+                    <Column title="Studio" index={1}>
                         <li>
-                            <SectionLink path={WEBSITE_DESIGNER} hash="about" className={LINK}>
+                            <SectionLink path={WEBSITE_DESIGNER} hash="overview" className={LINK}>
                                 About
                             </SectionLink>
                         </li>
@@ -58,7 +69,7 @@ const Footer = () => {
                         )}
                     </Column>
 
-                    <Column title="Connect">
+                    <Column title="Connect" index={2}>
                         <li>
                             <a href={`mailto:${SITE.email}`} className={LINK}>
                                 {SITE.email}
@@ -86,9 +97,9 @@ const Footer = () => {
     )
 }
 
-function Column({ title, children }: { title: string; children: ReactNode }) {
+function Column({ title, index, children }: { title: string; index: number; children: ReactNode }) {
     return (
-        <nav aria-label={title}>
+        <nav aria-label={title} data-reveal="up" style={revealDelay(index * STAGGER_MS)}>
             <h2 className="text-[13px] leading-[1.45] font-medium text-pf-ink">{title}</h2>
             <ul className="mt-3 flex flex-col gap-3 text-[13px] leading-[1.45]">{children}</ul>
         </nav>

@@ -18,6 +18,9 @@ type ArtworkProps = {
     // Unique per instance on the page: SVG pattern ids are document-global.
     id: string
     sizes: string
+    // Halftone cell size in the 200-unit drawing (default 4). Large uses
+    // (a full highlight card) pass a finer grain so the dots stay small.
+    grain?: number
     className?: string
 }
 
@@ -25,7 +28,7 @@ type ArtworkProps = {
 // client's image when `art.image` is set; otherwise draws the motif in SVG —
 // square-dot halftone bands and solid shapes in the tone's two colours — so
 // the composition holds before the real files arrive. Decorative.
-export default function Artwork({ art, id, sizes, className }: ArtworkProps) {
+export default function Artwork({ art, id, sizes, grain = 4, className }: ArtworkProps) {
     if (art.image) {
         return (
             <div className={cn("relative overflow-hidden", className)}>
@@ -41,13 +44,13 @@ export default function Artwork({ art, id, sizes, className }: ArtworkProps) {
     return (
         <svg aria-hidden viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" className={cn("block", className)}>
             <defs>
-                <pattern id={dense} width="4" height="4" patternUnits="userSpaceOnUse">
-                    <rect width="4" height="4" fill={tone.bg} />
-                    <rect x="0.4" y="0.4" width="2.6" height="2.6" fill={tone.fg} />
+                <pattern id={dense} width={grain} height={grain} patternUnits="userSpaceOnUse">
+                    <rect width={grain} height={grain} fill={tone.bg} />
+                    <rect x={grain * 0.1} y={grain * 0.1} width={grain * 0.65} height={grain * 0.65} fill={tone.fg} />
                 </pattern>
-                <pattern id={sparse} width="4" height="4" patternUnits="userSpaceOnUse">
-                    <rect width="4" height="4" fill={tone.bg} />
-                    <rect x="1" y="1" width="1.5" height="1.5" fill={tone.fg} />
+                <pattern id={sparse} width={grain} height={grain} patternUnits="userSpaceOnUse">
+                    <rect width={grain} height={grain} fill={tone.bg} />
+                    <rect x={grain * 0.25} y={grain * 0.25} width={grain * 0.375} height={grain * 0.375} fill={tone.fg} />
                 </pattern>
             </defs>
             <rect width="200" height="200" fill={tone.bg} />

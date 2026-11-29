@@ -8,6 +8,10 @@ export const PAGE_FRAME = "mx-auto w-full max-w-[1280px] px-4 sm:px-[50px]"
 // radius 50px — 28px on phones).
 export const CARD = "rounded-[28px] border border-pf-line bg-pf-card sm:rounded-[50px]"
 
+// The Home design's section band: 75px above and below, so neighbouring
+// sections sit 150px apart (96px on phones).
+export const SECTION_BAND = "py-12 sm:py-16 lg:py-[75px]"
+
 type SectionProps = {
     as?: ElementType
     className?: string

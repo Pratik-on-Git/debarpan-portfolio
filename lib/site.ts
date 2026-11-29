@@ -16,8 +16,6 @@ export const SITE = {
     // read would block prerendering under Cache Components.
     copyrightYear: 2026,
     location: "22° N & 88° E · India",
-    // Footer credit line (the design's note, minus its "placeholders" remark).
-    credit: "Designed by Debarpan Dey. Set in Geist.",
     resume: "",
     socials: [
         { label: "LinkedIn", href: "" },

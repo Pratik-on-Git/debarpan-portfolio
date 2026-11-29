@@ -2,6 +2,7 @@ import type { Viewport } from "next"
 import Footer from "@/components/Application/Website/Footer"
 import GridOverlay from "@/components/Application/Website/GridOverlay"
 import Header from "@/components/Application/Website/Header"
+import RevealController from "@/components/Application/Website/RevealController"
 
 // Browser chrome matches the black canvas of the public site.
 export const viewport: Viewport = {
@@ -24,6 +25,8 @@ export default function WebsiteLayout({ children }: LayoutProps<"/">) {
             </main>
             <Footer />
             <GridOverlay />
+            {/* Scroll reveals (data-reveal) for every public page. */}
+            <RevealController />
         </div>
     )
 }

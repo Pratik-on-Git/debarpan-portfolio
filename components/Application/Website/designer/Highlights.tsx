@@ -3,23 +3,37 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 import { ChevronLink, ProjectButton } from "@/components/Application/Website/portfolio/Pill"
-import { CARD, PAGE_FRAME } from "@/components/Application/Website/portfolio/Section"
+import RevealLines from "@/components/Application/Website/portfolio/RevealLines"
+import { CARD, PAGE_FRAME, SECTION_BAND } from "@/components/Application/Website/portfolio/Section"
+import { SECTION_TITLE } from "@/components/Application/Website/portfolio/SectionHeader"
 import { DESIGNER_CONTENT, type HighlightSlide } from "@/lib/content/designer"
+import { SITE } from "@/lib/site"
 import { cn } from "@/lib/utils"
 import Artwork from "./Artwork"
 import PhoneMockup from "./PhoneMockup"
 
 const { highlights } = DESIGNER_CONTENT
 const SWIPE_PX = 48
+// "See all work" opens the Behance profile once it's in lib/site.ts; until
+// then the link renders in its dimmed "coming soon" state.
+const SEE_ALL_HREF = SITE.socials.find((social) => social.label === "Behance")?.href || undefined
 
-// Section 2: "Get the highlights." — Apple-style gallery of 1180px cards in a
-// row (20px apart). The next card peeks in from the right edge; the pager
-// (‹ · dots · ›) sits below.
+// Section 3 ("Work"): "Get the highlights." — Apple-style gallery of 1180px
+// cards in a row (20px apart). The next card peeks in from the right edge;
+// the pager (‹ · dots · ›) sits 50px below.
 // - No autoplay (moving content the visitor didn't ask for).
 // - Ends don't wrap: the arrow at an end dims, as designed.
-// - Buttons, dots, ← / → keys and horizontal swipes all change slides.
+// - Buttons, dots, ← / → keys (on a card or the pager) and horizontal swipes
+//   all change slides.
 // - Off-screen cards are inert (not focusable, hidden from assistive tech).
 // - Controls hide when there's only one slide; the section hides with none.
+//
+// Motion: the title rises out of its mask and the gallery lifts in on
+// scroll. Within a card, the copy and the visual are part of the slide
+// change: the incoming card's headline, accent, description and button
+// fade up one after another while its phones glide into place — the
+// outgoing card's content steps back at once, so only one card ever
+// "speaks".
 export default function Highlights() {
     const slides = highlights.slides
     const [index, setIndex] = useState(0)
@@ -49,23 +63,24 @@ export default function Highlights() {
     }
 
     return (
-        <section aria-labelledby="highlights-title" className="overflow-x-clip pt-24 sm:pt-32 lg:pt-[140px]">
+        <section id="work" aria-labelledby="highlights-title" className={cn("overflow-x-clip", SECTION_BAND)}>
             <div className={PAGE_FRAME}>
                 <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-                    <h2 id="highlights-title" className="text-[clamp(2.25rem,4.06vw,3.25rem)] leading-[1.08] font-normal tracking-[-0.03em] text-pf-ink">
-                        {highlights.title}
-                    </h2>
-                    <ChevronLink href="#work">{highlights.seeAll}</ChevronLink>
+                    <RevealLines id="highlights-title" lines={[highlights.title]} className={SECTION_TITLE} />
+                    <div data-reveal="up">
+                        <ChevronLink href={SEE_ALL_HREF}>{highlights.seeAll}</ChevronLink>
+                    </div>
                 </div>
 
                 <div
+                    data-reveal="lift"
                     aria-roledescription={many ? "carousel" : undefined}
                     aria-label="Highlighted projects"
                     onKeyDown={onKeyDown}
-                    className="@container mt-8 sm:mt-12"
+                    className="@container mt-8 sm:mt-[50px]"
                 >
                     <div
-                        className="flex gap-5 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] touch-pan-y"
+                        className="flex gap-5 transition-transform duration-[900ms] ease-(--ease-pf) touch-pan-y"
                         style={{ transform: `translateX(calc(${-current} * (100% + 1.25rem)))` }}
                         onPointerDown={onPointerDown}
                         onPointerUp={onPointerUp}
@@ -78,10 +93,10 @@ export default function Highlights() {
                 </div>
 
                 {many && (
-                    <div className="mt-8 flex justify-center sm:mt-12">
+                    <div data-reveal="up" onKeyDown={onKeyDown} className="mt-8 flex justify-center sm:mt-[50px]">
                         <div className="flex items-center gap-[11px]">
                             <PagerButton label="Previous project" disabled={current === 0} onClick={() => go(current - 1)}>
-                                <ChevronLeftIcon className="size-5" strokeWidth={2.5} />
+                                <ChevronLeftIcon className="size-5 transition-transform duration-300 ease-(--ease-pf) group-enabled:group-hover:-translate-x-0.5" strokeWidth={2.5} />
                             </PagerButton>
                             <div className="flex h-[54px] items-center gap-2 rounded-[28px] bg-[rgba(38,38,38,0.5)] px-5 backdrop-blur-[2px]">
                                 {slides.map((slide, dot) => (
@@ -92,14 +107,14 @@ export default function Highlights() {
                                         aria-label={`Show ${slide.name}`}
                                         aria-current={dot === current ? "true" : undefined}
                                         className={cn(
-                                            "h-2 rounded-full transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pf-lilac",
+                                            "h-2 rounded-full transition-[width,background-color] duration-500 ease-(--ease-pf) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pf-lilac",
                                             dot === current ? "w-[50px] bg-[#d6d6d6]" : "w-2 bg-[#4d4d4d] hover:bg-[#7a7a7a]"
                                         )}
                                     />
                                 ))}
                             </div>
                             <PagerButton label="Next project" disabled={current === slides.length - 1} onClick={() => go(current + 1)}>
-                                <ChevronRightIcon className="size-5" strokeWidth={2.5} />
+                                <ChevronRightIcon className="size-5 transition-transform duration-300 ease-(--ease-pf) group-enabled:group-hover:translate-x-0.5" strokeWidth={2.5} />
                             </PagerButton>
                         </div>
                     </div>
@@ -109,8 +124,15 @@ export default function Highlights() {
     )
 }
 
+// Content inside a card: hidden (dropped 24px, transparent) while the card
+// isn't the active one; staggered in when it becomes active. Leaving is
+// instant-ish (no delay) so outgoing copy never lingers.
+const ENTER = "transition-[opacity,translate] duration-700 ease-(--ease-pf) group-data-[active=false]/card:translate-y-6 group-data-[active=false]/card:opacity-0 group-data-[active=false]/card:delay-0"
+
 // One 1180 × 670 card. Positions are the design's, in cqw of the card
-// (px ÷ 11.8); phones stack the copy above a cropped visual.
+// (px ÷ 11.8); phones stack the copy above a cropped visual. The design's
+// 50px gaps are measured between cap heights (leading-trim), so as CSS
+// margins between 60px line boxes they come out at ~27px.
 function HighlightCard({ slide, active, position, many }: { slide: HighlightSlide; active: boolean; position: string; many: boolean }) {
     return (
         <div
@@ -118,44 +140,48 @@ function HighlightCard({ slide, active, position, many }: { slide: HighlightSlid
             aria-roledescription={many ? "slide" : undefined}
             aria-label={many ? `${position}: ${slide.name}` : undefined}
             inert={!active || undefined}
+            data-active={active}
             className={cn(
                 CARD,
-                "relative isolate flex w-full shrink-0 flex-col overflow-hidden transition-opacity duration-700 md:block md:aspect-1180/670",
+                "group/card relative isolate flex w-full shrink-0 flex-col overflow-hidden transition-opacity duration-700 md:block md:aspect-1180/670",
                 active ? "opacity-100" : "opacity-40"
             )}
         >
-            {/* Periwinkle → cobalt glow from the right (a gradient: the design's 330px blur is costly to paint). */}
-            <div
-                aria-hidden
-                className="absolute inset-0 -z-10 bg-[radial-gradient(60%_95%_at_100%_75%,rgba(70,96,230,0.5)_0%,rgba(55,70,170,0.22)_45%,transparent_78%)]"
-            />
+            <CardVisual slide={slide} />
 
-            <div className="relative z-10 px-6 pt-10 md:absolute md:top-[8.5cqw] md:left-[4.27cqw] md:w-[43cqw] md:p-0">
-                <h3 className="text-[clamp(2rem,4.4cqw,3.25rem)] leading-[1.15] font-normal tracking-[-0.03em] text-white">
-                    {highlights.heading.map((line) => (
+            <div className="relative z-10 px-6 pt-10 md:absolute md:top-[7.4cqw] md:left-[4.27cqw] md:w-[43cqw] md:p-0">
+                <h3 className={cn(ENTER, "text-[clamp(2rem,4.4cqw,3.25rem)] leading-[1.15] font-medium tracking-[-0.03em] text-white delay-100")}>
+                    {slide.heading.map((line) => (
                         <span key={line} className="block">
                             {line}
                         </span>
                     ))}
                 </h3>
-                <p className="mt-6 pb-[0.1em] font-accent text-[clamp(2rem,4.4cqw,3.25rem)] leading-[1.15] tracking-[-0.03em] pf-text-gradient md:mt-[4.24cqw]">
-                    {highlights.accent}
-                </p>
-                <div aria-live={active ? "polite" : undefined} className="mt-6 md:mt-[4.24cqw]">
-                    <h4 className="sr-only">{slide.name}</h4>
-                    <p className="max-w-[440px] text-base leading-[1.3] tracking-[-0.015em] text-pf-subtle md:max-w-[37.3cqw] md:text-[clamp(0.95rem,1.7cqw,1.25rem)]">
-                        {slide.description}
+                {slide.accent && (
+                    <p
+                        className={cn(
+                            ENTER,
+                            "mt-6 pb-[0.1em] text-[clamp(2rem,4.4cqw,3.25rem)] leading-[1.15] font-medium tracking-[-0.03em] pf-text-gradient delay-200 md:mt-[2.33cqw]"
+                        )}
+                    >
+                        {slide.accent}
                     </p>
-                </div>
+                )}
+                <p
+                    aria-live={active ? "polite" : undefined}
+                    className={cn(
+                        ENTER,
+                        "mt-6 max-w-[440px] text-base leading-[1.3] tracking-[-0.015em] text-pf-subtle delay-300 md:mt-[2.29cqw] md:max-w-[37.3cqw] md:text-[clamp(0.95rem,1.7cqw,1.25rem)]"
+                    )}
+                >
+                    <span className="sr-only">{slide.name}: </span>
+                    {slide.description}
+                </p>
             </div>
 
-            <ProjectButton
-                href={slide.href}
-                label={highlights.cta}
-                className="relative z-10 mx-6 mt-8 self-start md:absolute md:top-[47.8cqw] md:left-[4.24cqw] md:m-0"
-            />
-
-            <CardVisual slide={slide} />
+            <div className={cn(ENTER, "relative z-10 mx-6 mt-8 self-start delay-[400ms] md:absolute md:top-[47.8cqw] md:left-[4.24cqw] md:m-0")}>
+                <ProjectButton href={slide.href} label={highlights.cta} />
+            </div>
         </div>
     )
 }
@@ -163,29 +189,27 @@ function HighlightCard({ slide, active, position, many }: { slide: HighlightSlid
 function CardVisual({ slide }: { slide: HighlightSlide }) {
     const { visual } = slide
     if (visual.kind === "art") {
+        // The design's card 2: a full-height image on the right 75% of the
+        // card, fading into black from the left (black until 30%).
         return (
-            <div aria-hidden className="relative mt-8 aspect-square md:absolute md:inset-y-0 md:right-0 md:mt-0 md:aspect-auto md:w-[50%]">
-                <Artwork art={visual.art} id={`highlight-${slide.id}`} sizes="(min-width: 768px) 50vw, 100vw" className="absolute inset-0 h-full w-full" />
-                {/* Blend the artwork into the card: from the left on desktop, from the top on phones. */}
-                <div className="absolute inset-0 bg-[linear-gradient(180deg,var(--color-pf-card)_0%,transparent_45%)] md:bg-[linear-gradient(90deg,var(--color-pf-card)_0%,transparent_55%)]" />
+            <div aria-hidden className="relative order-last mt-8 aspect-square md:absolute md:inset-0 md:mt-0 md:aspect-auto">
+                <div className="absolute inset-0 transition-[scale] duration-[1400ms] ease-(--ease-pf) group-data-[active=false]/card:scale-105 md:left-auto md:w-[74.96cqw]">
+                    <Artwork art={visual.art} id={`highlight-${slide.id}`} sizes="(min-width: 768px) 75vw, 100vw" grain={1.6} className="absolute inset-0 h-full w-full" />
+                </div>
+                <div className="absolute inset-0 bg-[linear-gradient(180deg,var(--color-pf-card)_0%,transparent_55%)] md:right-auto md:w-[78.42cqw] md:bg-[linear-gradient(90deg,#000_30.43%,transparent_100%)]" />
             </div>
         )
     }
     return (
-        <div aria-hidden className="relative mt-8 h-[110cqw] overflow-hidden md:absolute md:inset-0 md:mt-0 md:h-auto">
-            <PhoneMockup
-                screen={visual.back}
-                label={slide.name}
-                variant="back"
-                sizes="(min-width: 768px) 38vw, 60vw"
-                className="absolute top-[-62cqw] left-[6cqw] w-[60cqw] md:top-[-37.99cqw] md:left-[54.25cqw] md:w-[37.3cqw]"
-            />
-            <PhoneMockup
-                screen={visual.front}
-                label={slide.name}
-                sizes="(min-width: 768px) 36vw, 58vw"
-                className="absolute top-[16cqw] left-[38cqw] w-[58cqw] md:top-[21.02cqw] md:left-[67.73cqw] md:w-[35.68cqw]"
-            />
+        <div aria-hidden className="relative order-last mt-8 h-[110cqw] overflow-hidden md:absolute md:inset-0 md:mt-0 md:h-auto">
+            {/* Periwinkle → cobalt glow from the right (a gradient: the design's 330px blur is costly to paint). */}
+            <div className="absolute inset-0 bg-[radial-gradient(60%_95%_at_100%_75%,rgba(70,96,230,0.5)_0%,rgba(55,70,170,0.22)_45%,transparent_78%)]" />
+            <div className="absolute top-[-62cqw] left-[6cqw] w-[60cqw] transition-[opacity,translate] duration-[1100ms] ease-(--ease-pf) group-data-[active=false]/card:-translate-y-8 group-data-[active=false]/card:opacity-0 md:top-[-37.99cqw] md:left-[54.25cqw] md:w-[37.3cqw]">
+                <PhoneMockup screen={visual.back} label={slide.name} variant="back" sizes="(min-width: 768px) 38vw, 60vw" />
+            </div>
+            <div className="absolute top-[16cqw] left-[38cqw] w-[58cqw] transition-[opacity,translate] delay-150 duration-[1100ms] ease-(--ease-pf) group-data-[active=false]/card:translate-x-12 group-data-[active=false]/card:translate-y-10 group-data-[active=false]/card:opacity-0 group-data-[active=false]/card:delay-0 md:top-[21.02cqw] md:left-[67.73cqw] md:w-[35.68cqw]">
+                <PhoneMockup screen={visual.front} label={slide.name} sizes="(min-width: 768px) 36vw, 58vw" />
+            </div>
         </div>
     )
 }
@@ -197,7 +221,7 @@ function PagerButton({ label, disabled, onClick, children }: { label: string; di
             onClick={onClick}
             disabled={disabled}
             aria-label={label}
-            className="flex size-[54px] items-center justify-center rounded-[28px] bg-[rgba(38,38,38,0.5)] text-[#d6d6d6] backdrop-blur-[2px] transition-colors hover:bg-[rgba(60,60,60,0.6)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pf-lilac disabled:cursor-default disabled:text-[#4d4d4d] disabled:hover:bg-[rgba(38,38,38,0.5)]"
+            className="group flex size-[54px] items-center justify-center rounded-[28px] bg-[rgba(38,38,38,0.5)] text-[#d6d6d6] backdrop-blur-[2px] transition-[background-color,color,scale] duration-300 ease-(--ease-pf) hover:bg-[rgba(60,60,60,0.6)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pf-lilac active:scale-95 disabled:cursor-default disabled:text-[#4d4d4d] disabled:hover:bg-[rgba(38,38,38,0.5)] disabled:active:scale-100"
         >
             {children}
         </button>

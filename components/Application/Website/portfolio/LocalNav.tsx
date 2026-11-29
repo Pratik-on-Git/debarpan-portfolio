@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { cn } from "@/lib/utils"
-import { pillClassName } from "./Pill"
+import { PillLabel, pillClassName } from "./Pill"
 import { PAGE_FRAME } from "./Section"
 
 export type LocalNavProps = {
@@ -15,6 +15,8 @@ export type LocalNavProps = {
     // `id`s match the sections on the page.
     items: { id: string; label: string }[]
     cta: { label: string; href: string }
+    // "solid" = the Home design's #1D1AEB pill; "primary" = the gradient one.
+    ctaVariant?: "primary" | "solid"
 }
 
 // A section counts as "current" once its top has passed this line (from the
@@ -30,7 +32,7 @@ const ACTIVE_LINE = 0.35
 // current section is tracked from scroll position (one rAF-batched read per
 // frame) and exposed as aria-current. The CTA is a plain <a> for mailto: /
 // external links, a <Link> for site routes.
-export default function LocalNav({ label, title, items, cta }: LocalNavProps) {
+export default function LocalNav({ label, title, items, cta, ctaVariant = "primary" }: LocalNavProps) {
     const [current, setCurrent] = useState<string | undefined>(items[0]?.id)
 
     useEffect(() => {
@@ -83,14 +85,14 @@ export default function LocalNav({ label, title, items, cta }: LocalNavProps) {
         </ul>
     )
 
-    const ctaClass = pillClassName({ size: "sm" })
+    const ctaClass = pillClassName({ variant: ctaVariant, size: "sm" })
     const action = /^(mailto:|tel:|https?:)/.test(cta.href) ? (
         <a href={cta.href} className={ctaClass}>
-            {cta.label}
+            <PillLabel>{cta.label}</PillLabel>
         </a>
     ) : (
         <Link href={cta.href} className={ctaClass}>
-            {cta.label}
+            <PillLabel>{cta.label}</PillLabel>
         </Link>
     )
 

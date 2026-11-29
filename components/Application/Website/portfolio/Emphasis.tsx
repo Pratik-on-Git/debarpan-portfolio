@@ -5,10 +5,15 @@ import { cn } from "@/lib/utils"
 // grids, hierarchy and flow**." — the **wrapped** words render bright, the
 // rest inherits the surrounding (muted) colour. Content stays a plain string
 // in lib/content, so copy edits never touch markup.
-export default function Emphasis({ text, className }: { text: string; className?: string }) {
+//
+// tone: "ink" (bright white, the hero headline) or "orange" (the design's
+// highlighted phrases in section leads).
+const TONES = { ink: "text-pf-ink", orange: "text-pf-orange" }
+
+export default function Emphasis({ text, tone = "ink", className }: { text: string; tone?: keyof typeof TONES; className?: string }) {
     return text.split("**").map((part, index) =>
         index % 2 === 1 ? (
-            <span key={index} className={cn("text-pf-ink", className)}>
+            <span key={index} className={cn(TONES[tone], className)}>
                 {part}
             </span>
         ) : (

@@ -1,32 +1,65 @@
-import Section from "@/components/Application/Website/portfolio/Section"
+import Emphasis from "@/components/Application/Website/portfolio/Emphasis"
+import RevealLines from "@/components/Application/Website/portfolio/RevealLines"
+import { PAGE_FRAME } from "@/components/Application/Website/portfolio/Section"
+import { EYEBROW, SECTION_LEAD, SECTION_TITLE } from "@/components/Application/Website/portfolio/SectionHeader"
 import { DESIGNER_CONTENT } from "@/lib/content/designer"
+import { revealDelay, STAGGER_MS } from "@/lib/motion"
+import { cn } from "@/lib/utils"
 import Artwork from "./Artwork"
 
 const { process } = DESIGNER_CONTENT
 
-// Section 7 ("Process"): "Every Move / Matters." beside a short paragraph,
-// then the four steps — a halftone tile, an uppercase title and a line of
-// copy each.
+// Section 4 ("Process"): eyebrow and "Every Move. / Matters." (orange) on the
+// left, a 500px lead with orange highlights on the right, both top-aligned;
+// 72px below, the four steps spread across the 1180px row — a 264px halftone
+// tile (15px radius), an uppercase title 15px under it and a line of copy.
+//
+// Motion: the headline rises line by line and the lead fades up beside it;
+// the steps follow left to right. Hovering a step slowly pushes into its
+// artwork (a 1.2s ease-out zoom inside the tile's mask).
 export default function Process() {
     return (
-        <Section id="process" aria-labelledby="process-title">
-            <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between md:gap-12">
-                <h2 id="process-title" className="shrink-0 text-[clamp(2.25rem,4.06vw,3.25rem)] font-normal tracking-[-0.03em] text-white">
-                    <span className="block leading-[1.15]">{process.title}</span>
-                    <span className="block leading-[1.05] tracking-[-0.025em] text-pf-lilac">{process.accent}</span>
-                </h2>
-                <p className="max-w-[500px] text-lg leading-[1.3] tracking-[-0.015em] text-pf-subtle md:mt-2 md:text-xl">{process.intro}</p>
-            </div>
+        // Bottom padding is 15px on desktop, not the band's 75: the Figma frame
+        // is fixed at 712.85px and its content overflows it by 60px, so the
+        // CTA sits that much closer in the design than the padding suggests.
+        <section id="process" aria-labelledby="process-title" className="pt-12 pb-12 sm:pt-16 sm:pb-16 lg:pt-[75px] lg:pb-[15px]">
+            <div className={PAGE_FRAME}>
+                <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between md:gap-12">
+                    <div className="flex shrink-0 flex-col gap-4 sm:gap-6">
+                        <p data-reveal="up" className={EYEBROW}>
+                            {process.eyebrow}
+                        </p>
+                        <RevealLines
+                            id="process-title"
+                            lines={[process.title, <span key="accent" className="text-pf-orange">{process.accent}</span>]}
+                            style={revealDelay(80)}
+                            className={SECTION_TITLE}
+                        />
+                    </div>
+                    <p data-reveal="up" style={revealDelay(240)} className={cn(SECTION_LEAD, "max-w-[500px] text-pretty text-pf-subtle md:leading-[1.29]")}>
+                        <Emphasis text={process.intro} tone="orange" />
+                    </p>
+                </div>
 
-            <ol className="mt-12 grid grid-cols-1 gap-x-[42px] gap-y-12 sm:mt-[72px] sm:grid-cols-2 lg:grid-cols-4">
-                {process.steps.map((step) => (
-                    <li key={step.id} className="flex flex-col">
-                        <Artwork art={step.art} id={`process-${step.id}`} sizes="(min-width: 1024px) 264px, (min-width: 640px) 45vw, 100vw" className="aspect-square w-full overflow-hidden rounded-[15px]" />
-                        <h3 className="mt-[15px] text-[23px] leading-none font-semibold tracking-[-0.025em] text-[#f7f7f7] uppercase">{step.title}</h3>
-                        <p className="mt-[23px] text-lg leading-[1.33] text-white">{step.text}</p>
-                    </li>
-                ))}
-            </ol>
-        </Section>
+                <ol className="mt-12 grid grid-cols-1 gap-x-[42px] gap-y-12 sm:mt-[72px] sm:grid-cols-2 lg:grid-cols-4">
+                    {process.steps.map((step, index) => (
+                        <li key={step.id} data-reveal="up" style={revealDelay(index * STAGGER_MS)}>
+                            <div className="group flex flex-col">
+                                <div className="aspect-square w-full overflow-hidden rounded-[15px]">
+                                    <Artwork
+                                        art={step.art}
+                                        id={`process-${step.id}`}
+                                        sizes="(min-width: 1024px) 264px, (min-width: 640px) 45vw, 100vw"
+                                        className="size-full transition-[scale] duration-[1200ms] ease-(--ease-pf) group-hover:scale-[1.06]"
+                                    />
+                                </div>
+                                <h3 className="mt-[15px] text-[23px] leading-none font-semibold tracking-[-0.025em] text-[#f7f7f7] uppercase">{step.title}</h3>
+                                <p className="mt-[23px] text-lg leading-[1.33] text-white">{step.text}</p>
+                            </div>
+                        </li>
+                    ))}
+                </ol>
+            </div>
+        </section>
     )
 }

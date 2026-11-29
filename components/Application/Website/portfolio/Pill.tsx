@@ -2,15 +2,18 @@ import Link from "next/link"
 import type { ReactNode } from "react"
 import { cn } from "@/lib/utils"
 
-type PillVariant = "primary" | "ghost"
+type PillVariant = "primary" | "solid" | "ghost"
 type PillSize = "md" | "sm"
 
+// Press: a quick 2% squeeze (scale), released with the shared expo ease.
 const BASE =
-    "inline-flex shrink-0 items-center justify-center rounded-full font-medium whitespace-nowrap text-pf-cream transition-[filter,background-color,border-color] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pf-lilac"
+    "inline-flex shrink-0 items-center justify-center rounded-full font-medium whitespace-nowrap text-pf-cream transition-[filter,background-color,border-color,scale] duration-300 ease-(--ease-pf) active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pf-lilac"
 
 const VARIANTS: Record<PillVariant, string> = {
     // #4A48C2 → #8A88D3
     primary: "pf-button-gradient hover:brightness-110 active:brightness-95",
+    // #1D1AEB ("Hire me" in the local nav and the closing CTA)
+    solid: "bg-pf-blue hover:bg-[#3330f2] active:bg-[#1714d0]",
     ghost: "border border-pf-edge bg-black/50 hover:border-pf-dim hover:bg-white/[0.04]",
 }
 
@@ -26,6 +29,14 @@ const SIZES: Record<PillSize, string> = {
 export const pillClassName = ({ variant = "primary", size = "md", className }: { variant?: PillVariant; size?: PillSize; className?: string } = {}) =>
     cn(BASE, VARIANTS[variant], SIZES[size], className)
 
+// Button text that rolls on hover (see `.pf-label` in globals.css): the label
+// slides up and an identical copy follows from below. Plain strings only.
+export const PillLabel = ({ children }: { children: string }) => (
+    <span className="pf-label" data-text={children}>
+        <span>{children}</span>
+    </span>
+)
+
 // A project's call to action. Case studies aren't online yet for most
 // projects, so without an href it renders the same pill, dimmed and inert,
 // saying so — never a dead link.
@@ -33,12 +44,12 @@ export function ProjectButton({ href, label, className }: { href?: string; label
     if (href) {
         return (
             <a href={href} target="_blank" rel="noopener noreferrer" className={pillClassName({ className })}>
-                {label}
+                <PillLabel>{label}</PillLabel>
             </a>
         )
     }
     return (
-        <span aria-disabled="true" title="Case study coming soon" className={pillClassName({ className: cn("cursor-default opacity-80 hover:brightness-100", className) })}>
+        <span aria-disabled="true" title="Case study coming soon" className={pillClassName({ className: cn("cursor-default opacity-80 hover:brightness-100 active:scale-100", className) })}>
             {label}
             <span className="sr-only"> (coming soon)</span>
         </span>
