@@ -2,6 +2,18 @@
 // fields and topics come from lib/leadConfig.ts / lib/zodSchema.ts, and the
 // email address, coordinates and social links from lib/site.ts.
 
+import type { InquiryType } from "@/lib/leadConfig"
+
+export type WorkingOption = {
+    id: string
+    title: string
+    text: string
+    cta: string
+    topic?: InquiryType
+    email?: { subject: string }
+    featured?: boolean
+}
+
 export const CONTACT_CONTENT = {
     meta: {
         title: "Contact",
@@ -34,7 +46,8 @@ export const CONTACT_CONTENT = {
     location: {
         label: "Based in",
         coordinates: "22° N & 88° E",
-        text: "India · IST (UTC+5:30). Working with teams anywhere.",
+        // One entry per line.
+        text: ["India · IST (UTC+5:30).", "Working with teams anywhere."],
     },
 
     elsewhere: {
@@ -53,23 +66,32 @@ export const CONTACT_CONTENT = {
     workingTogether: {
         eyebrow: "Working together",
         title: "Pick what fits.",
-        cta: "Enquire",
+        // `featured` = the solid blue card. `topic` = the form topic an
+        // "Enquire" link pre-selects; `email` = the link opens an email
+        // instead (with this subject).
         options: [
+            {
+                id: "hire",
+                title: "Directly Hire Me",
+                text: "Debarpan is available for a full-time Design Lead / Senior UI/UX Designer Role.",
+                cta: "Send me an email",
+                email: { subject: "Full-time role" },
+                featured: true,
+            },
             {
                 id: "full-project",
                 title: "A full project",
                 text: "From first diagnosis to shipped product: research, interface design and a system your team can run with.",
+                cta: "Enquire",
+                topic: "uiux",
             },
             {
                 id: "focused-sprint",
                 title: "A focused sprint",
                 text: "One flow, one feature or one brand moment, designed and prototyped in a short, defined window.",
+                cta: "Enquire",
+                topic: "uiux",
             },
-            {
-                id: "second-opinion",
-                title: "A second opinion",
-                text: "An honest review of an existing product, with a prioritised list of what to fix first.",
-            },
-        ],
+        ] as WorkingOption[],
     },
 }

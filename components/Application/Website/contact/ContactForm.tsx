@@ -1,18 +1,19 @@
 "use client"
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react"
+import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react"
 import { useSearchParams } from "next/navigation"
 import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { CheckCircle2Icon, CopyIcon, Loader2Icon } from "lucide-react"
 import { toast } from "sonner"
-import { pillClassName } from "@/components/Application/Website/portfolio/Pill"
+import { PillLabel, pillClassName } from "@/components/Application/Website/portfolio/Pill"
 import { FieldError } from "@/components/ui/field"
 import { ApiError, apiFetch } from "@/lib/apiClient"
 import { CONTACT_CONTENT } from "@/lib/content/contact"
-import { INQUIRY_TYPES, LEAD_LIMITS, SOURCE_DEFAULT_TYPE, isLeadSource, type LeadSource } from "@/lib/leadConfig"
+import { FORM_INQUIRY_TYPES, LEAD_LIMITS, SOURCE_DEFAULT_TYPE, isLeadSource, type InquiryType, type LeadSource } from "@/lib/leadConfig"
 import { cn } from "@/lib/utils"
 import { leadFormSchema, type LeadFormInput, type LeadFormValues } from "@/lib/zodSchema"
+import { TOPIC_EVENT } from "./TopicLink"
 
 const { form: copy } = CONTACT_CONTENT
 
@@ -40,7 +41,11 @@ const LABEL = "text-sm leading-[1.45] text-pf-muted"
 // The "Start a project" card on /contact. Same pipeline as before: Zod on
 // both ends, draft kept in sessionStorage, ?for=designer|rapper pre-selects
 // the topic, server field errors mapped inline, honeypot + time-to-fill
-// anti-bot, reference number on success.
+// anti-bot, reference number on success. "Enquire" links on the page
+// (TopicLink) pre-select a topic too.
+//
+// Layout from the design: header, 50px, then the fields 24px apart (the
+// submit pill is the last of them).
 const ContactForm = () => {
     const searchParams = useSearchParams()
     const forParam = searchParams.get("for")
@@ -53,6 +58,7 @@ const ContactForm = () => {
     // Measured with performance.now(): a duration, immune to device clock skew.
     const openedAt = useRef(0)
     const honeypot = useRef<HTMLInputElement>(null)
+    const topicRow = useRef<HTMLDivElement>(null)
 
     const form = useForm<LeadFormInput, unknown, LeadFormValues>({
         resolver: zodResolver(leadFormSchema),
@@ -73,6 +79,22 @@ const ContactForm = () => {
             setValue("inquiryType", SOURCE_DEFAULT_TYPE[source] as LeadFormInput["inquiryType"])
         }
     }, [source, reset, setValue, getValues])
+
+    // "Enquire" on a "Pick what fits." card: select its topic and slide that
+    // tag into view in the (horizontally scrolling) tag row. Sets scrollLeft
+    // directly: scrollIntoView would also scroll the page and fight the Lenis
+    // glide that's already carrying the visitor to the form.
+    useEffect(() => {
+        const onTopic = (event: Event) => {
+            const value = (event as CustomEvent<InquiryType>).detail
+            setValue("inquiryType", value as LeadFormInput["inquiryType"], { shouldDirty: true })
+            const row = topicRow.current
+            const tag = row?.querySelector<HTMLElement>(`[data-topic="${value}"]`)
+            if (row && tag) row.scrollTo({ left: Math.max(0, tag.offsetLeft - (row.clientWidth - tag.offsetWidth) / 2) })
+        }
+        window.addEventListener(TOPIC_EVENT, onTopic)
+        return () => window.removeEventListener(TOPIC_EVENT, onTopic)
+    }, [setValue])
 
     // Keep the draft in this tab's sessionStorage (cleared on success or when
     // the tab closes — never persisted across browser sessions).
@@ -178,111 +200,151 @@ const ContactForm = () => {
                 <p className="text-lg leading-[1.45] tracking-[-0.015em] text-pf-muted">{copy.lead}</p>
             </div>
 
-            <div className="grid gap-8 sm:grid-cols-2 sm:gap-4">
-                <TextField id={`${ids}-name`} label="Your name" error={errors.name?.message}>
-                    <input
-                        id={`${ids}-name`}
-                        autoComplete="name"
-                        placeholder="Full name"
-                        maxLength={LEAD_LIMITS.nameMax}
-                        aria-invalid={Boolean(errors.name)}
-                        aria-describedby={errors.name ? `${ids}-name-error` : undefined}
-                        className={cn(INPUT, "h-14")}
-                        {...register("name")}
-                    />
-                </TextField>
-                <TextField id={`${ids}-email`} label="Email" error={errors.email?.message}>
-                    <input
-                        id={`${ids}-email`}
-                        type="email"
-                        inputMode="email"
-                        autoComplete="email"
-                        placeholder="name@company.com"
-                        maxLength={LEAD_LIMITS.emailMax}
-                        aria-invalid={Boolean(errors.email)}
-                        aria-describedby={errors.email ? `${ids}-email-error` : undefined}
-                        className={cn(INPUT, "h-14")}
-                        {...register("email")}
-                    />
-                </TextField>
-            </div>
-
-            {/* Topic: a radio group drawn as the design's tags. Native radios
-                (visually hidden) keep arrow-key navigation and form semantics. */}
-            <fieldset aria-invalid={Boolean(errors.inquiryType)} aria-describedby={errors.inquiryType ? `${ids}-topic-error` : undefined}>
-                <legend className={LABEL}>What do you need?</legend>
-                <div className="mt-3 flex flex-wrap gap-2">
-                    {INQUIRY_TYPES.map((type) => (
-                        <label key={type.value} title={type.hint} className="relative">
-                            <input type="radio" value={type.value} className="peer sr-only" {...register("inquiryType")} />
-                            <span
-                                className={cn(
-                                    "flex h-11 cursor-pointer items-center rounded-full border border-pf-line bg-pf-pill px-[18px] text-sm leading-[1.45] text-pf-soft transition-colors duration-200",
-                                    "hover:border-pf-edge hover:text-pf-ink",
-                                    "peer-checked:border-pf-lilac peer-checked:bg-[rgba(188,192,255,0.16)] peer-checked:text-pf-ink",
-                                    "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-pf-lilac"
-                                )}
-                            >
-                                {type.label}
-                            </span>
-                        </label>
-                    ))}
+            <div className="flex flex-col gap-6">
+                <div className="grid gap-6 sm:grid-cols-2 sm:gap-4">
+                    <TextField id={`${ids}-name`} label="Your name" error={errors.name?.message}>
+                        <input
+                            id={`${ids}-name`}
+                            autoComplete="name"
+                            placeholder="Full name"
+                            maxLength={LEAD_LIMITS.nameMax}
+                            aria-invalid={Boolean(errors.name)}
+                            aria-describedby={errors.name ? `${ids}-name-error` : undefined}
+                            className={cn(INPUT, "h-14")}
+                            {...register("name")}
+                        />
+                    </TextField>
+                    <TextField id={`${ids}-email`} label="Email" error={errors.email?.message}>
+                        <input
+                            id={`${ids}-email`}
+                            type="email"
+                            inputMode="email"
+                            autoComplete="email"
+                            placeholder="name@company.com"
+                            maxLength={LEAD_LIMITS.emailMax}
+                            aria-invalid={Boolean(errors.email)}
+                            aria-describedby={errors.email ? `${ids}-email-error` : undefined}
+                            className={cn(INPUT, "h-14")}
+                            {...register("email")}
+                        />
+                    </TextField>
                 </div>
-                <FieldError id={`${ids}-topic-error`} className="mt-2.5" errors={[errors.inquiryType]} />
-            </fieldset>
 
-            <TextField id={`${ids}-company`} label="Company or product" error={errors.company?.message}>
-                <input
-                    id={`${ids}-company`}
-                    autoComplete="organization"
-                    placeholder="Optional"
-                    maxLength={LEAD_LIMITS.companyMax}
-                    aria-invalid={Boolean(errors.company)}
-                    aria-describedby={errors.company ? `${ids}-company-error` : undefined}
-                    className={cn(INPUT, "h-14")}
-                    {...register("company")}
-                />
-            </TextField>
+                {/* Topic: a radio group drawn as the design's tags, in one row that
+                    scrolls sideways (as designed) with soft edges where more tags
+                    hide. Native radios (visually hidden) keep arrow-key navigation
+                    and form semantics. */}
+                <fieldset aria-invalid={Boolean(errors.inquiryType)} aria-describedby={errors.inquiryType ? `${ids}-topic-error` : undefined} className="min-w-0">
+                    <legend className={LABEL}>What do you need?</legend>
+                    <TopicRow rowRef={topicRow}>
+                        {FORM_INQUIRY_TYPES.map((type) => (
+                            <label key={type.value} title={type.hint} data-topic={type.value} className="relative shrink-0">
+                                <input type="radio" value={type.value} className="peer sr-only" {...register("inquiryType")} />
+                                <span
+                                    className={cn(
+                                        "flex h-11 cursor-pointer items-center rounded-full border border-pf-line bg-pf-pill px-[18px] text-sm leading-[1.45] whitespace-nowrap text-pf-soft",
+                                        "transition-[background-color,border-color,color,scale] duration-300 ease-(--ease-pf) active:scale-[0.97]",
+                                        "hover:border-pf-edge hover:text-pf-ink",
+                                        "peer-checked:border-pf-lilac peer-checked:bg-pf-blue peer-checked:text-white",
+                                        "peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-4 peer-focus-visible:outline-white"
+                                    )}
+                                >
+                                    {type.label}
+                                </span>
+                            </label>
+                        ))}
+                    </TopicRow>
+                    <FieldError id={`${ids}-topic-error`} className="mt-2.5" errors={[errors.inquiryType]} />
+                </fieldset>
 
-            <TextField
-                id={`${ids}-message`}
-                label="Tell me about the project"
-                error={errors.message?.message}
-                aside={
-                    <span className={cn("text-xs tabular-nums", messageLength > LEAD_LIMITS.messageMax ? "text-destructive" : "text-pf-subtle")} aria-live="polite">
-                        {messageLength}/{LEAD_LIMITS.messageMax}
-                    </span>
-                }
-            >
-                <textarea
+                <TextField id={`${ids}-company`} label="Company or product" error={errors.company?.message}>
+                    <input
+                        id={`${ids}-company`}
+                        autoComplete="organization"
+                        placeholder="Optional"
+                        maxLength={LEAD_LIMITS.companyMax}
+                        aria-invalid={Boolean(errors.company)}
+                        aria-describedby={errors.company ? `${ids}-company-error` : undefined}
+                        className={cn(INPUT, "h-14")}
+                        {...register("company")}
+                    />
+                </TextField>
+
+                <TextField
                     id={`${ids}-message`}
-                    rows={6}
-                    placeholder="Goals, timeline, and anything already decided."
-                    aria-invalid={Boolean(errors.message)}
-                    aria-describedby={errors.message ? `${ids}-message-error` : undefined}
-                    className={cn(INPUT, "h-[168px] resize-y py-[18px]")}
-                    {...register("message")}
-                />
-            </TextField>
+                    label="Tell me about the project"
+                    error={errors.message?.message}
+                    aside={
+                        <span className={cn("text-xs tabular-nums", messageLength > LEAD_LIMITS.messageMax ? "text-destructive" : "text-pf-subtle")} aria-live="polite">
+                            {messageLength}/{LEAD_LIMITS.messageMax}
+                        </span>
+                    }
+                >
+                    <textarea
+                        id={`${ids}-message`}
+                        rows={6}
+                        placeholder="Goals, timeline, and anything already decided."
+                        aria-invalid={Boolean(errors.message)}
+                        aria-describedby={errors.message ? `${ids}-message-error` : undefined}
+                        className={cn(INPUT, "h-[168px] resize-y py-[18px]")}
+                        {...register("message")}
+                    />
+                </TextField>
 
-            {/* Honeypot: hidden from people and assistive tech; bots fill it. */}
-            <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-                <label htmlFor="website">Website</label>
-                <input ref={honeypot} id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
-            </div>
+                {/* Honeypot: hidden from people and assistive tech; bots fill it. */}
+                <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+                    <label htmlFor="website">Website</label>
+                    <input ref={honeypot} id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+                </div>
 
-            <div className="flex flex-col items-start gap-5">
-                {formError && (
-                    <p role="alert" className="w-full rounded-2xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
-                        {formError}
-                    </p>
-                )}
-                <button type="submit" disabled={submitting} className={pillClassName({ className: "w-full gap-2 disabled:opacity-70 sm:w-auto" })}>
-                    {submitting && <Loader2Icon className="size-4 animate-spin" aria-hidden />}
-                    {submitting ? "Sending…" : copy.submit}
-                </button>
+                <div className="flex flex-col items-start gap-5">
+                    {formError && (
+                        <p role="alert" className="w-full rounded-2xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                            {formError}
+                        </p>
+                    )}
+                    <button type="submit" disabled={submitting} className={pillClassName({ className: "w-full gap-2 disabled:opacity-70 sm:w-auto" })}>
+                        {submitting && <Loader2Icon className="size-4 animate-spin" aria-hidden />}
+                        {submitting ? "Sending…" : <PillLabel>{copy.submit}</PillLabel>}
+                    </button>
+                </div>
             </div>
         </form>
+    )
+}
+
+// The tag row: scrolls sideways, and fades its edge on whichever side has
+// more tags to show (none once scrolled to that end), measured on scroll and
+// on resize.
+function TopicRow({ rowRef, children }: { rowRef: RefObject<HTMLDivElement | null>; children: ReactNode }) {
+    const [edges, setEdges] = useState({ start: false, end: false })
+
+    useEffect(() => {
+        const row = rowRef.current
+        if (!row) return
+        const measure = () => {
+            const max = row.scrollWidth - row.clientWidth
+            setEdges({ start: row.scrollLeft > 2, end: row.scrollLeft < max - 2 })
+        }
+        measure()
+        row.addEventListener("scroll", measure, { passive: true })
+        const observer = new ResizeObserver(measure)
+        observer.observe(row)
+        return () => {
+            row.removeEventListener("scroll", measure)
+            observer.disconnect()
+        }
+    }, [rowRef])
+
+    const fade = `linear-gradient(90deg, ${edges.start ? "transparent" : "#000"} 0, #000 28px, #000 calc(100% - 28px), ${edges.end ? "transparent" : "#000"} 100%)`
+    return (
+        <div
+            ref={rowRef}
+            className="mt-3 flex gap-2 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            style={{ maskImage: fade, WebkitMaskImage: fade }}
+        >
+            {children}
+        </div>
     )
 }
 

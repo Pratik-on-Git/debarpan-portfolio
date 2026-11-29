@@ -6,16 +6,29 @@
 
 export const LEAD_TICKET_PREFIX = "DP"
 
+// Order = the order of the topic tags on the contact form (Figma "CONTACT":
+// the four design topics first, then the rapper's).
 export const INQUIRY_TYPES = [
-    { value: "design", label: "Design project", hint: "Branding, visuals, art direction" },
+    { value: "hire", label: "Hire Me Full-Time", hint: "A full-time Design Lead / Senior UI/UX role" },
+    { value: "uiux", label: "UI/UX design", hint: "Apps, websites and product flows" },
+    { value: "visual", label: "Visual design", hint: "Branding, visuals, art direction" },
+    { value: "system", label: "Design system", hint: "Components, tokens and documentation" },
     { value: "music", label: "Music & features", hint: "Verses, features, collaborations" },
     { value: "booking", label: "Booking & shows", hint: "Live shows, events, appearances" },
     { value: "collaboration", label: "Brand collaboration", hint: "Campaigns, partnerships" },
     { value: "other", label: "Something else", hint: "Anything that doesn't fit above" },
+    // Retired from the form (replaced by the four design topics) but kept
+    // valid, so leads already stored with it still validate, filter and
+    // export with their label.
+    { value: "design", label: "Design project", hint: "Branding, visuals, art direction" },
 ] as const
 
 export type InquiryType = (typeof INQUIRY_TYPES)[number]["value"]
 export const INQUIRY_TYPE_VALUES = INQUIRY_TYPES.map((type) => type.value) as [InquiryType, ...InquiryType[]]
+
+// Values the public form no longer offers (still accepted and shown in admin).
+export const LEGACY_INQUIRY_TYPES: readonly InquiryType[] = ["design"]
+export const FORM_INQUIRY_TYPES = INQUIRY_TYPES.filter((type) => !LEGACY_INQUIRY_TYPES.includes(type.value))
 
 // Which portfolio page sent the visitor to the form (via /contact?for=…).
 export const LEAD_SOURCES = ["designer", "rapper", "contact"] as const
@@ -23,7 +36,8 @@ export type LeadSource = (typeof LEAD_SOURCES)[number]
 
 // Default inquiry type pre-selected for a source page.
 export const SOURCE_DEFAULT_TYPE: Record<LeadSource, InquiryType | ""> = {
-    designer: "design",
+    // The designer pages' buttons read "Hire me".
+    designer: "hire",
     rapper: "music",
     contact: "",
 }
