@@ -10,10 +10,12 @@
 // Emphasis: in strings marked "**…** emphasis", wrap the highlighted words
 // in double asterisks (see Emphasis.tsx).
 //
+import { WEBSITE_PROJECT } from "@/routes/WebsiteRoute"
+
 // TODO(content): still missing from the client —
 //   • experience details for Graphe, Sconto, Quatred Arts
-//   • Hibiscus District phone screenshots, The QA website image, and case
-//     study links for both ("View Project" reads "coming soon" until then)
+//   • Hibiscus District phone screenshots, The QA website image and its
+//     case study ("View Project" reads "coming soon" until then)
 //   • more highlight slides (the design's cards 3 and 4 are copies of card 1)
 //   • the original process artwork files (01.png, "Modular lilac pinwheel",
 //     "Converging ribbons", "Endless Loop") — /public/img/process/ holds 2×
@@ -156,6 +158,8 @@ export const DESIGNER_CONTENT = {
                 accent: "Beautifully.",
                 description:
                     "Hibiscus District was designed as an immersive social experience driven by bold visual storytelling. Its distinctive aesthetic, intuitive navigation and consistent design create a premium identity.",
+                // Case study: lib/content/projects.ts
+                href: WEBSITE_PROJECT("hibiscus-district"),
                 visual: { kind: "phones", back: null, front: null },
             },
             {

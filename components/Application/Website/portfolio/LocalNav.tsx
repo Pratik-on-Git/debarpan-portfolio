@@ -31,7 +31,7 @@ const ACTIVE_LINE = 0.35
 // Links are plain <a href="#id"> so Lenis glides to them (see PageHero). The
 // current section is tracked from scroll position (one rAF-batched read per
 // frame) and exposed as aria-current. The CTA is a plain <a> for mailto: /
-// external links, a <Link> for site routes.
+// external links and same-page anchors, a <Link> for site routes.
 export default function LocalNav({ label, title, items, cta, ctaVariant = "primary" }: LocalNavProps) {
     const [current, setCurrent] = useState<string | undefined>(items[0]?.id)
 
@@ -86,7 +86,8 @@ export default function LocalNav({ label, title, items, cta, ctaVariant = "prima
     )
 
     const ctaClass = pillClassName({ variant: ctaVariant, size: "sm" })
-    const action = /^(mailto:|tel:|https?:)/.test(cta.href) ? (
+    // Same-page anchors ("#next-project") stay plain <a> so Lenis glides.
+    const action = /^(mailto:|tel:|https?:|#)/.test(cta.href) ? (
         <a href={cta.href} className={ctaClass}>
             <PillLabel>{cta.label}</PillLabel>
         </a>

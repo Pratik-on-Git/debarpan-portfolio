@@ -1,0 +1,42 @@
+import Image from "next/image"
+import RevealLines from "@/components/Application/Website/portfolio/RevealLines"
+import { PAGE_FRAME } from "@/components/Application/Website/portfolio/Section"
+import { DISPLAY_TITLE, EYEBROW } from "@/components/Application/Website/portfolio/SectionHeader"
+import type { CaseStudy } from "@/lib/content/projects"
+import { revealDelay } from "@/lib/motion"
+import { cn } from "@/lib/utils"
+
+// "Results": centred eyebrow and a 64px headline that glows warm in the
+// middle (white → #FFC362 → white), then a full-bleed wall of member
+// portraits (1280 × 577) that dissolves into black at its edges, 72px below.
+//
+// Motion: the headline rises; the wall fades in and drifts slowly against
+// the scroll (scroll-linked, where supported), so it reads as a crowd you
+// pass rather than a flat picture.
+export default function ProjectResults({ results }: { results: CaseStudy["results"] }) {
+    return (
+        <section id="results" aria-labelledby="results-title" className="pt-24 sm:pt-32 lg:pt-[180px]">
+            <div className={cn(PAGE_FRAME, "flex flex-col items-center gap-4 text-center sm:gap-6")}>
+                <p data-reveal="up" className={EYEBROW}>
+                    {results.eyebrow}
+                </p>
+                <RevealLines
+                    id="results-title"
+                    lines={[results.title]}
+                    style={revealDelay(80)}
+                    lineClassName="mx-auto w-fit bg-[linear-gradient(90deg,#FFFFFF_0%,#FFC362_52%,#FFFFFF_100%)] bg-clip-text pb-[0.06em] text-transparent"
+                    className={cn(DISPLAY_TITLE, "leading-[1.08] text-balance")}
+                />
+            </div>
+
+            <div data-reveal="fade" style={revealDelay(150)} className="relative mx-auto mt-12 aspect-1280/577 max-w-[1280px] overflow-hidden sm:mt-[72px]">
+                {/* 16% taller than the frame and contained, so the drift (±5%) never
+                    shows an edge and the wall is exactly 1:1 mid-scroll. Its own
+                    edges already fade to black. */}
+                <div className="pf-parallax absolute inset-x-0 -inset-y-[8%]">
+                    <Image src={results.image.src} alt={results.image.alt} fill sizes="(min-width: 1280px) 1280px, 100vw" className="object-contain" />
+                </div>
+            </div>
+        </section>
+    )
+}

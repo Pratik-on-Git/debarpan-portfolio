@@ -315,6 +315,119 @@
     transform: translate3d(0, 0, 0);
   }
 }
+/* Gradient figures: every glyph paints its own slice of one gradient laid
+   across the whole number (--num-w wide, shifted by the glyph's offset
+   --char-x), so the rolling strips still read as one gradient word. */
+.pf-roll-tinted .pf-roll-strip,
+.pf-roll-tinted .pf-roll-static {
+  background-image: var(--roll-gradient);
+  background-size: var(--num-w) 1em;
+  background-repeat: repeat-y;
+  background-position: calc(var(--char-x, 0em) * -1) 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* Countdown widget bars rise from their baseline, one after another. */
+.pf-bar {
+  transform-origin: bottom center;
+  transition:
+    transform 1s var(--ease-pf) calc(var(--reveal-delay, 0ms) + var(--bar, 0) * 28ms),
+    opacity 1s var(--ease-pf) calc(var(--reveal-delay, 0ms) + var(--bar, 0) * 28ms);
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal]:not([data-revealed]) .pf-bar {
+    transform: scaleY(0.2);
+    opacity: 0.25;
+  }
+}
+
+/* Hairlines that draw themselves in from the left ("draw"), on scroll or on
+   first paint. */
+[data-reveal="draw"] {
+  transform-origin: left center;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal="draw"]:not([data-revealed]) {
+    transform: scaleX(0);
+  }
+}
+[data-reveal="draw"] {
+  transition: transform 1.4s var(--ease-pf) var(--reveal-delay, 0ms);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-intro="draw"] {
+    transform-origin: left center;
+    animation: pf-intro-draw 1.4s var(--ease-pf) var(--reveal-delay, 0ms) both;
+  }
+}
+@keyframes pf-intro-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Imagery settles: a picture inside a revealing card starts 8% larger and
+   eases down to its frame as the card arrives (the card itself masks it). */
+.pf-settle {
+  transition: transform 1.8s var(--ease-pf) var(--reveal-delay, 0ms);
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal]:not([data-revealed]) .pf-settle {
+    transform: scale(1.08);
+  }
+}
+
+/* Scroll-linked drift for wide imagery (progressive: browsers without
+   scroll-driven animations simply show the still image). Put it on a layer
+   taller than its frame so the drift never shows an edge. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .pf-parallax {
+      animation: pf-parallax linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+  }
+}
+@keyframes pf-parallax {
+  from {
+    transform: translate3d(0, -5%, 0);
+  }
+  to {
+    transform: translate3d(0, 5%, 0);
+  }
+}
+
+/* Cursor spotlight on cards (SpotlightGroup sets --mx / --my on the card
+   under the pointer): a faint lilac glow follows the pointer, and the
+   hairline brightens. Hover-capable pointers only. */
+[data-spotlight] {
+  position: relative;
+  isolation: isolate;
+  transition: border-color 0.5s var(--ease-pf);
+}
+[data-spotlight]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(188, 192, 255, 0.08), transparent 65%);
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-pf);
+}
+@media (hover: hover) {
+  [data-spotlight]:hover {
+    border-color: var(--color-pf-edge);
+  }
+  [data-spotlight]:hover::before {
+    opacity: 1;
+  }
+}
 
 /* Device glass: one diagonal sheen crosses the screen after the hero device
    lands. Without motion it's simply never seen (parked off-screen). */

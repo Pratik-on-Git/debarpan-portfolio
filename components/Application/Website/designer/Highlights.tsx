@@ -143,7 +143,7 @@ function HighlightCard({ slide, active, position, many }: { slide: HighlightSlid
             data-active={active}
             className={cn(
                 CARD,
-                "group/card relative isolate flex w-full shrink-0 flex-col overflow-hidden transition-opacity duration-700 md:block md:aspect-1180/670",
+                "group/card relative isolate flex w-full shrink-0 flex-col overflow-clip transition-opacity duration-700 md:block md:aspect-1180/670",
                 active ? "opacity-100" : "opacity-40"
             )}
         >

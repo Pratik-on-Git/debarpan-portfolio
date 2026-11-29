@@ -2,25 +2,53 @@ import type { CSSProperties } from "react"
 
 const DIGITS = Array.from({ length: 20 }, (_, index) => index % 10)
 
+// Approximate advance of each glyph in em (Geist Medium, tight tracking).
+// Only used to lay one gradient across the whole figure, which is soft
+// enough that small errors never show.
+const glyphWidth = (char: string) => (/\d/.test(char) ? 0.58 : char === "%" ? 0.86 : 0.4)
+
+type RollingNumberProps = {
+    value: string
+    // Optional CSS gradient laid across the whole figure ("12", "30%"…).
+    tint?: string
+    className?: string
+}
+
 // A figure that rolls into place like an odometer when its `[data-reveal]`
 // ancestor scrolls into view ("2019", "04"…). Each digit column turns
 // through 0–9 once and settles on its digit, columns a beat apart. Other
-// characters ("+", ",") stay put.
+// characters ("+", "%") stay put.
 //
 // The real value is in the DOM once, for assistive tech and copy/paste;
 // the moving strips are decorative. Each column is sized by an invisible
 // copy of its final digit, so proportional figures keep their natural
 // spacing ("12" doesn't turn into "1 2"). Without JS or with reduced
 // motion the strips simply rest on their digits.
-export default function RollingNumber({ value, className }: { value: string; className?: string }) {
+//
+// `tint`: gradient type can't be clipped through moving children, so each
+// glyph paints its own slice of the one gradient (see `.pf-roll-tinted`).
+export default function RollingNumber({ value, tint, className }: RollingNumberProps) {
+    const chars = [...value]
+    const offsets = chars.map((_, index) => chars.slice(0, index).reduce((sum, char) => sum + glyphWidth(char), 0))
+    const rootStyle = tint
+        ? ({ ["--roll-gradient" as string]: tint, ["--num-w" as string]: `${offsets.at(-1)! + glyphWidth(chars.at(-1)!)}em` } as CSSProperties)
+        : undefined
     let column = 0
+
     return (
         <span className={className}>
             <span className="sr-only">{value}</span>
-            <span aria-hidden>
-                {[...value].map((char, index) => {
-                    if (!/\d/.test(char)) return <span key={index}>{char}</span>
-                    const style = { ["--digit" as string]: Number(char), ["--col" as string]: column++ } as CSSProperties
+            <span aria-hidden className={tint ? "pf-roll-tinted" : undefined} style={rootStyle}>
+                {chars.map((char, index) => {
+                    const charX = { ["--char-x" as string]: `${offsets[index]}em` }
+                    if (!/\d/.test(char)) {
+                        return (
+                            <span key={index} className="pf-roll-static" style={charX as CSSProperties}>
+                                {char}
+                            </span>
+                        )
+                    }
+                    const style = { ...charX, ["--digit" as string]: Number(char), ["--col" as string]: column++ } as CSSProperties
                     return (
                         <span key={index} className="pf-roll-col" style={style}>
                             <span className="invisible">{char}</span>

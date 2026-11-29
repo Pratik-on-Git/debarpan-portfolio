@@ -40,7 +40,17 @@ export const PillLabel = ({ children }: { children: string }) => (
 // A project's call to action. Case studies aren't online yet for most
 // projects, so without an href it renders the same pill, dimmed and inert,
 // saying so — never a dead link.
+//
+// Site routes ("/designer/work/…") navigate in place with <Link>; anything
+// else (an external case study) opens in a new tab.
 export function ProjectButton({ href, label, className }: { href?: string; label: string; className?: string }) {
+    if (href?.startsWith("/")) {
+        return (
+            <Link href={href} className={pillClassName({ className })}>
+                <PillLabel>{label}</PillLabel>
+            </Link>
+        )
+    }
     if (href) {
         return (
             <a href={href} target="_blank" rel="noopener noreferrer" className={pillClassName({ className })}>
