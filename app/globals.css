@@ -165,6 +165,20 @@
   ::selection {
     @apply bg-foreground text-background;
   }
+  /* Pointer cursor on everything clickable. Tailwind v4's preflight resets
+     buttons to the default arrow, so this restores the hand for buttons and
+     button-like controls (Base UI renders checkboxes, switches, tabs, menu
+     items and options as role="…" elements), and shows "not allowed" on
+     disabled ones. In the base layer on purpose: a component's own cursor
+     utility (cursor-grab on the screen rail, cursor-default on an inert
+     "coming soon" pill) still wins. */
+  :is(button, summary, select, input:is([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="file"], [type="color"]), [role="button"], [role="checkbox"], [role="radio"], [role="switch"], [role="tab"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"], label:has(> input:is([type="checkbox"], [type="radio"]))):not(:disabled, [aria-disabled="true"], [data-disabled]) {
+    cursor: pointer;
+  }
+  :is(button, select, input, textarea):disabled,
+  :is([role="button"], [role="checkbox"], [role="radio"], [role="switch"], [role="tab"], [role="menuitem"], [role="option"]):is([aria-disabled="true"], [data-disabled]) {
+    cursor: not-allowed;
+  }
   /* Anchor targets clear the sticky site header (~152px on phones, where
      the nav wraps to a second row; ~138px from sm). */
   [id] {

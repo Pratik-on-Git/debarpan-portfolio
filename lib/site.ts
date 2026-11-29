@@ -18,7 +18,7 @@ export const SITE = {
     location: "22° N & 88° E · India",
     resume: "",
     socials: [
-        { label: "LinkedIn", href: "" },
+        { label: "LinkedIn", href: "https://www.linkedin.com/in/desgndd/" },
         { label: "Behance", href: "" },
         { label: "Instagram", href: "" },
     ] as { label: string; href: string }[],

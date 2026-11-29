@@ -13,7 +13,7 @@ something "should" look, then adapt it to TypeScript + Next 16.
 - Public pages: **/designer**, **/designer/work/[slug]** (project case studies), **/rapper**, **/contact** (`/` → 307 → `/designer`, set in `next.config.ts` until a real home page exists).
 - Admin portal: **/admin/dashboard**, **/admin/leads**, **/admin/leads/details/[id]**, **/admin/trash?trashof=leads**, **/admin/settings**.
 - Only feature with data: **contact-form leads**. Page copy lives in `lib/content/*.ts` (marked `TODO(content)`).
-- **Designer page (= the home page) is built from the Figma "HOME — Apple style" frame** (dark; see Design system). Still missing from the client: experience details for Graphe / Sconto / Quatred Arts, Hibiscus District phone screenshots and The QA image, case-study links ("View Project" reads "coming soon"), more highlight slides (the design's cards 3–4 are copies of card 1), the original process artwork files (2× crops from the design export are used meanwhile), and LinkedIn / Behance / Instagram / résumé links (`lib/site.ts`; empty hrefs aren't rendered; "See all work" uses the Behance link).
+- **Designer page (= the home page) is built from the Figma "HOME — Apple style" frame** (dark; see Design system). Still missing from the client: experience details for Graphe / Sconto / Quatred Arts, Hibiscus District phone screenshots and The QA image, case-study links ("View Project" reads "coming soon"), more highlight slides (the design's cards 3–4 are copies of card 1), the original process artwork files (2× crops from the design export are used meanwhile), and Behance / Instagram / résumé links (`lib/site.ts`; empty hrefs aren't rendered; "See all work" uses the Behance link). LinkedIn is set.
 - **Rapper page** uses the shared dark components (`PageHero`/`Section`/`SectionHeader`/`ContentPending`/`ContactCta`) — waiting on its own Figma. **Contact** is built from the Figma "CONTACT" frame (see Design system); 404 uses the same dark language.
 
 ## Stack — and what's different from EnergyFlow
@@ -117,6 +117,7 @@ Pixel work is checked against the Figma by screenshotting a production build: `N
 - Shared vocabularies (inquiry types, statuses, limits) live **only** in `lib/leadConfig.ts`; schemas **only** in `lib/zodSchema.ts` (used by client and server).
 - Pure modules (`leadConfig`, `zodSchema`, `safeRedirect`, `csv`, `passwordPolicy`, `generateTicketId`, `format`) use relative `./x.ts` imports so `node --test` can load them; everything else uses `@/`.
 - Client fetches go through `lib/apiClient.ts` (`apiFetch` public, `adminFetch` admin — on 401 it clears the cookie and redirects to sign-in with a callback). Admin query keys in `lib/adminQueries.ts`; invalidate those keys after mutations.
+- Cursors: a base-layer rule in `app/globals.css` gives every button and button-like control (`[role=button|checkbox|switch|tab|menuitem|option…]`, radio/checkbox labels) `cursor: pointer` and disabled ones `not-allowed` (Tailwind v4's preflight resets buttons to the arrow). Don't add `cursor-pointer` per button; use a cursor utility only to override (`cursor-grab`, `disabled:cursor-default` on carousel end arrows).
 - Comments explain *why*, in full sentences, like EnergyFlow. 4-space indent, double quotes, no semicolons.
 
 ## Admin authentication (single owner)
