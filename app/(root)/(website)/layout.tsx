@@ -1,4 +1,5 @@
 import type { Viewport } from "next"
+import FocusController from "@/components/Application/Website/FocusController"
 import Footer from "@/components/Application/Website/Footer"
 import Header from "@/components/Application/Website/Header"
 import RevealController from "@/components/Application/Website/RevealController"
@@ -32,6 +33,8 @@ export default function WebsiteLayout({ children }: LayoutProps<"/">) {
             <Footer />
             {/* Scroll reveals (data-reveal) for every public page. */}
             <RevealController />
+            {/* Scroll-linked rack focus (data-focus), GSAP ScrollTrigger. */}
+            <FocusController />
         </div>
     )
 }

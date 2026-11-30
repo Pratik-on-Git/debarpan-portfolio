@@ -30,9 +30,11 @@ const SEE_ALL_HREF = SITE.socials.find((social) => social.label === "Behance")?.
 // - Controls hide when there's only one slide; the section hides with none.
 //
 // Motion: the title rises out of its mask, and the gallery racks into
-// focus as it scrolls up — the card arrives small and out of focus and
-// grows sharp, its copy still volatile for a beat after the frame itself
-// has settled (`.pf-focus-step`, see "Portfolio motion"). Within a card,
+// focus as it scrolls up — scrubbed by the scroll itself (GSAP
+// ScrollTrigger, see FocusController), so the card grows out of a blur as
+// you bring it up the viewport and softens again if you scroll back, its
+// copy still volatile for a beat after the frame has settled
+// (`.pf-focus-step`, see "Portfolio motion"). Within a card,
 // the copy and the visual are part of the slide change: the incoming
 // card's headline, accent, description and button fade up one after
 // another while its phones glide into place — the outgoing card's content
@@ -77,7 +79,7 @@ export default function Highlights() {
                 </div>
 
                 <div
-                    data-reveal="focus"
+                    data-focus
                     aria-roledescription={many ? "carousel" : undefined}
                     aria-label="Highlighted projects"
                     onKeyDown={onKeyDown}
