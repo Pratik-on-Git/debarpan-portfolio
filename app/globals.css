@@ -2,7 +2,15 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/* The public site carries its own light/dark switch (the header toggle →
+   <html data-pf-theme>), while the admin portal and sign-in stay light
+   whatever the visitor picked. So shadcn's `dark:` variant fires inside the
+   portfolio subtree only; `.dark` stays for anything that opts in directly. */
+@custom-variant dark (&:is([data-pf-theme="dark"] [data-site="portfolio"] *, .dark *));
+/* `pf-light:` styles an element only while the site is in light mode. Used
+   where the switch itself has to be right on the very first paint, before
+   React has read any state (see ThemeToggle). */
+@custom-variant pf-light (&:is([data-pf-theme="light"] *));
 
 @theme inline {
   --color-background: var(--background);
@@ -12,27 +20,38 @@
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
   --font-heading: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 
-  /* Portfolio palette (Figma "HOME — Apple style" frame, dark). */
-  --color-pf-canvas: #000000;      /* page background */
-  --color-pf-stage: #060606;       /* hero band, "closer look" / layer stages */
-  --color-pf-card: #121212;        /* project & about cards */
-  --color-pf-panel: #1a1a1a;       /* experience panel inside the device */
-  --color-pf-pill: #161616;        /* nav pill, tags, footer chips */
-  --color-pf-raised: #212121;      /* active nav item / tab */
-  --color-pf-line: #2b2b2b;        /* card borders, dividers */
-  --color-pf-edge: #3a3a3c;        /* ghost buttons, leaders */
-  --color-pf-stone: #6c6456;       /* grid toggle knob */
-  --color-pf-cream: #fffce1;       /* text on buttons, role & dates */
-  --color-pf-ink: #f5f5f7;         /* headlines */
-  --color-pf-soft: #a1a1a6;        /* callout copy, tags */
-  --color-pf-muted: #86868b;       /* body copy */
-  --color-pf-subtle: #6e6e73;      /* secondary copy */
-  --color-pf-dim: #7c7c7c;         /* labels, inactive nav */
-  --color-pf-lilac: #bcc0ff;       /* eyebrows, text links */
-  --color-pf-photo: #dad6d5;       /* portrait tile */
-  --color-pf-orange: #ff9d00;      /* emphasis in leads, "Matters." */
+  /* Portfolio palette (Figma "HOME — Apple style" frame). Every entry is a
+     pointer at a `--pf-*` variable so the whole site repaints when the
+     header toggle flips <html data-pf-theme>; the values live below. */
+  --color-pf-canvas: var(--pf-canvas);     /* page background */
+  --color-pf-stage: var(--pf-stage);       /* hero band, "closer look" / layer stages */
+  --color-pf-card: var(--pf-card);         /* project & about cards */
+  --color-pf-panel: var(--pf-panel);       /* experience panel inside the device */
+  --color-pf-pill: var(--pf-pill);         /* nav pill, tags, footer chips */
+  --color-pf-raised: var(--pf-raised);     /* active nav item / tab */
+  --color-pf-track: var(--pf-track);       /* the recessed track that capsule sits in */
+  --color-pf-line: var(--pf-line);         /* card borders, dividers */
+  --color-pf-edge: var(--pf-edge);         /* ghost buttons, leaders */
+  --color-pf-stone: var(--pf-stone);       /* theme toggle knob */
+  --color-pf-cream: var(--pf-cream);       /* bright UI text: name, nav, role & dates */
+  --color-pf-ink: var(--pf-ink);           /* headlines */
+  --color-pf-strong: var(--pf-strong);     /* the brightest text (slide and tile headlines) */
+  --color-pf-soft: var(--pf-soft);         /* callout copy, tags */
+  --color-pf-muted: var(--pf-muted);       /* body copy */
+  --color-pf-subtle: var(--pf-subtle);     /* secondary copy */
+  --color-pf-dim: var(--pf-dim);           /* labels, inactive nav */
+  --color-pf-lilac: var(--pf-lilac);       /* eyebrows, text links */
+  --color-pf-orange: var(--pf-orange);     /* emphasis in leads, "Matters." */
+  --color-pf-live: var(--pf-live);         /* "projects live" dot */
+  --color-pf-screen: var(--pf-screen);     /* the profile app on the foldable */
+  --color-pf-glass: var(--pf-glass);       /* frosted local-nav bar */
+  --color-pf-chip: var(--pf-chip);         /* gallery pager chips */
+  --color-pf-chip-ink: var(--pf-chip-ink); /* their glyphs and the active dot */
+  --color-pf-chip-dim: var(--pf-chip-dim); /* their inactive dots */
+  /* Fixed in both themes: brand accents and physical materials. */
   --color-pf-blue: #1d1aeb;        /* solid action pills ("Hire me") */
-  --color-pf-live: #58d0a2;        /* "projects live" dot */
+  --color-pf-accent-ink: #fffce1;  /* text on a blue or gradient pill */
+  --color-pf-photo: #dad6d5;       /* portrait tile */
 
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -70,6 +89,124 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* ── Portfolio themes ─────────────────────────────────────────────────
+   Dark is the design's own look and the default: it lives on :root, so it
+   also applies before the theme script runs and when there is no JS at all.
+   Light is the same palette inverted around the Apple-style greys, with the
+   glows and gradient type re-mixed for a white page (the brand blue, the
+   portrait tile and the device's titanium are materials, not theme colours,
+   so they never change). lib/theme.ts writes the attribute. */
+:root {
+  --pf-canvas: #000000;
+  --pf-stage: #060606;
+  --pf-card: #121212;
+  --pf-panel: #1a1a1a;
+  --pf-pill: #161616;
+  --pf-raised: #212121;
+  --pf-track: #000000;
+  --pf-line: #2b2b2b;
+  --pf-edge: #3a3a3c;
+  --pf-stone: #6c6456;
+  --pf-cream: #fffce1;
+  --pf-ink: #f5f5f7;
+  --pf-strong: #ffffff;
+  --pf-soft: #a1a1a6;
+  --pf-muted: #86868b;
+  --pf-subtle: #6e6e73;
+  --pf-dim: #7c7c7c;
+  --pf-lilac: #bcc0ff;
+  --pf-orange: #ff9d00;
+  --pf-live: #58d0a2;
+  --pf-screen: #000000;
+  --pf-glass: rgba(0, 0, 0, 0.8);
+  --pf-chip: rgba(38, 38, 38, 0.5);
+  --pf-chip-hover: rgba(60, 60, 60, 0.6);
+  --pf-chip-ink: #d6d6d6;
+  --pf-chip-dim: #4d4d4d;
+  --pf-chip-dim-hover: #7a7a7a;
+
+  /* Chrome: the header's band and floating capsule, the ghost pill. */
+  --pf-band: rgba(66, 66, 66, 0.2);
+  --pf-capsule: rgba(22, 22, 22, 0.8);
+  --pf-ring: rgba(255, 255, 255, 0.08);
+  --pf-capsule-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 40px -12px rgba(0, 0, 0, 0.7);
+  --pf-ghost-fill: rgba(0, 0, 0, 0.5);
+  --pf-ghost-hover: rgba(255, 255, 255, 0.04);
+  --pf-leader: rgba(255, 255, 255, 0.3);
+  --pf-spotlight: rgba(188, 192, 255, 0.08);
+  --pf-sheen: rgba(255, 255, 255, 0.07);
+  --pf-toggle: linear-gradient(90deg, #161616 0%, #29251d 100%);
+
+  /* Glows behind the hero, the gallery phones and the footer. */
+  --pf-glow-indigo: radial-gradient(62% 52% at 0% 100%, #24215f 0%, rgba(18, 22, 72, 0.85) 42%, rgba(8, 11, 38, 0.5) 70%, transparent 100%);
+  --pf-glow-teal: radial-gradient(46% 68% at 100% 0%, rgba(6, 50, 76, 0.95) 0%, rgba(5, 38, 57, 0.62) 38%, rgba(4, 24, 36, 0.25) 66%, transparent 92%);
+  --pf-glow-page: radial-gradient(70% 60% at 0% 100%, rgba(64, 52, 214, 0.45) 0%, transparent 70%), radial-gradient(40% 70% at 95% 0%, rgba(5, 120, 205, 0.35) 0%, transparent 75%);
+  --pf-glow-slide: radial-gradient(60% 95% at 100% 75%, rgba(70, 96, 230, 0.5) 0%, rgba(55, 70, 170, 0.22) 45%, transparent 78%);
+  --pf-glow-footer: radial-gradient(48% 95% at 46% 0%, rgba(40, 58, 130, 0.32) 0%, rgba(24, 34, 84, 0.18) 45%, transparent 100%);
+
+  /* Gradient type. The pill gradient is a fill, so it never changes. */
+  --pf-type-cool: linear-gradient(90deg, #667cff 0%, #885bff 65%);
+  --pf-type-warm: linear-gradient(90deg, #667cff 0%, #885bff 32%, #ff9d00 100%);
+  --pf-type-rise: linear-gradient(91deg, #667cff 1%, #ffffff 100%);
+  --pf-type-overview: linear-gradient(100deg, #f1f3ff 0%, #ff9d00 103%, #885bff 114%);
+  --pf-type-results: linear-gradient(90deg, #ffffff 0%, #ffc362 52%, #ffffff 100%);
+  --pf-type-figure: linear-gradient(97.57deg, #667cff 1.77%, #b5bffc 52.38%);
+}
+
+[data-pf-theme="light"] {
+  --pf-canvas: #ffffff;
+  --pf-stage: #f2f2f5;
+  --pf-card: #f5f5f7;
+  --pf-panel: #ededf0;
+  --pf-pill: #efeff2;
+  --pf-raised: #ffffff;
+  --pf-track: #e3e3e8;
+  --pf-line: #d8d8dd;
+  --pf-edge: #c7c7cc;
+  --pf-stone: #1d1d1f;
+  --pf-cream: #1d1d1f;
+  --pf-ink: #1d1d1f;
+  --pf-strong: #000000;
+  --pf-soft: #4b4b50;
+  --pf-muted: #515154;
+  --pf-subtle: #6e6e73;
+  --pf-dim: #6e6e73;
+  --pf-lilac: #4b4fd6;
+  --pf-orange: #c2610a;
+  --pf-live: #0f9d74;
+  --pf-screen: #ffffff;
+  --pf-glass: rgba(255, 255, 255, 0.78);
+  --pf-chip: rgba(0, 0, 0, 0.06);
+  --pf-chip-hover: rgba(0, 0, 0, 0.11);
+  --pf-chip-ink: #3a3a3c;
+  --pf-chip-dim: #c3c3c8;
+  --pf-chip-dim-hover: #9a9aa0;
+
+  --pf-band: rgba(255, 255, 255, 0.6);
+  --pf-capsule: rgba(255, 255, 255, 0.82);
+  --pf-ring: rgba(0, 0, 0, 0.08);
+  --pf-capsule-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 16px 40px -14px rgba(0, 0, 0, 0.22);
+  --pf-ghost-fill: rgba(255, 255, 255, 0.6);
+  --pf-ghost-hover: rgba(0, 0, 0, 0.04);
+  --pf-leader: rgba(0, 0, 0, 0.22);
+  --pf-spotlight: rgba(102, 124, 255, 0.1);
+  --pf-sheen: rgba(255, 255, 255, 0.5);
+  --pf-toggle: linear-gradient(90deg, #f0f0f3 0%, #e9e5da 100%);
+
+  --pf-glow-indigo: radial-gradient(62% 52% at 0% 100%, rgba(102, 124, 255, 0.26) 0%, rgba(136, 91, 255, 0.14) 42%, rgba(136, 91, 255, 0.06) 70%, transparent 100%);
+  --pf-glow-teal: radial-gradient(46% 68% at 100% 0%, rgba(56, 170, 220, 0.26) 0%, rgba(90, 190, 230, 0.14) 38%, rgba(140, 215, 240, 0.06) 66%, transparent 92%);
+  --pf-glow-page: radial-gradient(70% 60% at 0% 100%, rgba(102, 124, 255, 0.24) 0%, transparent 70%), radial-gradient(40% 70% at 95% 0%, rgba(5, 150, 220, 0.18) 0%, transparent 75%);
+  --pf-glow-slide: radial-gradient(60% 95% at 100% 75%, rgba(70, 96, 230, 0.34) 0%, rgba(99, 116, 220, 0.14) 45%, transparent 78%);
+  --pf-glow-footer: radial-gradient(48% 95% at 46% 0%, rgba(99, 102, 241, 0.16) 0%, rgba(99, 102, 241, 0.07) 45%, transparent 100%);
+
+  --pf-type-cool: linear-gradient(90deg, #4f5fe8 0%, #7340e8 65%);
+  --pf-type-warm: linear-gradient(90deg, #4f5fe8 0%, #7340e8 32%, #c2610a 100%);
+  --pf-type-rise: linear-gradient(91deg, #4f5fe8 1%, #1d1d1f 100%);
+  --pf-type-overview: linear-gradient(100deg, #1d1d1f 0%, #c2610a 103%, #7340e8 114%);
+  --pf-type-results: linear-gradient(90deg, #1d1d1f 0%, #b4761f 52%, #1d1d1f 100%);
+  --pf-type-figure: linear-gradient(97.57deg, #4f5fe8 1.77%, #8b93e8 52.38%);
 }
 
 :root {
@@ -110,7 +247,11 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
-.dark {
+/* shadcn's dark values, for anything that opts in with `.dark` and for the
+   public site while its own switch is on dark (contact form inputs,
+   skeletons, toasts). Admin and sign-in never match, so they stay light. */
+.dark,
+[data-pf-theme="dark"] [data-site="portfolio"] {
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
@@ -191,9 +332,10 @@
 @utility pf-button-gradient {
   background-image: linear-gradient(90deg, #4a48c2 0%, #8a88d3 100%);
 }
-/* Gradient type ("Beautifully.", stats, "feel effortless."). */
+/* Gradient type ("Beautifully.", stats, "feel effortless."). The stops are
+   theme variables: the light page needs darker blues to stay readable. */
 @utility pf-text-gradient {
-  background-image: linear-gradient(90deg, #667cff 0%, #885bff 65%);
+  background-image: var(--pf-type-cool);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -202,11 +344,57 @@
 
 /* Closing headline ("feel effortless."): blue → violet → orange. */
 @utility pf-text-gradient-warm {
-  background-image: linear-gradient(90deg, #667cff 0%, #885bff 32%, #ff9d00 100%);
+  background-image: var(--pf-type-warm);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
+}
+
+/* The case studies' own gradient headings, each a theme variable so the
+   white ends of the dark mixes become near-black on the light page. */
+@utility pf-text-gradient-rise {
+  background-image: var(--pf-type-rise);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+@utility pf-text-gradient-overview {
+  background-image: var(--pf-type-overview);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+@utility pf-text-gradient-results {
+  background-image: var(--pf-type-results);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* The header's theme switch: the design's warm pill behind the knob. */
+@utility pf-toggle-surface {
+  background-image: var(--pf-toggle);
+}
+
+/* Hero, gallery and footer glows. */
+@utility pf-glow-indigo {
+  background-image: var(--pf-glow-indigo);
+}
+@utility pf-glow-teal {
+  background-image: var(--pf-glow-teal);
+}
+@utility pf-glow-page {
+  background-image: var(--pf-glow-page);
+}
+@utility pf-glow-slide {
+  background-image: var(--pf-glow-slide);
+}
+@utility pf-glow-footer {
+  background-image: var(--pf-glow-footer);
 }
 
 /* ── Portfolio motion ────────────────────────────────────────────────
@@ -430,7 +618,7 @@
   z-index: -1;
   border-radius: inherit;
   pointer-events: none;
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(188, 192, 255, 0.08), transparent 65%);
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), var(--pf-spotlight), transparent 65%);
   opacity: 0;
   transition: opacity 0.5s var(--ease-pf);
 }
@@ -505,12 +693,33 @@
   }
 }
 
-/* The public site is dark (black canvas). The page root follows it so
-   overscroll / rubber-banding and native scrollbars match, while the admin
-   portal and sign-in keep the light theme. */
+/* The public site paints the page root too, so overscroll / rubber-banding
+   and native scrollbars match its canvas, while the admin portal and
+   sign-in keep the light theme whatever the visitor picked here. */
 html:has([data-site="portfolio"]) {
   background-color: var(--color-pf-canvas);
+}
+html[data-pf-theme="dark"]:has([data-site="portfolio"]) {
   color-scheme: dark;
+}
+html[data-pf-theme="light"]:has([data-site="portfolio"]) {
+  color-scheme: light;
+}
+
+/* Flipping the switch: lib/theme.ts marks the root for a moment so the
+   whole page cross-fades instead of snapping. Only while switching, so no
+   element carries a colour transition the rest of the time (and the
+   reduced-motion rule at the end of this file still cancels it). */
+html[data-pf-switching] [data-site="portfolio"],
+html[data-pf-switching] [data-site="portfolio"] *,
+html[data-pf-switching] [data-site="portfolio"] *::before,
+html[data-pf-switching] [data-site="portfolio"] *::after {
+  transition:
+    background-color 300ms var(--ease-pf),
+    border-color 300ms var(--ease-pf),
+    color 300ms var(--ease-pf),
+    fill 300ms var(--ease-pf),
+    outline-color 300ms var(--ease-pf) !important;
 }
 
 /* ── Lenis (smooth scroll) ───────────────────────────────────────────

@@ -98,7 +98,7 @@ export default function LocalNav({ label, title, items, cta, ctaVariant = "prima
     )
 
     return (
-        <div className="sticky top-0 z-40 border-b border-pf-line bg-black/80 backdrop-blur-xl backdrop-saturate-150">
+        <div className="sticky top-0 z-40 border-b border-pf-line bg-[var(--pf-glass)] backdrop-blur-xl backdrop-saturate-150">
             <nav aria-label={label} className={cn(PAGE_FRAME, "flex h-14 items-center justify-between gap-4 sm:h-16")}>
                 {title ? (
                     <>

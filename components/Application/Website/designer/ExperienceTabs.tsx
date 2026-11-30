@@ -13,6 +13,12 @@ import { cn } from "@/lib/utils"
 // cqw on the 950px screen of the design, with px overrides for the stacked
 // phone layout (`@max-2xl/screen:`).
 //
+// Height: every panel is rendered in the same grid cell, so the panel area
+// is always as tall as the longest entry (the design's Sugam Homes one).
+// Rendering only the selected panel would make the device frame around it
+// grow and shrink as you tab; the screen keeps the design's dimensions
+// instead, whichever company is selected.
+//
 // Motion: one #212121 capsule glides between tabs (measured from the active
 // tab, re-measured when the screen resizes) instead of jumping; the panel's
 // columns then rise in one after another. Until the capsule is measured
@@ -39,7 +45,6 @@ export default function ExperienceTabs({ items }: { items: Experience[] }) {
     }, [activeIndex])
 
     if (!items.length) return null
-    const active = items[activeIndex]
 
     const focusTab = (index: number) => {
         const next = (index + items.length) % items.length
@@ -54,8 +59,6 @@ export default function ExperienceTabs({ items }: { items: Experience[] }) {
             focusTab(moves[event.key])
         }
     }
-
-    const hasDetails = Boolean(active.role || active.period || active.responsibilities?.length || active.software || active.skills)
 
     return (
         <div className="rounded-t-[2.524cqw] bg-pf-panel px-[2.526cqw] pt-[1.684cqw] pb-[5.16cqw] @max-2xl/screen:rounded-t-2xl @max-2xl/screen:px-4 @max-2xl/screen:pt-3 @max-2xl/screen:pb-7">
@@ -88,7 +91,7 @@ export default function ExperienceTabs({ items }: { items: Experience[] }) {
                                     role="tab"
                                     id={`${baseId}-tab-${item.id}`}
                                     aria-selected={selected}
-                                    aria-controls={`${baseId}-panel`}
+                                    aria-controls={`${baseId}-panel-${item.id}`}
                                     tabIndex={selected ? 0 : -1}
                                     onClick={() => setActiveId(item.id)}
                                     onKeyDown={onKeyDown}
@@ -108,59 +111,90 @@ export default function ExperienceTabs({ items }: { items: Experience[] }) {
                 </div>
             )}
 
-            <div
-                role={items.length > 1 ? "tabpanel" : undefined}
-                id={`${baseId}-panel`}
-                aria-labelledby={items.length > 1 ? `${baseId}-tab-${active.id}` : undefined}
-                key={active.id}
-                className="mt-[3.83cqw] @max-2xl/screen:mt-6"
-            >
-                {hasDetails ? (
-                    <div className="grid grid-cols-[273fr_276.67fr_273fr] gap-[2.526cqw] tracking-[-0.015em] @max-2xl/screen:grid-cols-1 @max-2xl/screen:gap-7">
-                        <div className={cn(COLUMN_IN, "flex flex-col gap-[1.4cqw] @max-2xl/screen:gap-3")}>
-                            <Label>Official Role</Label>
-                            <div className="flex flex-col gap-[3.9cqw] @max-2xl/screen:gap-3">
-                                {active.role && (
-                                    <p className="max-w-[16ch] text-[2.526cqw] leading-[1.29] font-medium text-pf-cream @max-2xl/screen:text-[22px]">{active.role}</p>
-                                )}
-                                {active.period && <p className="text-[2.105cqw] leading-[1.3] font-medium text-pf-cream @max-2xl/screen:text-lg">{active.period}</p>}
-                            </div>
+            {/* All the panels share one grid cell, so the tallest one sets the
+                height for every company. `visibility: hidden` (not `display`,
+                which would collapse the cell) keeps the unselected ones out of
+                the accessibility tree, the tab order and find-in-page; `inert`
+                covers pointer events and legacy focus on top of that. */}
+            <div className="mt-[3.83cqw] grid @max-2xl/screen:mt-6">
+                {items.map((item, index) => {
+                    const selected = index === activeIndex
+                    return (
+                        <div
+                            key={item.id}
+                            role={items.length > 1 ? "tabpanel" : undefined}
+                            id={`${baseId}-panel-${item.id}`}
+                            aria-labelledby={items.length > 1 ? `${baseId}-tab-${item.id}` : undefined}
+                            inert={!selected || undefined}
+                            aria-hidden={!selected || undefined}
+                            className={cn("[grid-area:1/1]", !selected && "invisible")}
+                        >
+                            {/* Keyed on selection, so becoming the selected company
+                                remounts the panel and replays its column entrance. */}
+                            <ExperiencePanel key={selected ? "selected" : "idle"} item={item} />
                         </div>
-
-                        {Boolean(active.responsibilities?.length) && (
-                            <div className={cn(COLUMN_IN, "flex flex-col gap-[1.4cqw] delay-75 @max-2xl/screen:gap-3")}>
-                                <Label>Responsibilities</Label>
-                                <ul className="flex flex-col gap-[1.37cqw] text-[1.474cqw] leading-[1.5] text-white @max-2xl/screen:gap-3 @max-2xl/screen:text-sm">
-                                    {active.responsibilities!.map((line) => (
-                                        <li key={line}>{line}</li>
-                                    ))}
-                                </ul>
-                            </div>
-                        )}
-
-                        {(active.software || active.skills) && (
-                            <div className={cn(COLUMN_IN, "flex flex-col gap-[2.7cqw] delay-150 @max-2xl/screen:gap-7")}>
-                                {active.software && (
-                                    <div className="flex flex-col gap-[1.4cqw] @max-2xl/screen:gap-3">
-                                        <Label>Softwares</Label>
-                                        <p className="text-[1.474cqw] leading-[1.5] text-white @max-2xl/screen:text-sm">{active.software}</p>
-                                    </div>
-                                )}
-                                {active.skills && (
-                                    <div className="flex flex-col gap-[1.4cqw] @max-2xl/screen:gap-3">
-                                        <Label>Skills used</Label>
-                                        <p className="text-[1.474cqw] leading-[1.5] text-white @max-2xl/screen:text-sm">{active.skills}</p>
-                                    </div>
-                                )}
-                            </div>
-                        )}
-                    </div>
-                ) : (
-                    <p className={cn(COLUMN_IN, "py-[6cqw] text-center text-[1.474cqw] text-pf-dim @max-2xl/screen:py-10 @max-2xl/screen:text-sm")}>
-                        Details for {active.company} are coming soon.
-                    </p>
-                )}
+                    )
+                })}
             </div>
+        </div>
+    )
+}
+
+// One company: role and period, responsibilities, software and skills, in
+// the design's three columns — or the placeholder until the client sends
+// the details.
+function ExperiencePanel({ item }: { item: Experience }) {
+    const hasDetails = Boolean(item.role || item.period || item.responsibilities?.length || item.software || item.skills)
+
+    if (!hasDetails) {
+        // Centred in the height the longest entry sets, rather than sitting
+        // at the top of an otherwise empty panel.
+        return (
+            <div className="flex h-full items-center justify-center">
+                <p className={cn(COLUMN_IN, "py-[6cqw] text-center text-[1.474cqw] text-pf-dim @max-2xl/screen:py-10 @max-2xl/screen:text-sm")}>
+                    Details for {item.company} are coming soon.
+                </p>
+            </div>
+        )
+    }
+
+    return (
+        <div className="grid grid-cols-[273fr_276.67fr_273fr] gap-[2.526cqw] tracking-[-0.015em] @max-2xl/screen:grid-cols-1 @max-2xl/screen:gap-7">
+            <div className={cn(COLUMN_IN, "flex flex-col gap-[1.4cqw] @max-2xl/screen:gap-3")}>
+                <Label>Official Role</Label>
+                <div className="flex flex-col gap-[3.9cqw] @max-2xl/screen:gap-3">
+                    {item.role && <p className="max-w-[16ch] text-[2.526cqw] leading-[1.29] font-medium text-pf-cream @max-2xl/screen:text-[22px]">{item.role}</p>}
+                    {item.period && <p className="text-[2.105cqw] leading-[1.3] font-medium text-pf-cream @max-2xl/screen:text-lg">{item.period}</p>}
+                </div>
+            </div>
+
+            {Boolean(item.responsibilities?.length) && (
+                <div className={cn(COLUMN_IN, "flex flex-col gap-[1.4cqw] delay-75 @max-2xl/screen:gap-3")}>
+                    <Label>Responsibilities</Label>
+                    <ul className="flex flex-col gap-[1.37cqw] text-[1.474cqw] leading-[1.5] text-white @max-2xl/screen:gap-3 @max-2xl/screen:text-sm">
+                        {item.responsibilities!.map((line) => (
+                            <li key={line}>{line}</li>
+                        ))}
+                    </ul>
+                </div>
+            )}
+
+            {(item.software || item.skills) && (
+                <div className={cn(COLUMN_IN, "flex flex-col gap-[2.7cqw] delay-150 @max-2xl/screen:gap-7")}>
+                    {item.software && (
+                        <div className="flex flex-col gap-[1.4cqw] @max-2xl/screen:gap-3">
+                            <Label>Softwares</Label>
+                            <p className="text-[1.474cqw] leading-[1.5] text-white @max-2xl/screen:text-sm">{item.software}</p>
+                        </div>
+                    )}
+                    {item.skills && (
+                        <div className="flex flex-col gap-[1.4cqw] @max-2xl/screen:gap-3">
+                            <Label>Skills used</Label>
+                            <p className="text-[1.474cqw] leading-[1.5] text-white @max-2xl/screen:text-sm">{item.skills}</p>
+                        </div>
+                    )}
+                </div>
+            )}
         </div>
     )
 }

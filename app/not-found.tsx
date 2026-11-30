@@ -9,16 +9,19 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-    themeColor: "#000000",
-    colorScheme: "dark",
+    themeColor: [
+        { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+        { media: "(prefers-color-scheme: dark)", color: "#000000" },
+    ],
+    colorScheme: "light dark",
 }
 
 // Unmatched URLs anywhere outside /admin land here (the admin portal has its
-// own 404 that keeps the sidebar), so it carries the portfolio chrome and the
-// same dark canvas as the public site.
+// own 404 that keeps the sidebar), so it carries the portfolio chrome and
+// follows the same light/dark switch as the rest of the public site.
 export default function NotFound() {
     return (
-        <div data-site="portfolio" className="dark flex flex-1 flex-col bg-pf-canvas text-pf-ink">
+        <div data-site="portfolio" className="flex flex-1 flex-col bg-pf-canvas text-pf-ink">
             <Header />
             <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
                 <NotFoundContent />

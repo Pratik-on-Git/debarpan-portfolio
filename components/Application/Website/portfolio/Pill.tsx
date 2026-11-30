@@ -6,15 +6,19 @@ type PillVariant = "primary" | "solid" | "ghost"
 type PillSize = "md" | "sm"
 
 // Press: a quick 2% squeeze (scale), released with the shared expo ease.
+//
+// The filled pills keep their blue in both themes, so their label stays the
+// design's cream; the ghost pill is see-through, so its label is the page's
+// own ink and flips with the theme.
 const BASE =
-    "inline-flex shrink-0 items-center justify-center rounded-full font-medium whitespace-nowrap text-pf-cream transition-[filter,background-color,border-color,scale] duration-300 ease-(--ease-pf) active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pf-lilac"
+    "inline-flex shrink-0 items-center justify-center rounded-full font-medium whitespace-nowrap transition-[filter,background-color,border-color,scale] duration-300 ease-(--ease-pf) active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pf-lilac"
 
 const VARIANTS: Record<PillVariant, string> = {
     // #4A48C2 → #8A88D3
-    primary: "pf-button-gradient hover:brightness-110 active:brightness-95",
+    primary: "pf-button-gradient text-pf-accent-ink hover:brightness-110 active:brightness-95",
     // #1D1AEB ("Hire me" in the local nav and the closing CTA)
-    solid: "bg-pf-blue hover:bg-[#3330f2] active:bg-[#1714d0]",
-    ghost: "border border-pf-edge bg-black/50 hover:border-pf-dim hover:bg-white/[0.04]",
+    solid: "bg-pf-blue text-pf-accent-ink hover:bg-[#3330f2] active:bg-[#1714d0]",
+    ghost: "border border-pf-edge bg-[var(--pf-ghost-fill)] text-pf-ink hover:border-pf-dim hover:bg-[var(--pf-ghost-hover)]",
 }
 
 const SIZES: Record<PillSize, string> = {

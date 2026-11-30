@@ -36,7 +36,7 @@ export default function HeaderShell({ children }: { children: ReactNode }) {
                 "group/header pointer-events-none sticky top-0 z-50",
                 "transition-[translate,visibility] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-[translate]",
                 "data-hidden:invisible data-hidden:-translate-y-full data-hidden:duration-300 data-hidden:ease-[cubic-bezier(0.55,0,1,0.45)]",
-                "before:absolute before:inset-0 before:bg-[rgba(66,66,66,0.2)] before:backdrop-blur-xl before:transition-opacity before:duration-500",
+                "before:absolute before:inset-0 before:bg-[var(--pf-band)] before:backdrop-blur-xl before:transition-opacity before:duration-500",
                 "data-floating:before:opacity-0",
             ].join(" ")}
         >
