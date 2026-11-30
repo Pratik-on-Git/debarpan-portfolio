@@ -6,6 +6,7 @@ import { ChevronLink, ProjectButton } from "@/components/Application/Website/por
 import RevealLines from "@/components/Application/Website/portfolio/RevealLines"
 import { CARD, PAGE_FRAME, SECTION_BAND } from "@/components/Application/Website/portfolio/Section"
 import { SECTION_TITLE } from "@/components/Application/Website/portfolio/SectionHeader"
+import useFocusSection from "@/hooks/useFocusSection"
 import { DESIGNER_CONTENT, type HighlightSlide } from "@/lib/content/designer"
 import { focusStep } from "@/lib/motion"
 import { SITE } from "@/lib/site"
@@ -44,6 +45,9 @@ export default function Highlights() {
     const slides = highlights.slides
     const [index, setIndex] = useState(0)
     const pointerStart = useRef<{ x: number; y: number } | null>(null)
+    // Hands the gallery to FocusController from this component's own effect,
+    // so its tweens only ever write to DOM React has already hydrated.
+    const focusRef = useFocusSection()
 
     if (!slides.length) return null
     const current = Math.min(index, slides.length - 1)
@@ -79,6 +83,7 @@ export default function Highlights() {
                 </div>
 
                 <div
+                    ref={focusRef}
                     data-focus
                     aria-roledescription={many ? "carousel" : undefined}
                     aria-label="Highlighted projects"

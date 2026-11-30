@@ -2,6 +2,7 @@
 
 import { useEffect } from "react"
 import { useLenis } from "lenis/react"
+import { startFocusWiring } from "@/hooks/useFocusSection"
 
 // Scroll-linked rack focus (GSAP ScrollTrigger). A section marked
 // `data-focus` is tied to its own scroll progress instead of to a clock: it
@@ -12,9 +13,12 @@ import { useLenis } from "lenis/react"
 // volatile for a beat after the frame itself has settled.
 //
 // One controller for the whole site, mounted in the website layout beside
-// RevealController — and the same shape: a WeakSet so an element is only
-// ever wired once, and a MutationObserver (batched to one scan per frame)
-// for sections that arrive later, e.g. after a client navigation.
+// RevealController. Sections are not found by scanning the document, as
+// RevealController's are: each one registers its element from its own
+// effect (`useFocusSection`), because a tween writing inline styles onto a
+// segment React has not hydrated yet is a hydration mismatch — see
+// hooks/useFocusSection.ts. The controller animates whatever has
+// registered, including sections that mount later.
 //
 // GSAP is loaded on demand, so the ~60 kB it costs never sits in the first
 // paint of a page with no focus section. Until it is up, the CSS in
@@ -36,7 +40,7 @@ const STEP_TO = { scale: 1, y: 0, filter: "blur(0px)", ease: "none", duration: 0
 // 92% of the way down, sharp by 38%.
 const START = "top 92%"
 const END = "top 38%"
-const SELECTOR = "[data-focus]"
+const LIVE = "data-focus-live"
 
 export default function FocusController() {
     const lenis = useLenis()
@@ -51,7 +55,10 @@ export default function FocusController() {
             const modules = await Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).catch(() => null)
             if (cancelled) return
             if (!modules) {
-                for (const element of document.querySelectorAll(SELECTOR)) element.setAttribute("data-focus-live", "")
+                teardown = startFocusWiring((element) => {
+                    element.setAttribute(LIVE, "")
+                    return () => element.removeAttribute(LIVE)
+                })
                 return
             }
             const [{ gsap }, { ScrollTrigger }] = modules
@@ -66,8 +73,7 @@ export default function FocusController() {
             // GSAP skip ahead: the scrub is a position, not a duration.
             gsap.ticker.lagSmoothing(0)
 
-            const wired = new WeakSet<Element>()
-            const build = (element: Element) => {
+            const stop = startFocusWiring((element) => {
                 const timeline = gsap.timeline({
                     scrollTrigger: { trigger: element, start: START, end: END, scrub: 0.6, invalidateOnRefresh: true },
                 })
@@ -82,33 +88,23 @@ export default function FocusController() {
                     timeline.fromTo(step, STEP_FROM, STEP_TO, 0.1 + index * 0.09)
                 }
 
-                element.setAttribute("data-focus-live", "")
-            }
+                element.setAttribute(LIVE, "")
+                // Fonts and images land after a section's first measure, and
+                // a section that mounts later moves everything below it.
+                ScrollTrigger.refresh()
 
-            let frame = 0
-            const scan = () => {
-                frame = 0
-                for (const element of document.querySelectorAll(SELECTOR)) {
-                    if (wired.has(element)) continue
-                    wired.add(element)
-                    build(element)
+                return () => {
+                    timeline.scrollTrigger?.kill()
+                    // revert() puts back the inline styles the tweens found,
+                    // so nothing is left wearing a blur.
+                    timeline.revert()
+                    element.removeAttribute(LIVE)
                 }
-            }
-            scan()
-            // Fonts and images land after that first measure.
-            ScrollTrigger.refresh()
-
-            const observer = new MutationObserver(() => {
-                if (!frame) frame = requestAnimationFrame(scan)
             })
-            observer.observe(document.body, { childList: true, subtree: true })
 
             teardown = () => {
-                if (frame) cancelAnimationFrame(frame)
-                observer.disconnect()
+                stop()
                 lenis?.off("scroll", onScroll)
-                for (const trigger of ScrollTrigger.getAll()) trigger.kill()
-                for (const element of document.querySelectorAll(SELECTOR)) element.removeAttribute("data-focus-live")
             }
         }
 
