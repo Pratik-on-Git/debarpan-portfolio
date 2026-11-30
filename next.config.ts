@@ -43,6 +43,10 @@ const privatePageHeaders = ["/admin/:path*", "/auth/:path*"].map((source) => ({
 }))
 
 const nextConfig: NextConfig = {
+    // Let the Next.js upgrade agent keep this app on security patches.
+    experimental: {
+        agentUpgrade: "security",
+    },
     cacheComponents: true,
     partialPrefetching: true,
     poweredByHeader: false,
