@@ -2,7 +2,7 @@ import Emphasis from "@/components/Application/Website/portfolio/Emphasis"
 import RevealLines from "@/components/Application/Website/portfolio/RevealLines"
 import { PAGE_FRAME } from "@/components/Application/Website/portfolio/Section"
 import { DESIGNER_CONTENT } from "@/lib/content/designer"
-import { revealDelay } from "@/lib/motion"
+import { focusStep, revealDelay } from "@/lib/motion"
 import DeviceFrame from "./DeviceFrame"
 import ProfileScreen from "./ProfileScreen"
 
@@ -19,9 +19,14 @@ const { hero } = DESIGNER_CONTENT
 // than the design's 280–330px blur filters, which are expensive to paint;
 // their colours were matched against the Figma export point by point.
 //
-// Intro on first paint (CSS only, no waiting for JS): the glows fade up, the
-// headline lines rise out of their masks one by one, then the device lifts
-// into place and a sheen crosses its glass.
+// Intro on first paint (CSS only, no waiting for JS): the glows fade up,
+// then the whole composition racks into focus — it starts oversized and
+// completely out of focus, as the reference motion does, and resolves into
+// the frame while the headline rises out of its masks. Everything inside
+// stays volatile a beat longer: headline, device, then each block of the
+// profile app clears in turn (`.pf-focus-step`, 90ms apart), so the type
+// sharpens last and a sheen crosses the glass as it lands. The card clips,
+// so nothing the intro scales up can widen the page.
 export default function DesignerHero() {
     return (
         <section id="overview" aria-labelledby="designer-title" className={`${PAGE_FRAME} pt-6 pb-12 sm:pt-12 sm:pb-16 lg:py-[75px]`}>
@@ -33,7 +38,7 @@ export default function DesignerHero() {
                     <div className="pf-glow-teal absolute inset-0" />
                 </div>
 
-                <div className="px-4 pt-12 pb-4 sm:px-[8.47cqw] sm:pt-[7.54cqw] sm:pb-[8.4cqw]">
+                <div data-intro="focus" className="px-4 pt-12 pb-4 sm:px-[8.47cqw] sm:pt-[7.54cqw] sm:pb-[8.4cqw]">
                     <RevealLines
                         as="h1"
                         mode="intro"
@@ -41,11 +46,11 @@ export default function DesignerHero() {
                         lines={hero.title.map((line) => (
                             <Emphasis key={line} text={line} />
                         ))}
-                        style={revealDelay(120)}
-                        className="max-w-[11em] text-[clamp(2rem,4.4cqw,3.25rem)] leading-[1.15] font-normal tracking-[-0.03em] text-pf-ink/48"
+                        style={{ ...revealDelay(120), ...focusStep(1) }}
+                        className="pf-focus-step max-w-[11em] text-[clamp(2rem,4.4cqw,3.25rem)] leading-[1.15] font-normal tracking-[-0.03em] text-pf-ink/48"
                     />
 
-                    <div data-intro="lift" style={revealDelay(380)} className="mt-10 sm:mx-auto sm:mt-[8.9cqw] sm:w-[83.9cqw]">
+                    <div style={focusStep(2)} className="pf-focus-step mt-10 sm:mx-auto sm:mt-[8.9cqw] sm:w-[83.9cqw]">
                         <DeviceFrame>
                             <ProfileScreen preload portraitSizes="(min-width: 1280px) 192px, (min-width: 640px) 16vw, 96px" />
                         </DeviceFrame>

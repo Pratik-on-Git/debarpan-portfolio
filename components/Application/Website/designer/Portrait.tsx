@@ -1,4 +1,5 @@
 import Image from "next/image"
+import type { CSSProperties } from "react"
 import type { ImageAsset } from "@/lib/content/designer"
 import { cn } from "@/lib/utils"
 
@@ -9,13 +10,14 @@ type PortraitProps = {
     // Only the first portrait on the page (hero) should be preloaded.
     preload?: boolean
     className?: string
+    style?: CSSProperties
 }
 
 // Portrait tile (#DAD6D5). The image fills the tile; the tile colour shows
 // through any transparent corners. Without an image it shows a monogram on
 // the same tile, so the layout never shifts. Size and radius come from the
 // caller (they differ per use: device screen, laptop, about card).
-export default function Portrait({ image, name, sizes, preload = false, className }: PortraitProps) {
+export default function Portrait({ image, name, sizes, preload = false, className, style }: PortraitProps) {
     const initials = name
         .split(/\s+/)
         .map((part) => part[0])
@@ -25,7 +27,7 @@ export default function Portrait({ image, name, sizes, preload = false, classNam
         .toUpperCase()
 
     return (
-        <div className={cn("relative shrink-0 overflow-hidden bg-pf-photo", className)}>
+        <div style={style} className={cn("relative shrink-0 overflow-hidden bg-pf-photo", className)}>
             {image ? (
                 <Image src={image.src} alt={image.alt} fill sizes={sizes} className="object-cover" preload={preload} />
             ) : (

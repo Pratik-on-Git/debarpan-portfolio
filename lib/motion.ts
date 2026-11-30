@@ -12,3 +12,7 @@ export const revealDelay = (ms: number): CSSProperties => ({ ["--reveal-delay" a
 
 // `style` for line `index` inside a "lines" reveal (each line waits a beat).
 export const lineIndex = (index: number): CSSProperties => ({ ["--line" as string]: index })
+
+// `style` for a `.pf-focus-step` child inside a "focus" reveal/intro: the
+// beat at which this element clears, counted in steps after the frame.
+export const focusStep = (index: number): CSSProperties => ({ ["--focus-step" as string]: index })

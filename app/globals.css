@@ -153,6 +153,7 @@
   --pf-type-overview: linear-gradient(100deg, #f1f3ff 0%, #ff9d00 103%, #885bff 114%);
   --pf-type-results: linear-gradient(90deg, #ffffff 0%, #ffc362 52%, #ffffff 100%);
   --pf-type-figure: linear-gradient(97.57deg, #667cff 1.77%, #b5bffc 52.38%);
+  --pf-type-hello: linear-gradient(97.65deg, #667cff 1.79%, #b5bffc 64.46%);
 }
 
 [data-pf-theme="light"] {
@@ -207,6 +208,7 @@
   --pf-type-overview: linear-gradient(100deg, #1d1d1f 0%, #c2610a 103%, #7340e8 114%);
   --pf-type-results: linear-gradient(90deg, #1d1d1f 0%, #b4761f 52%, #1d1d1f 100%);
   --pf-type-figure: linear-gradient(97.57deg, #4f5fe8 1.77%, #8b93e8 52.38%);
+  --pf-type-hello: linear-gradient(97.65deg, #3f44c9 1.79%, #7f87e2 64.46%);
 }
 
 :root {
@@ -367,6 +369,13 @@
   -webkit-text-fill-color: transparent;
   color: transparent;
 }
+@utility pf-text-gradient-hello {
+  background-image: var(--pf-type-hello);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
 @utility pf-text-gradient-results {
   background-image: var(--pf-type-results);
   -webkit-background-clip: text;
@@ -406,6 +415,8 @@
      "fade"   opacity only
      "lift"   larger rise with a slight scale (big visuals)
      "lines"  each `[data-line]` child is a mask its text rises out of
+     "focus"  rack focus: arrives small and blurred, then grows sharp
+              (its `.pf-focus-step` children clear in turn, see below)
    Stagger with `--reveal-delay` (see lib/motion.ts). The transition lives on
    the reveal wrapper, so keep hover transitions on a child, not on it.
 
@@ -492,6 +503,90 @@
 @keyframes pf-intro-line {
   from {
     transform: translate3d(0, 110%, 0);
+  }
+}
+
+/* Rack focus ("focus"): the subject arrives the way a lens finds it —
+   small and far out of focus — and grows into its frame as the blur falls
+   away. The reference motion resolves the whole composition into place
+   rather than sliding it in, so the frame, not the element, is what moves.
+   Children marked `.pf-focus-step` clear in their own beat a moment later
+   (`--focus-step` is the index), which keeps the type inside volatile for
+   a breath after the frame itself is already sharp. The class does nothing
+   on its own — only inside a focusing ancestor — so the same markup can be
+   reused where there is no rack focus.
+   Steps always animate, never transition: they sit on elements that own
+   their own `transition` (a carousel card's copy), and a second
+   transition shorthand would quietly drop the first.
+   Tunable per element: --focus-blur, --focus-scale, --focus-rise.
+   Both fill `backwards`, never `both`: once the clear has played the
+   element keeps no filter, so nothing stays stuck on its own layer. */
+[data-reveal="focus"],
+[data-intro="focus"] {
+  transform-origin: center;
+}
+[data-reveal="focus"] {
+  transition:
+    opacity 0.7s var(--ease-pf) var(--reveal-delay, 0ms),
+    transform 1.5s var(--ease-pf) var(--reveal-delay, 0ms),
+    filter 1.5s var(--ease-pf) var(--reveal-delay, 0ms);
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal="focus"]:not([data-revealed]) {
+    opacity: 0;
+    transform: translate3d(0, var(--focus-rise, 24px), 0) scale(var(--focus-scale, 0.9));
+    filter: blur(var(--focus-blur, 18px));
+  }
+  /* The start state of the step animation, held until the frame reveals, so
+     handing over to the animation never shows a seam. */
+  [data-reveal="focus"]:not([data-revealed]) .pf-focus-step {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.97);
+    filter: blur(10px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-intro="focus"] {
+    animation: pf-intro-focus 1.5s var(--ease-pf) var(--reveal-delay, 0ms) backwards;
+  }
+  /* Steps inside an inert subtree (an off-screen carousel card) hold their
+     start state: they are not on screen to clear, and they play when the
+     card becomes the one being read. */
+  [data-intro="focus"] .pf-focus-step:not([inert] *),
+  [data-reveal="focus"][data-revealed] .pf-focus-step:not([inert] *) {
+    animation: pf-focus-step 1.1s var(--ease-pf) calc(var(--focus-step, 0) * 90ms) backwards;
+  }
+}
+
+@keyframes pf-intro-focus {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--focus-rise, 24px), 0) scale(var(--focus-scale, 0.9));
+    filter: blur(var(--focus-blur, 18px));
+  }
+  /* Opaque well before it is sharp: the frame washes in as a blur, the way
+     the reference does, instead of fading and focusing at the same rate. */
+  45% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
+  }
+}
+@keyframes pf-focus-step {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.97);
+    filter: blur(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
   }
 }
 

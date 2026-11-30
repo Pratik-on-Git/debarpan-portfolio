@@ -1,5 +1,6 @@
 import { Fragment } from "react"
 import { DESIGNER_CONTENT } from "@/lib/content/designer"
+import { focusStep } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 import ExperienceTabs from "./ExperienceTabs"
 import Portrait from "./Portrait"
@@ -28,6 +29,10 @@ type ProfileScreenProps = {
 // and miniaturised on the isometric layer. Phone-sized screens get a stacked
 // layout via `@max-2xl/screen:` (the "screen" container is only named in the
 // responsive variant, so the fixed one never switches).
+//
+// Every block is a `.pf-focus-step`: inside a rack-focus reveal (the hero)
+// they clear one after another, so the app is still resolving after the
+// device itself is sharp. Elsewhere the class does nothing.
 export default function ProfileScreen({ variant = "responsive", decorative = false, preload = false, portraitSizes, className }: ProfileScreenProps) {
     return (
         <div
@@ -48,14 +53,15 @@ export default function ProfileScreen({ variant = "responsive", decorative = fal
                     name={profile.name}
                     sizes={portraitSizes}
                     preload={preload}
-                    className="aspect-192/206 rounded-[2.524cqw] [grid-area:photo] @max-2xl/screen:rounded-2xl"
+                    style={focusStep(3)}
+                    className="pf-focus-step aspect-192/206 rounded-[2.524cqw] [grid-area:photo] @max-2xl/screen:rounded-2xl"
                 />
 
-                <h2 className="mt-[0.55cqw] text-[5.433cqw] leading-[1.15] font-normal tracking-[-0.05em] text-pf-strong [grid-area:name] @max-2xl/screen:mt-0 @max-2xl/screen:self-center @max-2xl/screen:text-[32px]">
+                <h2 style={focusStep(4)} className="pf-focus-step mt-[0.55cqw] text-[5.433cqw] leading-[1.15] font-normal tracking-[-0.05em] text-pf-strong [grid-area:name] @max-2xl/screen:mt-0 @max-2xl/screen:self-center @max-2xl/screen:text-[32px]">
                     {profile.name}
                 </h2>
 
-                <p className="mt-[1.9cqw] text-[1.682cqw] leading-[1.31] tracking-[-0.015em] text-pf-subtle [grid-area:bio] @max-2xl/screen:mt-4 @max-2xl/screen:text-sm @max-2xl/screen:leading-[1.45]">
+                <p style={focusStep(5)} className="pf-focus-step mt-[1.9cqw] text-[1.682cqw] leading-[1.31] tracking-[-0.015em] text-pf-subtle [grid-area:bio] @max-2xl/screen:mt-4 @max-2xl/screen:text-sm @max-2xl/screen:leading-[1.45]">
                     {profile.bio.map((line, index) => (
                         <Fragment key={line}>
                             {index > 0 && <br className="@max-2xl/screen:hidden" />}
@@ -68,7 +74,7 @@ export default function ProfileScreen({ variant = "responsive", decorative = fal
                 <CareerPath steps={profile.path} />
             </div>
 
-            <div className="mt-[5.33cqw] px-[2.526cqw] @max-2xl/screen:mt-5 @max-2xl/screen:px-3">
+            <div style={focusStep(7)} className="pf-focus-step mt-[5.33cqw] px-[2.526cqw] @max-2xl/screen:mt-5 @max-2xl/screen:px-3">
                 <ExperienceTabs items={experience} />
             </div>
         </div>
@@ -81,7 +87,8 @@ function CareerPath({ steps }: { steps: string[] }) {
     return (
         <ol
             aria-label="Career path"
-            className="mt-[3.1cqw] flex flex-wrap items-center gap-[1.684cqw] self-start text-[1.682cqw] leading-[1.31] tracking-[-0.015em] [grid-area:path] @max-2xl/screen:mt-4 @max-2xl/screen:gap-x-2.5 @max-2xl/screen:gap-y-2 @max-2xl/screen:text-[13px]"
+            style={focusStep(6)}
+            className="pf-focus-step mt-[3.1cqw] flex flex-wrap items-center gap-[1.684cqw] self-start text-[1.682cqw] leading-[1.31] tracking-[-0.015em] [grid-area:path] @max-2xl/screen:mt-4 @max-2xl/screen:gap-x-2.5 @max-2xl/screen:gap-y-2 @max-2xl/screen:text-[13px]"
         >
             {steps.map((step, index) => {
                 const current = index === steps.length - 1

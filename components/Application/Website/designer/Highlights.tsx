@@ -7,6 +7,7 @@ import RevealLines from "@/components/Application/Website/portfolio/RevealLines"
 import { CARD, PAGE_FRAME, SECTION_BAND } from "@/components/Application/Website/portfolio/Section"
 import { SECTION_TITLE } from "@/components/Application/Website/portfolio/SectionHeader"
 import { DESIGNER_CONTENT, type HighlightSlide } from "@/lib/content/designer"
+import { focusStep } from "@/lib/motion"
 import { SITE } from "@/lib/site"
 import { cn } from "@/lib/utils"
 import Artwork from "./Artwork"
@@ -28,12 +29,15 @@ const SEE_ALL_HREF = SITE.socials.find((social) => social.label === "Behance")?.
 // - Off-screen cards are inert (not focusable, hidden from assistive tech).
 // - Controls hide when there's only one slide; the section hides with none.
 //
-// Motion: the title rises out of its mask and the gallery lifts in on
-// scroll. Within a card, the copy and the visual are part of the slide
-// change: the incoming card's headline, accent, description and button
-// fade up one after another while its phones glide into place — the
-// outgoing card's content steps back at once, so only one card ever
-// "speaks".
+// Motion: the title rises out of its mask, and the gallery racks into
+// focus as it scrolls up — the card arrives small and out of focus and
+// grows sharp, its copy still volatile for a beat after the frame itself
+// has settled (`.pf-focus-step`, see "Portfolio motion"). Within a card,
+// the copy and the visual are part of the slide change: the incoming
+// card's headline, accent, description and button fade up one after
+// another while its phones glide into place — the outgoing card's content
+// steps back at once, so only one card ever "speaks", and the copy of the
+// card arriving clears the same way it did on the first reveal.
 export default function Highlights() {
     const slides = highlights.slides
     const [index, setIndex] = useState(0)
@@ -73,7 +77,7 @@ export default function Highlights() {
                 </div>
 
                 <div
-                    data-reveal="lift"
+                    data-reveal="focus"
                     aria-roledescription={many ? "carousel" : undefined}
                     aria-label="Highlighted projects"
                     onKeyDown={onKeyDown}
@@ -150,7 +154,7 @@ function HighlightCard({ slide, active, position, many }: { slide: HighlightSlid
             <CardVisual slide={slide} />
 
             <div className="relative z-10 px-6 pt-10 md:absolute md:top-[7.4cqw] md:left-[4.27cqw] md:w-[43cqw] md:p-0">
-                <h3 className={cn(ENTER, "text-[clamp(2rem,4.4cqw,3.25rem)] leading-[1.15] font-medium tracking-[-0.03em] text-pf-strong delay-100")}>
+                <h3 style={focusStep(1)} className={cn(ENTER, "pf-focus-step text-[clamp(2rem,4.4cqw,3.25rem)] leading-[1.15] font-medium tracking-[-0.03em] text-pf-strong delay-100")}>
                     {slide.heading.map((line) => (
                         <span key={line} className="block">
                             {line}
@@ -159,9 +163,10 @@ function HighlightCard({ slide, active, position, many }: { slide: HighlightSlid
                 </h3>
                 {slide.accent && (
                     <p
+                        style={focusStep(2)}
                         className={cn(
                             ENTER,
-                            "mt-6 pb-[0.1em] text-[clamp(2rem,4.4cqw,3.25rem)] leading-[1.15] font-medium tracking-[-0.03em] pf-text-gradient delay-200 md:mt-[2.33cqw]"
+                            "pf-focus-step mt-6 pb-[0.1em] text-[clamp(2rem,4.4cqw,3.25rem)] leading-[1.15] font-medium tracking-[-0.03em] pf-text-gradient delay-200 md:mt-[2.33cqw]"
                         )}
                     >
                         {slide.accent}
@@ -169,9 +174,10 @@ function HighlightCard({ slide, active, position, many }: { slide: HighlightSlid
                 )}
                 <p
                     aria-live={active ? "polite" : undefined}
+                    style={focusStep(3)}
                     className={cn(
                         ENTER,
-                        "mt-6 max-w-[440px] text-base leading-[1.3] tracking-[-0.015em] text-pf-subtle delay-300 md:mt-[2.29cqw] md:max-w-[37.3cqw] md:text-[clamp(0.95rem,1.7cqw,1.25rem)]"
+                        "pf-focus-step mt-6 max-w-[440px] text-base leading-[1.3] tracking-[-0.015em] text-pf-subtle delay-300 md:mt-[2.29cqw] md:max-w-[37.3cqw] md:text-[clamp(0.95rem,1.7cqw,1.25rem)]"
                     )}
                 >
                     <span className="sr-only">{slide.name}: </span>
@@ -179,7 +185,7 @@ function HighlightCard({ slide, active, position, many }: { slide: HighlightSlid
                 </p>
             </div>
 
-            <div className={cn(ENTER, "relative z-10 mx-6 mt-8 self-start delay-[400ms] md:absolute md:top-[47.8cqw] md:left-[4.24cqw] md:m-0")}>
+            <div style={focusStep(4)} className={cn(ENTER, "pf-focus-step relative z-10 mx-6 mt-8 self-start delay-[400ms] md:absolute md:top-[47.8cqw] md:left-[4.24cqw] md:m-0")}>
                 <ProjectButton href={slide.href} label={highlights.cta} />
             </div>
         </div>

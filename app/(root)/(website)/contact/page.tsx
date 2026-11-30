@@ -60,7 +60,7 @@ export default function ContactPage() {
                     id="contact-title"
                     lines={[content.hero.title]}
                     style={revealDelay(100)}
-                    lineClassName="mx-auto w-fit bg-[linear-gradient(97.65deg,#667cff_1.79%,#b5bffc_64.46%)] bg-clip-text text-transparent"
+                    lineClassName="pf-text-gradient-hello mx-auto w-fit"
                     className="text-[clamp(5rem,10.6vw,8.5rem)] leading-none font-medium tracking-[-0.045em]"
                 />
                 <p data-intro="up" style={revealDelay(300)} className="max-w-[720px] text-[clamp(1.125rem,1.9vw,1.5rem)] leading-[1.25] tracking-[-0.015em] text-balance text-pf-muted">
