@@ -32,7 +32,7 @@ export default function ProjectChallenge({ challenge }: { challenge: CaseStudy["
                     <li key={problem.title} data-reveal="up" style={revealDelay(index * STAGGER_MS)} className="flex">
                         <div data-spotlight="" className="flex w-full flex-col gap-4 rounded-3xl border border-pf-line bg-pf-card px-8 pt-8 pb-10 sm:px-10 sm:pt-10 sm:pb-12">
                             <span className="text-xl leading-[1.45] font-medium tracking-[-0.015em] text-pf-lilac">{String(index + 1).padStart(2, "0")}</span>
-                            <h3 className="w-fit bg-[linear-gradient(91deg,#667CFF_1%,#FFFFFF_100%)] bg-clip-text text-[clamp(1.5rem,2.2vw,1.75rem)] leading-[1.25] font-medium tracking-[-0.02em] text-transparent">
+                            <h3 className="pf-text-gradient-rise w-fit text-[clamp(1.5rem,2.2vw,1.75rem)] leading-[1.25] font-medium tracking-[-0.02em]">
                                 {problem.title}
                             </h3>
                             <p className="max-w-[300px] text-base leading-[1.45] tracking-[-0.015em] text-pf-muted sm:text-lg">{problem.text}</p>

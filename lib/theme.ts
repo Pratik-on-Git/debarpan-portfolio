@@ -87,6 +87,14 @@ export function subscribeTheme(onChange: () => void) {
 export const getThemeSnapshot = current
 export const getThemeServerSnapshot = (): Theme => "dark"
 
+// React's Strict Mode remounts once in development and resets <html> to the
+// attributes it owns from JSX, wiping the one the inline script set. Calling
+// this in a layout effect puts it back before paint; in production it finds
+// the attribute already correct and does nothing.
+export function restoreTheme() {
+    apply(resolve(), false)
+}
+
 export function setTheme(theme: Theme) {
     try {
         localStorage.setItem(THEME_KEY, theme)

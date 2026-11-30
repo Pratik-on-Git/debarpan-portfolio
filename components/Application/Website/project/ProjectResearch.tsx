@@ -7,8 +7,9 @@ import type { CaseStudy } from "@/lib/content/projects"
 import { revealDelay, STAGGER_MS } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
-// The design's figure gradient: #667CFF into #B5BFFC by half the width.
-const FIGURE_TINT = "linear-gradient(97.57deg, #667CFF 1.77%, #B5BFFC 52.38%)"
+// The design's figure gradient: #667CFF into #B5BFFC by half the width
+// (darker blues on the light page — see --pf-type-figure in globals.css).
+const FIGURE_TINT = "var(--pf-type-figure)"
 
 // "Research" (local nav: Process): header, three 88px figures in 366px
 // columns, then a quote card — 40px quote with its opening mark hung into

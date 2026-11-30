@@ -37,11 +37,11 @@ export default function DeviceFrame({ children, className }: { children: ReactNo
 
             <div className="rounded-[28.5px] bg-[linear-gradient(180deg,#2a2a2e_0%,#151517_45%,#202023_100%)] p-1 sm:rounded-[4.79cqw] sm:p-[0.85cqw]">
                 <div className="rounded-[24.5px] bg-black p-[2.5px] sm:rounded-[3.94cqw] sm:p-[0.64cqw]">
-                    <div className="relative overflow-hidden rounded-[22px] bg-black sm:rounded-[3.3cqw]">
+                    <div className="relative overflow-hidden rounded-[22px] bg-pf-screen sm:rounded-[3.3cqw]">
                         {children}
                         <span
                             aria-hidden
-                            className="pf-sheen pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-[linear-gradient(100deg,transparent_20%,rgba(255,255,255,0.07)_50%,transparent_80%)]"
+                            className="pf-sheen pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-[linear-gradient(100deg,transparent_20%,var(--pf-sheen)_50%,transparent_80%)]"
                         />
                     </div>
                 </div>

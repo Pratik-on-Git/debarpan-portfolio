@@ -24,10 +24,10 @@ const Footer = () => {
     const socials = SITE.socials.filter((social) => social.href)
 
     return (
-        <footer className="relative isolate overflow-hidden border-t border-pf-line bg-black">
+        <footer className="relative isolate overflow-hidden border-t border-pf-line bg-pf-canvas">
             <div
                 aria-hidden
-                className="absolute inset-0 -z-10 bg-[radial-gradient(48%_95%_at_46%_0%,rgba(40,58,130,0.32)_0%,rgba(24,34,84,0.18)_45%,transparent_100%)]"
+                className="pf-glow-footer absolute inset-0 -z-10"
             />
             <div className={cn(PAGE_FRAME, "flex flex-col gap-10 pt-16 pb-12 sm:gap-[60px]")}>
                 <div className="grid grid-cols-2 gap-x-10 gap-y-10 sm:flex sm:gap-[120px]">

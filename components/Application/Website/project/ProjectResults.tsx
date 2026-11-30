@@ -7,7 +7,7 @@ import { revealDelay } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 // "Results": centred eyebrow and a 64px headline that glows warm in the
-// middle (white → #FFC362 → white), then a full-bleed wall of member
+// middle (ink → amber → ink), then a full-bleed wall of member
 // portraits (1280 × 577) that dissolves into black at its edges, 72px below.
 //
 // Motion: the headline rises; the wall fades in and drifts slowly against
@@ -24,7 +24,7 @@ export default function ProjectResults({ results }: { results: CaseStudy["result
                     id="results-title"
                     lines={[results.title]}
                     style={revealDelay(80)}
-                    lineClassName="mx-auto w-fit bg-[linear-gradient(90deg,#FFFFFF_0%,#FFC362_52%,#FFFFFF_100%)] bg-clip-text pb-[0.06em] text-transparent"
+                    lineClassName="pf-text-gradient-results mx-auto w-fit pb-[0.06em]"
                     className={cn(DISPLAY_TITLE, "leading-[1.08] text-balance")}
                 />
             </div>

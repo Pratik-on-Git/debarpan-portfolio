@@ -25,12 +25,12 @@ const { hero } = DESIGNER_CONTENT
 export default function DesignerHero() {
     return (
         <section id="overview" aria-labelledby="designer-title" className={`${PAGE_FRAME} pt-6 pb-12 sm:pt-12 sm:pb-16 lg:py-[75px]`}>
-            <div className="@container relative isolate overflow-hidden rounded-[28px] border border-pf-line bg-black sm:rounded-[50px]">
+            <div className="@container relative isolate overflow-hidden rounded-[28px] border border-pf-line bg-pf-canvas sm:rounded-[50px]">
                 <div aria-hidden data-intro="fade" className="absolute inset-0 -z-10">
-                    <div className="absolute inset-0 bg-[radial-gradient(62%_52%_at_0%_100%,#24215f_0%,rgba(18,22,72,0.85)_42%,rgba(8,11,38,0.5)_70%,transparent_100%)]" />
+                    <div className="pf-glow-indigo absolute inset-0" />
                     {/* Headline band */}
                     <div className="absolute inset-x-0 top-0 h-[clamp(240px,38.6cqw,456px)] bg-pf-stage" />
-                    <div className="absolute inset-0 bg-[radial-gradient(46%_68%_at_100%_0%,rgba(6,50,76,0.95)_0%,rgba(5,38,57,0.62)_38%,rgba(4,24,36,0.25)_66%,transparent_92%)]" />
+                    <div className="pf-glow-teal absolute inset-0" />
                 </div>
 
                 <div className="px-4 pt-12 pb-4 sm:px-[8.47cqw] sm:pt-[7.54cqw] sm:pb-[8.4cqw]">

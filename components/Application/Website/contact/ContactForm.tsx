@@ -245,7 +245,7 @@ const ContactForm = () => {
                                         "flex h-11 cursor-pointer items-center rounded-full border border-pf-line bg-pf-pill px-[18px] text-sm leading-[1.45] whitespace-nowrap text-pf-soft",
                                         "transition-[background-color,border-color,color,scale] duration-300 ease-(--ease-pf) active:scale-[0.97]",
                                         "hover:border-pf-edge hover:text-pf-ink",
-                                        "peer-checked:border-pf-lilac peer-checked:bg-pf-blue peer-checked:text-white",
+                                        "peer-checked:border-pf-lilac peer-checked:bg-pf-blue peer-checked:text-pf-accent-ink",
                                         "peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-4 peer-focus-visible:outline-white"
                                     )}
                                 >

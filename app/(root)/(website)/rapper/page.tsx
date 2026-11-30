@@ -96,7 +96,7 @@ export default function RapperPage() {
                     <ul className={cn(CARD, "divide-y divide-pf-line overflow-hidden")}>
                         {content.videos.map((video) => (
                             <li key={video.href}>
-                                <a href={video.href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 p-6 transition-colors hover:bg-white/[0.03] sm:px-10">
+                                <a href={video.href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 p-6 transition-colors hover:bg-[var(--pf-ghost-hover)] sm:px-10">
                                     <span className="flex size-11 shrink-0 items-center justify-center rounded-full pf-button-gradient text-pf-cream">
                                         <PlayIcon className="size-4" aria-hidden />
                                     </span>

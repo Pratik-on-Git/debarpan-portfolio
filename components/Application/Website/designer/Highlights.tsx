@@ -98,7 +98,7 @@ export default function Highlights() {
                             <PagerButton label="Previous project" disabled={current === 0} onClick={() => go(current - 1)}>
                                 <ChevronLeftIcon className="size-5 transition-transform duration-300 ease-(--ease-pf) group-enabled:group-hover:-translate-x-0.5" strokeWidth={2.5} />
                             </PagerButton>
-                            <div className="flex h-[54px] items-center gap-2 rounded-[28px] bg-[rgba(38,38,38,0.5)] px-5 backdrop-blur-[2px]">
+                            <div className="flex h-[54px] items-center gap-2 rounded-[28px] bg-pf-chip px-5 backdrop-blur-[2px]">
                                 {slides.map((slide, dot) => (
                                     <button
                                         key={slide.id}
@@ -108,7 +108,7 @@ export default function Highlights() {
                                         aria-current={dot === current ? "true" : undefined}
                                         className={cn(
                                             "h-2 rounded-full transition-[width,background-color] duration-500 ease-(--ease-pf) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pf-lilac",
-                                            dot === current ? "w-[50px] bg-[#d6d6d6]" : "w-2 bg-[#4d4d4d] hover:bg-[#7a7a7a]"
+                                            dot === current ? "w-[50px] bg-pf-chip-ink" : "w-2 bg-pf-chip-dim hover:bg-[var(--pf-chip-dim-hover)]"
                                         )}
                                     />
                                 ))}
@@ -150,7 +150,7 @@ function HighlightCard({ slide, active, position, many }: { slide: HighlightSlid
             <CardVisual slide={slide} />
 
             <div className="relative z-10 px-6 pt-10 md:absolute md:top-[7.4cqw] md:left-[4.27cqw] md:w-[43cqw] md:p-0">
-                <h3 className={cn(ENTER, "text-[clamp(2rem,4.4cqw,3.25rem)] leading-[1.15] font-medium tracking-[-0.03em] text-white delay-100")}>
+                <h3 className={cn(ENTER, "text-[clamp(2rem,4.4cqw,3.25rem)] leading-[1.15] font-medium tracking-[-0.03em] text-pf-strong delay-100")}>
                     {slide.heading.map((line) => (
                         <span key={line} className="block">
                             {line}
@@ -196,14 +196,14 @@ function CardVisual({ slide }: { slide: HighlightSlide }) {
                 <div className="absolute inset-0 transition-[scale] duration-[1400ms] ease-(--ease-pf) group-data-[active=false]/card:scale-105 md:left-auto md:w-[74.96cqw]">
                     <Artwork art={visual.art} id={`highlight-${slide.id}`} sizes="(min-width: 768px) 75vw, 100vw" grain={1.6} className="absolute inset-0 h-full w-full" />
                 </div>
-                <div className="absolute inset-0 bg-[linear-gradient(180deg,var(--color-pf-card)_0%,transparent_55%)] md:right-auto md:w-[78.42cqw] md:bg-[linear-gradient(90deg,#000_30.43%,transparent_100%)]" />
+                <div className="absolute inset-0 bg-[linear-gradient(180deg,var(--color-pf-card)_0%,transparent_55%)] md:right-auto md:w-[78.42cqw] md:bg-[linear-gradient(90deg,var(--color-pf-card)_30.43%,transparent_100%)]" />
             </div>
         )
     }
     return (
         <div aria-hidden className="relative order-last mt-8 h-[110cqw] overflow-hidden md:absolute md:inset-0 md:mt-0 md:h-auto">
             {/* Periwinkle → cobalt glow from the right (a gradient: the design's 330px blur is costly to paint). */}
-            <div className="absolute inset-0 bg-[radial-gradient(60%_95%_at_100%_75%,rgba(70,96,230,0.5)_0%,rgba(55,70,170,0.22)_45%,transparent_78%)]" />
+            <div className="pf-glow-slide absolute inset-0" />
             <div className="absolute top-[-62cqw] left-[6cqw] w-[60cqw] transition-[opacity,translate] duration-[1100ms] ease-(--ease-pf) group-data-[active=false]/card:-translate-y-8 group-data-[active=false]/card:opacity-0 md:top-[-37.99cqw] md:left-[54.25cqw] md:w-[37.3cqw]">
                 <PhoneMockup screen={visual.back} label={slide.name} variant="back" sizes="(min-width: 768px) 38vw, 60vw" />
             </div>
@@ -221,7 +221,7 @@ function PagerButton({ label, disabled, onClick, children }: { label: string; di
             onClick={onClick}
             disabled={disabled}
             aria-label={label}
-            className="group flex size-[54px] items-center justify-center rounded-[28px] bg-[rgba(38,38,38,0.5)] text-[#d6d6d6] backdrop-blur-[2px] transition-[background-color,color,scale] duration-300 ease-(--ease-pf) hover:bg-[rgba(60,60,60,0.6)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pf-lilac active:scale-95 disabled:cursor-default disabled:text-[#4d4d4d] disabled:hover:bg-[rgba(38,38,38,0.5)] disabled:active:scale-100"
+            className="group flex size-[54px] items-center justify-center rounded-[28px] bg-pf-chip text-pf-chip-ink backdrop-blur-[2px] transition-[background-color,color,scale] duration-300 ease-(--ease-pf) hover:bg-[var(--pf-chip-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pf-lilac active:scale-95 disabled:cursor-default disabled:text-pf-chip-dim disabled:hover:bg-pf-chip disabled:active:scale-100"
         >
             {children}
         </button>

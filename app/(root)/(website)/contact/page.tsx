@@ -176,8 +176,9 @@ function NetworkRow({ label, href }: { label: string; href: string }) {
 }
 
 // One "Pick what fits." card (380 wide, 40/40/48 padding, radius 24). The
-// featured one is solid #1D1AEB with white copy, as designed; its link opens
-// an email instead of the form.
+// featured one is solid #1D1AEB with cream copy, as designed; its link opens
+// an email instead of the form. That blue is a brand colour, not a theme
+// one, so everything on it keeps the on-accent cream in light mode too.
 function OptionCard({ option }: { option: WorkingOption }) {
     return (
         <div
@@ -187,12 +188,17 @@ function OptionCard({ option }: { option: WorkingOption }) {
                 option.featured ? "border-pf-line bg-pf-blue" : "border-pf-line bg-pf-card"
             )}
         >
-            <h3 className="text-[clamp(1.5rem,2.2vw,1.75rem)] leading-[1.25] font-medium tracking-[-0.02em] text-pf-ink">{option.title}</h3>
-            <p className={cn("max-w-[300px] text-lg leading-[1.45] tracking-[-0.015em]", option.featured ? "text-white" : "text-pf-muted")}>{option.text}</p>
+            <h3 className={cn("text-[clamp(1.5rem,2.2vw,1.75rem)] leading-[1.25] font-medium tracking-[-0.02em]", option.featured ? "text-pf-accent-ink" : "text-pf-ink")}>
+                {option.title}
+            </h3>
+            <p className={cn("max-w-[300px] text-lg leading-[1.45] tracking-[-0.015em]", option.featured ? "text-pf-accent-ink/85" : "text-pf-muted")}>{option.text}</p>
             {option.email ? (
                 <a
                     href={`mailto:${SITE.email}?subject=${encodeURIComponent(option.email.subject)}`}
-                    className="group/chev inline-flex items-center gap-1 self-start text-lg tracking-[-0.015em] text-pf-lilac hover:underline hover:underline-offset-4"
+                    className={cn(
+                        "group/chev inline-flex items-center gap-1 self-start text-lg tracking-[-0.015em] hover:underline hover:underline-offset-4",
+                        option.featured ? "text-pf-accent-ink" : "text-pf-lilac"
+                    )}
                 >
                     {option.cta}
                     <span aria-hidden className="transition-transform duration-300 ease-(--ease-pf) group-hover/chev:translate-x-0.5">

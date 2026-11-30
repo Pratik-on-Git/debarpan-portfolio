@@ -33,10 +33,10 @@ const CtaLink = ({ cta, className }: { cta: Cta; className: string }) =>
 // two pill actions, in the same black card with glows as the Designer hero.
 const PageHero = ({ eyebrow, title, lead, primary, secondary, aside }: PageHeroProps) => (
     <section className={cn(PAGE_FRAME, "pt-6 sm:pt-16 lg:pt-24")}>
-        <div className="relative isolate overflow-hidden rounded-[28px] border border-pf-line bg-black px-6 py-14 sm:rounded-[50px] sm:px-12 sm:py-20 lg:px-[100px] lg:py-28">
+        <div className="relative isolate overflow-hidden rounded-[28px] border border-pf-line bg-pf-canvas px-6 py-14 sm:rounded-[50px] sm:px-12 sm:py-20 lg:px-[100px] lg:py-28">
             <div
                 aria-hidden
-                className="absolute inset-0 -z-10 bg-[radial-gradient(70%_60%_at_0%_100%,rgba(64,52,214,0.45)_0%,transparent_70%),radial-gradient(40%_70%_at_95%_0%,rgba(5,120,205,0.35)_0%,transparent_75%)]"
+                className="pf-glow-page absolute inset-0 -z-10"
             />
             <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:items-end">
                 <div>

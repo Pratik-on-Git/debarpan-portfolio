@@ -67,7 +67,7 @@ export default function ExperienceTabs({ items }: { items: Experience[] }) {
                     <div
                         role="tablist"
                         aria-label="Experience"
-                        className="relative mx-auto flex w-max gap-[3.79cqw] rounded-[1.263cqw] bg-black p-[0.421cqw] @max-2xl/screen:gap-1 @max-2xl/screen:rounded-xl @max-2xl/screen:p-1"
+                        className="relative mx-auto flex w-max gap-[3.79cqw] rounded-[1.263cqw] bg-pf-track p-[0.421cqw] @max-2xl/screen:gap-1 @max-2xl/screen:rounded-xl @max-2xl/screen:p-1"
                     >
                         {capsule && (
                             <span
@@ -171,7 +171,7 @@ function ExperiencePanel({ item }: { item: Experience }) {
             {Boolean(item.responsibilities?.length) && (
                 <div className={cn(COLUMN_IN, "flex flex-col gap-[1.4cqw] delay-75 @max-2xl/screen:gap-3")}>
                     <Label>Responsibilities</Label>
-                    <ul className="flex flex-col gap-[1.37cqw] text-[1.474cqw] leading-[1.5] text-white @max-2xl/screen:gap-3 @max-2xl/screen:text-sm">
+                    <ul className="flex flex-col gap-[1.37cqw] text-[1.474cqw] leading-[1.5] text-pf-strong @max-2xl/screen:gap-3 @max-2xl/screen:text-sm">
                         {item.responsibilities!.map((line) => (
                             <li key={line}>{line}</li>
                         ))}
@@ -184,13 +184,13 @@ function ExperiencePanel({ item }: { item: Experience }) {
                     {item.software && (
                         <div className="flex flex-col gap-[1.4cqw] @max-2xl/screen:gap-3">
                             <Label>Softwares</Label>
-                            <p className="text-[1.474cqw] leading-[1.5] text-white @max-2xl/screen:text-sm">{item.software}</p>
+                            <p className="text-[1.474cqw] leading-[1.5] text-pf-strong @max-2xl/screen:text-sm">{item.software}</p>
                         </div>
                     )}
                     {item.skills && (
                         <div className="flex flex-col gap-[1.4cqw] @max-2xl/screen:gap-3">
                             <Label>Skills used</Label>
-                            <p className="text-[1.474cqw] leading-[1.5] text-white @max-2xl/screen:text-sm">{item.skills}</p>
+                            <p className="text-[1.474cqw] leading-[1.5] text-pf-strong @max-2xl/screen:text-sm">{item.skills}</p>
                         </div>
                     )}
                 </div>

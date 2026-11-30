@@ -38,7 +38,7 @@ export default function ExperienceStats() {
                         // packs the pair at the top of the row).
                         <div key={stat.label} data-reveal="up" style={revealDelay(index * STAGGER_MS)} className="flex flex-col-reverse justify-end gap-2">
                             <dt className="max-w-[240px] text-base leading-[1.45] tracking-[-0.015em] text-pf-muted sm:text-lg">{stat.label}</dt>
-                            <dd className="flex items-center gap-2 text-[clamp(3.5rem,6.9vw,5.5rem)] leading-none font-medium tracking-[-0.04em] text-white">
+                            <dd className="flex items-center gap-2 text-[clamp(3.5rem,6.9vw,5.5rem)] leading-none font-medium tracking-[-0.04em] text-pf-strong">
                                 <RollingNumber value={stat.value} />
                                 {stat.live && <LiveDot />}
                             </dd>

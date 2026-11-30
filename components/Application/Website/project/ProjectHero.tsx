@@ -25,7 +25,7 @@ export default function ProjectHero({ project }: { project: Project }) {
                         id="project-title"
                         lines={[project.name]}
                         style={revealDelay(100)}
-                        className="text-[clamp(3rem,5.63vw,4.5rem)] leading-[1.15] font-normal tracking-[-0.03em] text-white"
+                        className="text-[clamp(3rem,5.63vw,4.5rem)] leading-[1.15] font-normal tracking-[-0.03em] text-pf-strong"
                     />
                     <p data-intro="up" style={revealDelay(260)} className="max-w-[500px] text-base leading-[1.31] tracking-[-0.015em] text-pretty text-pf-subtle">
                         {study.summary}

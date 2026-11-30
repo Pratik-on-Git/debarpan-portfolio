@@ -1,7 +1,7 @@
 "use client"
 
-import { useSyncExternalStore } from "react"
-import { getThemeServerSnapshot, getThemeSnapshot, setTheme, subscribeTheme } from "@/lib/theme"
+import { useLayoutEffect, useSyncExternalStore } from "react"
+import { getThemeServerSnapshot, getThemeSnapshot, restoreTheme, setTheme, subscribeTheme } from "@/lib/theme"
 import { cn } from "@/lib/utils"
 
 // Sun and moon, drawn to the same 24px box as the frame glyph they replace,
@@ -27,50 +27,70 @@ const MoonGlyph = () => (
     </svg>
 )
 
-// "Light / Dark": the design's toggle pill, in the slot the layout-grid
-// switch used to hold — same 56px height, same knob, same label width, so
-// the header's three columns keep their measurements.
+// Light / dark switch, in the slot the layout-grid toggle used to hold: the
+// same 56px pill (44px on phones), so the header's three columns keep their
+// measurements.
 //
-// The glyph and the label are chosen in CSS from `html[data-pf-theme]`, not
+// It reads as a switch, not a button: the knob is a capsule that glides from
+// one end of the track to the other and back, the same move (and the same
+// 500ms expo ease) as the capsule under the experience tabs inside the hero
+// device. The label rides on the empty side — "Dark" to the right of the
+// knob, "Light" to its left — and the glyph in the knob turns a quarter turn
+// as one replaces the other.
+//
+// Everything visual is chosen in CSS from `html[data-pf-theme]` rather than
 // from React state. The theme is settled by the inline script in
-// app/layout.tsx before the first paint, so the button is already right on
-// the server-rendered HTML and never flickers through the wrong label on
-// hydration. React only owns the click and the accessible name.
+// app/layout.tsx before the first paint, so the switch is already in the
+// right position in the server-rendered HTML and never flickers through the
+// wrong one on hydration. React owns the click and the accessible name only.
+const KNOB_GLYPH = "absolute transition-[transform,opacity] duration-500 ease-(--ease-pf)"
+const LABEL = "pointer-events-none absolute inset-y-0 hidden w-[6.7rem] items-center justify-center text-base font-medium text-pf-cream transition-opacity duration-300 ease-(--ease-pf) sm:flex"
+
 export default function ThemeToggle({ className }: { className?: string }) {
     const theme = useSyncExternalStore(subscribeTheme, getThemeSnapshot, getThemeServerSnapshot)
     const dark = theme === "dark"
 
+    // Puts the attribute back after React's development remount drops it
+    // (see restoreTheme); a no-op in a production build.
+    useLayoutEffect(restoreTheme, [])
+
     return (
         <button
             type="button"
+            role="switch"
             onClick={() => setTheme(dark ? "light" : "dark")}
-            aria-pressed={!dark}
+            aria-checked={!dark}
             aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
             className={cn(
-                "pf-toggle-surface group flex h-11 items-center rounded-full p-1 sm:h-14",
+                "pf-toggle-surface group relative h-11 w-[6.5rem] rounded-full sm:h-14 sm:w-[11.7rem]",
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pf-lilac",
                 className
             )}
         >
+            <span aria-hidden className={cn(LABEL, "right-1 opacity-100 pf-light:opacity-0")}>
+                Dark
+            </span>
+            <span aria-hidden className={cn(LABEL, "left-1 opacity-0 pf-light:opacity-100")}>
+                Light
+            </span>
+
+            {/* The knob: 48px on phones, 72px from sm, gliding the width of
+                the track's other half (3rem / 6.7rem). */}
             <span
                 className={cn(
-                    "relative flex h-full w-12 items-center justify-center overflow-hidden rounded-full bg-pf-stone text-pf-accent-ink sm:w-[4.5rem]",
-                    "transition-transform duration-300 ease-(--ease-pf) group-hover:scale-[1.03] group-active:scale-95"
+                    "absolute top-1 bottom-1 left-1 grid w-12 place-items-center overflow-hidden rounded-full bg-pf-stone text-pf-accent-ink sm:w-[4.5rem]",
+                    "transition-[translate,background-color] duration-500 ease-(--ease-pf) group-hover:scale-[1.03] group-active:scale-95",
+                    "translate-x-0 pf-light:translate-x-12 sm:pf-light:translate-x-[6.7rem]"
                 )}
             >
-                {/* Both glyphs are always in the DOM; the one for the current
-                    theme is the one on screen, the other waits a quarter turn
-                    away, so the knob rotates between them. */}
-                <span className="absolute transition-[transform,opacity] duration-500 ease-(--ease-pf) pf-light:scale-50 pf-light:rotate-90 pf-light:opacity-0">
+                {/* Both glyphs stay in the DOM; the one for the theme that is
+                    off waits a quarter turn away, scaled down. */}
+                <span className={cn(KNOB_GLYPH, "pf-light:scale-50 pf-light:rotate-90 pf-light:opacity-0")}>
                     <MoonGlyph />
                 </span>
-                <span className="absolute scale-50 -rotate-90 opacity-0 transition-[transform,opacity] duration-500 ease-(--ease-pf) pf-light:scale-100 pf-light:rotate-0 pf-light:opacity-100">
+                <span className={cn(KNOB_GLYPH, "scale-50 -rotate-90 opacity-0 pf-light:scale-100 pf-light:rotate-0 pf-light:opacity-100")}>
                     <SunGlyph />
                 </span>
-            </span>
-            <span className="hidden w-[6.7rem] text-center text-base font-medium text-pf-cream sm:inline">
-                <span className="pf-light:hidden">Dark</span>
-                <span className="hidden pf-light:inline">Light</span>
             </span>
         </button>
     )

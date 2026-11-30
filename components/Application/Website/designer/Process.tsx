@@ -59,8 +59,8 @@ export default function Process() {
                                         className={cn("size-full", !step.art.particles && "transition-[scale] duration-[1200ms] ease-(--ease-pf) group-hover:scale-[1.06]")}
                                     />
                                 </div>
-                                <h3 className="mt-[15px] text-[23px] leading-none font-semibold tracking-[-0.025em] text-[#f7f7f7] uppercase">{step.title}</h3>
-                                <p className="mt-[23px] text-lg leading-[1.33] text-white">{step.text}</p>
+                                <h3 className="mt-[15px] text-[23px] leading-none font-semibold tracking-[-0.025em] text-pf-ink uppercase">{step.title}</h3>
+                                <p className="mt-[23px] text-lg leading-[1.33] text-pf-strong">{step.text}</p>
                             </div>
                         </li>
                     ))}

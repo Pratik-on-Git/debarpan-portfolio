@@ -24,7 +24,7 @@ export default function ProjectOverview({ overview }: { overview: CaseStudy["ove
                         id="overview-title"
                         lines={overview.title}
                         style={revealDelay(80)}
-                        lineClassName="bg-[linear-gradient(100deg,#F1F3FF_0%,#FF9D00_103%,#885BFF_114%)] bg-clip-text pb-[0.06em] text-transparent"
+                        lineClassName="pf-text-gradient-overview pb-[0.06em]"
                         className="text-[clamp(2.5rem,5vw,4rem)] leading-none font-medium tracking-[-0.03em]"
                     />
                 </div>

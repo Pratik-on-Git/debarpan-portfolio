@@ -33,7 +33,7 @@ export default function ProfileScreen({ variant = "responsive", decorative = fal
         <div
             inert={decorative || undefined}
             aria-hidden={decorative || undefined}
-            className={cn(variant === "responsive" ? "@container/screen" : "@container", "bg-black text-left", className)}
+            className={cn(variant === "responsive" ? "@container/screen" : "@container", "bg-pf-screen text-left", className)}
         >
             <div
                 className={cn(
@@ -51,7 +51,7 @@ export default function ProfileScreen({ variant = "responsive", decorative = fal
                     className="aspect-192/206 rounded-[2.524cqw] [grid-area:photo] @max-2xl/screen:rounded-2xl"
                 />
 
-                <h2 className="mt-[0.55cqw] text-[5.433cqw] leading-[1.15] font-normal tracking-[-0.05em] text-white [grid-area:name] @max-2xl/screen:mt-0 @max-2xl/screen:self-center @max-2xl/screen:text-[32px]">
+                <h2 className="mt-[0.55cqw] text-[5.433cqw] leading-[1.15] font-normal tracking-[-0.05em] text-pf-strong [grid-area:name] @max-2xl/screen:mt-0 @max-2xl/screen:self-center @max-2xl/screen:text-[32px]">
                     {profile.name}
                 </h2>
 
@@ -87,10 +87,10 @@ function CareerPath({ steps }: { steps: string[] }) {
                 const current = index === steps.length - 1
                 return (
                     <li key={step} className="flex items-center gap-[1.684cqw] @max-2xl/screen:gap-2.5">
-                        <span className={current ? "text-white" : "text-pf-subtle"} aria-current={current ? "step" : undefined}>
+                        <span className={current ? "text-pf-strong" : "text-pf-subtle"} aria-current={current ? "step" : undefined}>
                             {step}
                         </span>
-                        {!current && <span aria-hidden className="h-px w-[5.316cqw] bg-white/30 @max-2xl/screen:w-4" />}
+                        {!current && <span aria-hidden className="h-px w-[5.316cqw] bg-[var(--pf-leader)] @max-2xl/screen:w-4" />}
                     </li>
                 )
             })}
