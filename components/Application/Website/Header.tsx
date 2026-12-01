@@ -41,7 +41,6 @@ const Header = () => (
             <div className="relative transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] sm:group-data-floating/header:translate-y-1">
                 <span
                     aria-hidden
-                    data-capsule
                     className={[
                         "pointer-events-none absolute -inset-2 origin-top rounded-[2rem] sm:rounded-[2.25rem] lg:rounded-full",
                         "bg-[var(--pf-capsule)] ring-1 ring-[var(--pf-ring)] backdrop-blur-xl backdrop-saturate-150",

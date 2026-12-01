@@ -333,16 +333,10 @@
   :is([role="button"], [role="checkbox"], [role="radio"], [role="switch"], [role="tab"], [role="menuitem"], [role="option"]):is([aria-disabled="true"], [data-disabled]) {
     cursor: not-allowed;
   }
-  /* Anchor targets clear both sticky bars: the site header (~152px on
-     phones, where the nav wraps to a second row; 98px from sm) and the local
-     nav that now sticks under it (56px / 64px). */
+  /* Anchor targets clear the sticky site header (~152px on phones, where
+     the nav wraps to a second row; ~138px from sm). */
   [id] {
-    scroll-margin-top: 14rem;
-  }
-  @media (width >= 40rem) {
-    [id] {
-      scroll-margin-top: 11rem;
-    }
+    scroll-margin-top: 10rem;
   }
 }
 
@@ -442,54 +436,6 @@
 }
 @utility pf-glow-footer {
   background-image: var(--pf-glow-footer);
-}
-
-/* The pages' local nav (portfolio/LocalNav) sticks to the line HeaderShell
-   publishes as --pf-header-offset: the full-width band's height at the top of
-   the page, the bottom edge of the floating capsule once scrolled, 0 once the
-   header has slid out of view. The bar glides between those lines with the
-   header's own timings — the long expo as the header drops back in, the quick
-   ease-in as it leaves — so the pair reads as one movement. Without JS the
-   variable never arrives and the bar simply sticks to the top. */
-.pf-under-header {
-  position: sticky;
-  top: var(--pf-header-offset, 0px);
-  transition: top 700ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-/* Once the header floats, its full-width band is gone and the capsule is an
-   island: the page used to scroll through the bare gaps above and either side
-   of it, right over this bar's top edge. This layer carries the bar's own
-   frosted surface up to the top of the viewport, so the capsule sits raised on
-   one continuous panel — with its shadow falling across the bar it tucks
-   under — instead of two bars with daylight between them. It is absolutely
-   positioned, so it adds no height and rides up with the bar; it is also a
-   little taller than the gap it fills, which keeps the top edge covered while
-   the sticky line is still gliding between the two lines. */
-.pf-under-header::before {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  bottom: 100%;
-  height: calc(var(--pf-header-offset, 0px) + 1.5rem);
-  background: var(--pf-glass);
-  backdrop-filter: blur(24px) saturate(1.5);
-  -webkit-backdrop-filter: blur(24px) saturate(1.5);
-  opacity: 0;
-  transition: opacity 500ms cubic-bezier(0.16, 1, 0.3, 1);
-  pointer-events: none;
-}
-html[data-pf-header="floating"] .pf-under-header::before {
-  opacity: 1;
-}
-html[data-pf-header="hidden"] .pf-under-header {
-  transition-duration: 300ms;
-  transition-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
-}
-@media (prefers-reduced-motion: reduce) {
-  .pf-under-header,
-  .pf-under-header::before {
-    transition: none;
-  }
 }
 
 /* ── Portfolio motion ────────────────────────────────────────────────
