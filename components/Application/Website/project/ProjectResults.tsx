@@ -41,8 +41,11 @@ export default function ProjectResults({ results, palette = "amber" }: { results
             <div data-reveal="fade" style={revealDelay(150)} className="relative mx-auto mt-12 aspect-1280/577 max-w-[1280px] overflow-hidden sm:mt-[72px]">
                 {/* 16% taller than the frame and contained, so the drift (±5%) never
                     shows an edge and the wall is exactly 1:1 mid-scroll. Its own
-                    edges already fade to black. */}
-                <div className="pf-parallax absolute inset-x-0 -inset-y-[8%]">
+                    edges already fade to black; on the light page `pf-fade-edges`
+                    (globals.css) dissolves them into the canvas instead. The mask
+                    sits on this inner layer, not the frame, because the frame's
+                    `data-reveal` owns its opacity. */}
+                <div className="pf-parallax pf-fade-edges absolute inset-x-0 -inset-y-[8%]">
                     <Image src={results.image.src} alt={results.image.alt} fill quality={90} sizes="(min-width: 1280px) 1280px, 100vw" className="object-contain" />
                 </div>
             </div>

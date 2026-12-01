@@ -28,7 +28,9 @@ export default function NextProject({ project }: { project: Project }) {
                     >
                         {project.art && (
                             <div aria-hidden className="relative order-last aspect-560/440 overflow-hidden md:absolute md:inset-y-0 md:right-0 md:aspect-auto md:w-[47.46cqw]">
-                                <div className="pf-settle absolute inset-0">
+                                {/* `pf-fade-left` (globals.css): on the light page the art's baked
+                                    #121212 fade is masked away so it melts into the light card. */}
+                                <div className="pf-settle pf-fade-left absolute inset-0">
                                     <Image
                                         src={project.art.src}
                                         alt=""

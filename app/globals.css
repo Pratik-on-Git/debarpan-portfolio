@@ -500,6 +500,60 @@ html[data-pf-header="floating"] .pf-sticky-sub {
   }
 }
 
+/* Photos whose edge fade is baked into the file (to black for a case study's
+   Results picture, to the #121212 card for the next-project art). That suits
+   the dark page, but on the light one it would leave a dark frame round the
+   picture. So in light mode a mask dissolves the picture into whatever sits
+   behind it, and the theme's own canvas or card shows through instead.
+   The Results mask runs over the same band as the baked fade, so light mode
+   shows as much of the photo as dark mode does. Its ramps ease in (alpha
+   ≈ t²): the outer, darkest part of the fade is almost fully transparent,
+   which keeps the half-dark pixels from reading as a grey haze over white. */
+[data-pf-theme="light"] .pf-fade-edges {
+  mask-image:
+    linear-gradient(
+      90deg,
+      rgb(0 0 0 / 0) 0%,
+      rgb(0 0 0 / 0.06) 4%,
+      rgb(0 0 0 / 0.25) 8%,
+      rgb(0 0 0 / 0.56) 12%,
+      #000 16%,
+      #000 84%,
+      rgb(0 0 0 / 0.56) 88%,
+      rgb(0 0 0 / 0.25) 92%,
+      rgb(0 0 0 / 0.06) 96%,
+      rgb(0 0 0 / 0) 100%
+    ),
+    /* The Results layer is 116% of its frame with the picture contained in
+       its middle (7%–93%), so these stops are in the layer's terms. */
+    linear-gradient(
+      180deg,
+      rgb(0 0 0 / 0) 7%,
+      rgb(0 0 0 / 0.06) 12.8%,
+      rgb(0 0 0 / 0.25) 18.5%,
+      rgb(0 0 0 / 0.56) 24.2%,
+      #000 30%,
+      #000 72%,
+      rgb(0 0 0 / 0.56) 77.2%,
+      rgb(0 0 0 / 0.25) 82.5%,
+      rgb(0 0 0 / 0.06) 87.8%,
+      rgb(0 0 0 / 0) 93%
+    );
+  mask-composite: intersect;
+}
+[data-pf-theme="light"] .pf-fade-left {
+  /* The art's baked fade covers its left 300 of 560px (54%), so the ramp
+     starts there. */
+  mask-image: linear-gradient(
+    90deg,
+    rgb(0 0 0 / 0) 50%,
+    rgb(0 0 0 / 0.16) 55%,
+    rgb(0 0 0 / 0.5) 61%,
+    rgb(0 0 0 / 0.84) 67%,
+    #000 72%
+  );
+}
+
 /* ── Portfolio motion ────────────────────────────────────────────────
    One small vocabulary, used the same way on every section:
 
