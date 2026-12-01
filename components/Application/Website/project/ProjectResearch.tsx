@@ -16,12 +16,17 @@ const FIGURE_TINT = "var(--pf-type-figure)"
 // the margin (Safari's hanging-punctuation, done by hand for everyone), and
 // the source underneath. With `quote.align: "end"` (Flexworx) the quote runs
 // ~1000px wide (where the design wraps it) on the template's 52px lines
-// and the source sits flush right.
+// and the source sits flush right. A quote in another language (`lang`,
+// Tata Tiscon's Hindi) carries its transliteration in a smaller line under
+// it and runs the card's full 1050px, as designed (Geist has no
+// Devanagari, so it falls back to the system face, which runs wider than
+// the design's and can take a fourth line).
 //
 // Motion: figures roll into place like the home page's; the quote card fades
 // up and carries the same cursor glow as the problem cards.
 export default function ProjectResearch({ research }: { research: CaseStudy["research"] }) {
-    const alignEnd = research.quote.align === "end"
+    const { quote } = research
+    const alignEnd = quote.align === "end"
     return (
         <section id="process" aria-labelledby="research-title" className={cn(PAGE_FRAME, SECTION_BAND)}>
             <div className="flex max-w-[760px] flex-col gap-4 sm:gap-6">
@@ -49,17 +54,22 @@ export default function ProjectResearch({ research }: { research: CaseStudy["res
             <div data-reveal="up" className="mt-12 sm:mt-16">
                 <SpotlightGroup>
                     <figure data-spotlight="" className="flex flex-col gap-7 rounded-3xl border border-pf-line bg-pf-card p-8 sm:p-12 lg:p-16">
-                        <blockquote className={cn("text-[clamp(1.625rem,3.1vw,2.5rem)]", alignEnd ? "max-w-[1000px] leading-[1.3]" : "max-w-[900px] leading-[1.18]", "tracking-[-0.025em] text-pretty text-pf-ink")}>
-                            <p>
+                        <blockquote className={cn("text-[clamp(1.625rem,3.1vw,2.5rem)] tracking-[-0.025em] text-pretty text-pf-ink", alignEnd ? cn(!quote.lang && "max-w-[1000px]", "leading-[1.3]") : "max-w-[900px] leading-[1.18]")}>
+                            <p lang={quote.lang}>
                                 {/* Opening mark hung into the padding, so the text edge stays straight. */}
                                 <span aria-hidden className="-ml-[0.33em]">
                                     “
                                 </span>
-                                {research.quote.text}
+                                {quote.text}
                                 <span aria-hidden>”</span>
                             </p>
+                            {quote.translation && (
+                                <p lang={quote.lang ? `${quote.lang}-Latn` : undefined} className="mt-7 text-base leading-[1.28] tracking-[-0.015em] text-pf-muted sm:text-lg">
+                                    {quote.translation}
+                                </p>
+                            )}
                         </blockquote>
-                        <figcaption className={cn("text-base leading-[1.45] tracking-[-0.015em] text-pf-muted sm:text-lg", alignEnd && "text-right")}>{research.quote.source}</figcaption>
+                        <figcaption className={cn("text-base leading-[1.45] tracking-[-0.015em] text-pf-muted sm:text-lg", alignEnd && "text-right")}>{quote.source}</figcaption>
                     </figure>
                 </SpotlightGroup>
             </div>

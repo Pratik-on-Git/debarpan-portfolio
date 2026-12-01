@@ -10,8 +10,9 @@ import type { ImageAsset } from "./designer"
 // double asterisks (see Emphasis.tsx).
 //
 // Images: /public/img/projects/<slug>/. The Hibiscus District images are 2×
-// crops from the design export; the Flexworx ones are 1× crops from its
-// export (the only copy shared so far) — TODO(content): originals at 2×.
+// crops from the design export; the Flexworx and Tata Tiscon ones are 1×
+// crops from their exports (the only copies shared so far) —
+// TODO(content): originals at 2×.
 // TODO(content): swap in the original files, and send the three key screens
 // the design scrolls past (Grove/Channels, Loops/Reel, Comments &
 // Description) — they render as drawn phones until then.
@@ -44,8 +45,9 @@ export type Feature = {
 }
 
 // The two-tone headings of a study (overview title, results title) take the
-// project's own colour: amber for Hibiscus District, green for Flexworx.
-export type StudyPalette = "amber" | "green"
+// project's own colour: amber for Hibiscus District, green for Flexworx;
+// ember (Tata Tiscon) keeps amber's overview and glows orange in Results.
+export type StudyPalette = "amber" | "green" | "ember"
 
 // What sits under the "Key screens" header: a sideways rail of phone screens
 // (an app), or one laptop holding the live website (a site).
@@ -58,7 +60,8 @@ export type CaseStudy = {
     // A line break ("\n") starts a new line, as in the design.
     summary: string
     facts: ProjectFact[]
-    overview: { eyebrow: string; title: string[]; paragraphs: string[] }
+    // `tracking: "normal"` = paragraphs without the usual −0.02em (Tata Tiscon's design).
+    overview: { eyebrow: string; title: string[]; paragraphs: string[]; tracking?: "normal" }
     challenge: { eyebrow: string; title: string; lead: string; problems: Problem[] }
     research: {
         eyebrow: string
@@ -66,14 +69,18 @@ export type CaseStudy = {
         lead: string
         findings: Finding[]
         // `align: "end"` sets the source flush right under a full-width quote.
-        quote: { text: string; source: string; align?: "start" | "end" }
+        // `lang` marks a quote that isn't English (Tata Tiscon's is Hindi);
+        // `translation` is a smaller line under it (its transliteration).
+        quote: { text: string; source: string; align?: "start" | "end"; lang?: string; translation?: string }
     }
     screens: {
         eyebrow: string
         // "live" = the green "Live Website" eyebrow.
         eyebrowTone?: "live"
         title: string
+        // "{site}" in the lead becomes a link to `site` (the live website).
         lead?: string
+        site?: { name: string; href: string }
         showcase: Showcase
         features: Feature[]
     }
@@ -101,6 +108,7 @@ const img = (slug: string, file: string, width: number, height: number, alt = ""
 
 const HIBISCUS = "hibiscus-district"
 const FLEXWORX = "flexworx"
+const TATA_TISCON = "tata-tiscon"
 
 export const PROJECTS: Project[] = [
     {
@@ -337,6 +345,131 @@ export const PROJECTS: Project[] = [
                 paragraphs: [
                     "Designing for a workspace brand reinforced the **value of balancing atmosphere with practical clarity**. Large visuals can communicate how a space feels, but visitors also need to understand the services, locations and next steps.",
                     "I learned to **connect brand expression with useful content and consistent enquiry points**. In future iterations, **I would test service terminology and form completion with business decision-makers earlier.**",
+                ],
+            },
+        },
+    },
+    {
+        slug: TATA_TISCON,
+        name: "Tata Tiscon",
+        tag: "Web · Website",
+        // The steel plant at night from the live site, with the card's 300px fade baked in.
+        art: img(TATA_TISCON, "next-art.webp", 560, 440),
+        caseStudy: {
+            navTitle: "Tata Tiscon Website Design",
+            palette: "ember",
+            summary:
+                "Tata Tiscon’s website brings product education, brand credibility and purchase pathways into one experience. Clear content hierarchy and practical service touchpoints connect the promise of stronger homes with the decisions involved in building them.",
+            facts: [
+                { label: "Role", value: "UI/UX Design Lead" },
+                { label: "Timeline", value: "06 months" },
+                { label: "Design Category", value: "Website Design" },
+                { label: "Required For", value: "Website Upgrade" },
+                { label: "Status", value: "Live", live: true },
+            ],
+            overview: {
+                eyebrow: "Overview",
+                title: ["Building", "confidence", "before the first", "brick."],
+                tracking: "normal",
+                // "**…** emphasis"
+                paragraphs: [
+                    "Choosing reinforcement steel involves questions about quality, suitability and **whom to trust**. The website needs to **help visitors understand the product** while supporting the **practical decisions** that follow.",
+                    "**Tata Tiscon serves an ecosystem** that includes home builders, engineers and dealers. This creates a central design challenge: **explain the essentials for visitors unfamiliar with steel while keeping detailed**.",
+                    "**The design narrative** centres on connecting understanding with action, **helping visitors explore, evaluate and identify** a relevant next step.",
+                ],
+            },
+            challenge: {
+                eyebrow: "The Challenge",
+                title: "What stood in the way.",
+                lead: "A Design problem that is quite harder to solve than it actually looks.",
+                problems: [
+                    {
+                        title: "Technical Details",
+                        text: "Present rebar specifications and technical information clearly throughout the website, balancing depth with readability so dealers and buyers can easily find and understand the details needed to make informed decisions.",
+                    },
+                    {
+                        title: "TG: Rural Dealers",
+                        text: "Revamp the interface around rural dealers’ and buyers’ needs, improving everyday usability while preserving familiar interactions and keeping navigation simple, accessible and comfortable for both existing and new website visitors.",
+                    },
+                    {
+                        title: "Usability Retention",
+                        text: "Introduce subtle and intuitive UX improvements that encourage exploration and repeat visits, while preserving familiarity and ensuring existing users can comfortably navigate the website without feeling overwhelmed.",
+                    },
+                ],
+            },
+            research: {
+                eyebrow: "Research",
+                title: "What the evidence said.",
+                lead: "Interviews, audits, analytics, competitor reviews.",
+                findings: [
+                    { value: "250+", label: "Dealers & Buyers Interview" },
+                    { value: "~ 3.7K", label: "Approx. daily website visits" },
+                    { value: "03", label: "Competitor products audited" },
+                ],
+                quote: {
+                    // A buyer's own words, with the transliteration under it.
+                    text: "हमको घर बनावे खातिर टाटा टिस्कॉन का सरिया लेना था बाकी वेबसाइट पर अपने इलाके का भरोसेमंद डीलर खोजे में थोड़ा दिक्कत हुआ डीलर का पता अउर फोन नंबर खोजने का तरीका थोड़ा आसान रहता, तो बढ़िया होता",
+                    lang: "hi",
+                    translation:
+                        "“Humko ghar banave khaatir Tata Tiscon ka sariya lena tha. Baaki website par apne ilaake ka bharosemand dealer khojne mein thoda dikkat hua. Dealer ka pata aur phone number khojne ka tareeka thoda aasaan rehta, toh badhiya hota.”",
+                    source: "- A Buyer from Jharkhand Rural Village",
+                    align: "end",
+                },
+            },
+            screens: {
+                eyebrow: "Live Website",
+                eyebrowTone: "live",
+                title: "Go Live!",
+                // "{site}" becomes the link to the live website.
+                lead: "Visit the {site} website and give it a look.",
+                site: { name: "Tata Tiscon", href: "https://www.tatatiscon.co.in/" },
+                showcase: {
+                    kind: "laptop",
+                    image: img(TATA_TISCON, "live-site.webp", 1172, 759, "The Tata Tiscon home page: “Building Strength. Shaping Dreams.” over a steel plant at night"),
+                },
+                features: [
+                    {
+                        id: "rebar-blueprint",
+                        eyebrow: "Feature one",
+                        title: "Rebar Blueprint",
+                        paragraphs: [
+                            "Clear technical illustrations help users compare rebar diameters and understand dimensions. Labelled measurements make specifications easy to scan for dealers, buyers and construction professionals.",
+                        ],
+                        side: "right",
+                        visual: {
+                            kind: "image",
+                            image: img(TATA_TISCON, "rebar-blueprint.webp", 578, 558, "A blueprint of 6, 8, 10 and 12 mm rebars, their cross-sections drawn to scale"),
+                            tone: "dark",
+                        },
+                    },
+                    {
+                        id: "stories-of-joy",
+                        eyebrow: "Feature two",
+                        title: "Stories of Joy",
+                        paragraphs: [
+                            "An interactive map of India helps buyers select their state and easily locate authorised Tata Tiscon dealers in their region.",
+                        ],
+                        side: "left",
+                        visual: {
+                            kind: "image",
+                            image: img(TATA_TISCON, "dealer-map.webp", 578, 558, "The dealer map of India with Uttar Pradesh selected"),
+                            tone: "light",
+                        },
+                    },
+                ],
+            },
+            results: {
+                eyebrow: "Results",
+                title: "Rebars. Reformed. Digitally.",
+                image: img(TATA_TISCON, "results.webp", 1280, 577, "Looking down on a semicircular parliament chamber of green seats and timber desks"),
+            },
+            reflection: {
+                eyebrow: "Reflection",
+                title: "What I learned.",
+                // "**…** emphasis"
+                paragraphs: [
+                    "**A Technical Brand website needs to connect explanation, evidence and action.** Product information becomes more useful when visitors can relate it to **a decision and identify where to go next.**",
+                    "A valuable next step would be to **test product-understanding, pricing and dealer-finding tasks with first-time home builders and construction professionals** on mobile. Their behaviour would help reveal where detailed content supports confidence and where it creates unnecessary effort.",
                 ],
             },
         },

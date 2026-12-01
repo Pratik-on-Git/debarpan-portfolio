@@ -7,7 +7,8 @@ import { revealDelay } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 // "Results": centred eyebrow and a 64px headline that glows in the project's
-// colour in the middle (ink → amber → ink; Flexworx: ink → sage → ink), then
+// colour in the middle (ink → amber → ink; Flexworx: ink → sage → ink; Tata
+// Tiscon: ink → molten orange → ink), then
 // a full-bleed picture (1280 × 577) that dissolves into black at its edges,
 // 72px below.
 //
@@ -17,6 +18,7 @@ import { cn } from "@/lib/utils"
 const TITLE_TINT: Record<StudyPalette, string> = {
     amber: "pf-text-gradient-results",
     green: "pf-text-gradient-results-green",
+    ember: "pf-text-gradient-results-ember",
 }
 
 export default function ProjectResults({ results, palette = "amber" }: { results: CaseStudy["results"]; palette?: StudyPalette }) {

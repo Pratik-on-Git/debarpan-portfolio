@@ -16,8 +16,8 @@ import { caseStudyHref } from "./projects"
 //   • experience details for Graphe, Sconto, Quatred Arts
 //   • Hibiscus District phone screenshots, The QA website image and its
 //     case study ("View Project" reads "coming soon" until then)
-//   • the original Flexworx images (its slide and case study use 1× crops
-//     from the design export)
+//   • the original Flexworx and Tata Tiscon images (their slides and case
+//     studies use 1× crops from the design exports)
 //   • more highlight slides (the design's cards 3 and 4 are copies of card 1)
 //   • the original process artwork files (01.png, "Modular lilac pinwheel",
 //     "Converging ribbons", "Endless Loop") — /public/img/process/ holds 2×
@@ -183,6 +183,20 @@ export const DESIGNER_CONTENT = {
                 visual: {
                     kind: "art",
                     art: { motif: "chevron", tone: "teal", image: { src: "/img/projects/flexworx/highlight.webp", alt: "", width: 626, height: 474 } },
+                },
+            },
+            {
+                id: "tata-tiscon",
+                name: "Tata Tiscon",
+                heading: ["Rebars.", "Reformed."],
+                accent: "Digitally.",
+                description:
+                    "Tata Tiscon’s website brings product education, brand credibility and purchase pathways into one experience, connecting the promise of stronger homes with the decisions involved in building them.",
+                href: caseStudyHref("tata-tiscon"),
+                // The live site's steel plant at night, fading into the card from the left.
+                visual: {
+                    kind: "art",
+                    art: { motif: "rings", tone: "amber", image: { src: "/img/projects/tata-tiscon/highlight.webp", alt: "", width: 596, height: 451 } },
                 },
             },
             {

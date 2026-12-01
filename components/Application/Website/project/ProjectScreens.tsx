@@ -1,3 +1,4 @@
+import { LinkIcon } from "lucide-react"
 import Image from "next/image"
 import RevealLines from "@/components/Application/Website/portfolio/RevealLines"
 import { PAGE_FRAME } from "@/components/Application/Website/portfolio/Section"
@@ -24,9 +25,10 @@ const HALF = "overflow-clip rounded-[28px] border border-pf-line sm:rounded-[50p
 // Two showcases, as the designs have them:
 //   • rail (an app — Hibiscus District): the header's lead, the sideways
 //     screen rail 64px below it, feature rows 20px apart.
-//   • laptop (a website — Flexworx): a green "Live Website" eyebrow and no
-//     lead; the laptop with the live site, then the feature rows, every
-//     block 50px apart.
+//   • laptop (a website — Flexworx, Tata Tiscon): a green "Live Website"
+//     eyebrow, an optional lead that can link to the live site ("{site}"),
+//     the laptop with the site, then the feature rows, every block 50px
+//     apart.
 export default function ProjectScreens({ screens, projectName }: { screens: CaseStudy["screens"]; projectName: string }) {
     const { showcase } = screens
     const rail = showcase.kind === "rail"
@@ -41,7 +43,7 @@ export default function ProjectScreens({ screens, projectName }: { screens: Case
                     <RevealLines id="screens-title" lines={[screens.title]} style={revealDelay(80)} className={DISPLAY_TITLE} />
                     {screens.lead && (
                         <p data-reveal="up" style={revealDelay(220)} className={cn(SECTION_LEAD, "text-pretty")}>
-                            {screens.lead}
+                            <Lead text={screens.lead} site={screens.site} />
                         </p>
                     )}
                 </div>
@@ -63,6 +65,30 @@ export default function ProjectScreens({ screens, projectName }: { screens: Case
                 ))}
             </SpotlightGroup>
         </section>
+    )
+}
+
+// The lead, with "{site}" swapped for a link to the live website: the name
+// in bright ink and a chain glyph after it, as in the design ("Visit the
+// Tata Tiscon 🔗 website and give it a look."). It opens in a new tab.
+function Lead({ text, site }: { text: string; site: CaseStudy["screens"]["site"] }) {
+    const [before, after] = text.split("{site}")
+    if (!site || after === undefined) return text
+    return (
+        <>
+            {before}
+            <a
+                href={site.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex items-baseline gap-1 rounded-sm text-pf-ink underline-offset-4 transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pf-lilac"
+            >
+                {site.name}
+                <LinkIcon aria-hidden className="size-[0.85em] self-center text-pf-muted transition-[color,rotate] duration-300 ease-(--ease-pf) group-hover:-rotate-12 group-hover:text-pf-ink" />
+                <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+            {after}
+        </>
     )
 }
 

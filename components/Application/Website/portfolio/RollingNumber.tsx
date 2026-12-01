@@ -4,8 +4,17 @@ const DIGITS = Array.from({ length: 20 }, (_, index) => index % 10)
 
 // Approximate advance of each glyph in em (Geist Medium, tight tracking).
 // Only used to lay one gradient across the whole figure, which is soft
-// enough that small errors never show.
-const glyphWidth = (char: string) => (/\d/.test(char) ? 0.58 : char === "%" ? 0.86 : 0.4)
+// enough that small errors never show — but an underestimate leaves the
+// last glyph outside the gradient (unpainted), so wide glyphs ("K" in
+// "3.7K", "+" in "250+") are listed rather than guessed.
+const glyphWidth = (char: string) => {
+    if (/\d/.test(char)) return 0.58
+    if (/[A-Z]/.test(char)) return 0.66
+    if (char === "%") return 0.86
+    if (char === "+" || char === "~") return 0.62
+    if (char === "." || char === "," || char === " ") return 0.28
+    return 0.4
+}
 
 type RollingNumberProps = {
     value: string

@@ -7,15 +7,16 @@ import { revealDelay, STAGGER_MS } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 // "Overview": a 506px title column — eyebrow over a 64px headline in the
-// project's colour (amber: the design's 100° white → #FF9D00; green:
-// Flexworx's 95° white → #0E4819) — beside three 32px paragraphs, 50px
-// apart, with their key phrases in white.
+// project's colour (amber, and Tata Tiscon's ember: the design's 100°
+// white → #FF9D00; green: Flexworx's 95° white → #0E4819) — beside three
+// 32px paragraphs, 50px apart, with their key phrases in white.
 //
 // The gradient is painted per line (each line spans the full column), so the
 // lines can rise out of their masks without breaking the text clip.
 const TITLE_TINT: Record<StudyPalette, string> = {
     amber: "pf-text-gradient-overview",
     green: "pf-text-gradient-overview-green",
+    ember: "pf-text-gradient-overview",
 }
 
 export default function ProjectOverview({ overview, palette = "amber" }: { overview: CaseStudy["overview"]; palette?: StudyPalette }) {
@@ -36,7 +37,7 @@ export default function ProjectOverview({ overview, palette = "amber" }: { overv
                 </div>
                 <div className="flex flex-col gap-8 lg:justify-end lg:gap-[50px]">
                     {overview.paragraphs.map((paragraph, index) => (
-                        <p key={paragraph} data-reveal="up" style={revealDelay(160 + index * STAGGER_MS)} className={cn(BODY_XL, "text-pretty")}>
+                        <p key={paragraph} data-reveal="up" style={revealDelay(160 + index * STAGGER_MS)} className={cn(BODY_XL, "text-pretty", overview.tracking === "normal" && "tracking-normal")}>
                             <Emphasis text={paragraph} />
                         </p>
                     ))}
