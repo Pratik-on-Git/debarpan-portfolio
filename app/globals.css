@@ -941,29 +941,64 @@ html[data-pf-header="floating"] .pf-sticky-sub {
   }
 }
 
-/* Results wall (project/ResultsWall.tsx, Hibiscus District). The frame is a
-   named view timeline, so every layer inside it moves on the same scroll
-   progress: 0% = the frame's top meets the viewport's bottom, 50% = centred,
-   100% = gone off the top. The wall zooms out from its middle tiles and is
-   at rest when centred, then pushes back in as it leaves; each photo
-   counter-zooms in its window as the wall settles. The breathing is a time
-   clock on its own layer, and the hover lean sits on the <img>, so none of
-   the three transforms overwrite each other. Progressive: without support
-   the wall is simply at rest. */
-.pf-wall {
-  view-timeline: --pf-wall block;
+/* Results wall (project/ResultsWall.tsx, Hibiscus District): a pinned
+   scroll scene. Where scroll-driven animations run (and motion is welcome),
+   the track is the frame's height + 160svh, the frame sticks centred in the
+   viewport (or at the top when it is taller than the viewport) and the track
+   is the named view timeline every layer reads. Its pinned stretch starts
+   --wall-top before the timeline's `contain` range does and ends --wall-top
+   before it ends, hence the offsets on the range. Phones get a wider wall
+   (110svh, cropped by the track) so the tiles stay big enough to see.
+   Elsewhere the frame is a plain full-width picture: no pin, no dead scroll.
+   Each layer owns one transform (see the component), so they never
+   overwrite each other. Longhands only: the `animation` shorthand would
+   reset `animation-timeline`. */
+.pf-wall-track {
+  position: relative;
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .pf-wall-zoom {
-      animation: pf-wall-zoom linear both;
+    .pf-wall-track {
+      --wall-w: max(100vw, 110svh);
+      --wall-h: calc(var(--wall-w) * 577 / 1280);
+      --wall-top: max(0px, calc((100svh - var(--wall-h)) / 2));
+      height: calc(var(--wall-h) + 160svh);
+      overflow-x: clip;
+      view-timeline: --pf-wall block;
+    }
+    .pf-wall-frame {
+      position: sticky;
+      top: var(--wall-top);
+      width: var(--wall-w);
+      margin-inline: calc((100% - var(--wall-w)) / 2);
+    }
+    .pf-wall-zoom,
+    .pf-wall-row,
+    .pf-wall-col,
+    .pf-wall-photo {
       animation-timeline: --pf-wall;
-      animation-range: entry 0% exit 100%;
+      animation-range: contain calc(0% - var(--wall-top)) contain calc(100% - var(--wall-top));
+      animation-duration: auto;
+      animation-fill-mode: both;
+      animation-timing-function: cubic-bezier(0.45, 0, 0.4, 1);
+    }
+    .pf-wall-zoom {
+      animation-name: pf-wall-zoom;
+    }
+    .pf-wall-row[data-dir="right"] {
+      animation-name: pf-wall-right;
+    }
+    .pf-wall-row[data-dir="left"] {
+      animation-name: pf-wall-left;
+    }
+    .pf-wall-col[data-dir="down"] {
+      animation-name: pf-wall-down;
+    }
+    .pf-wall-col[data-dir="up"] {
+      animation-name: pf-wall-up;
     }
     .pf-wall-photo {
-      animation: pf-wall-photo linear both;
-      animation-timeline: --pf-wall;
-      animation-range: entry 15% cover 50%;
+      animation-name: pf-wall-photo;
     }
   }
 }
@@ -981,25 +1016,69 @@ html[data-pf-header="floating"] .pf-sticky-sub {
 [data-pf-theme="light"] .pf-wall-vignette {
   background: radial-gradient(50% 50% at 50% 50%, transparent 0%, transparent 24%, var(--pf-canvas) 65.48%);
 }
+/* The choreography, over the pinned stretch, while the zoom runs
+   throughout (1 → 1.45; the photo exports soften past that):
+   0–55%  the columns part, first and third down, second and fourth up, and
+          settle back in line;
+   45–100% the rows slide, top and bottom to the right, middle to the left.
+   They are staged because rows sliding opposite ways bring diagonal
+   neighbours over one another's columns, and the gap between rows (25–31
+   design px) is too small to hold a vertical offset as well. Columns travel
+   40 design px (no tile meets its neighbour, ~30px away sideways), rows 110:
+   at every point the slide stays inside what the zoom has cropped, so no
+   empty edge of the wall comes into view. */
 @keyframes pf-wall-zoom {
-  0% {
-    transform: scale(1.55);
-    animation-timing-function: cubic-bezier(0.33, 0.1, 0.4, 1);
-  }
-  50% {
+  from {
     transform: scale(1);
-    animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0.4);
+  }
+  to {
+    transform: scale(1.45);
+  }
+}
+@keyframes pf-wall-right {
+  0%,
+  45% {
+    transform: translate3d(0, 0, 0);
   }
   100% {
-    transform: scale(1.12);
+    transform: translate3d(8.6cqw, 0, 0);
+  }
+}
+@keyframes pf-wall-left {
+  0%,
+  45% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-8.6cqw, 0, 0);
+  }
+}
+@keyframes pf-wall-down {
+  0%,
+  55%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  27% {
+    transform: translate3d(0, 3.1cqw, 0);
+  }
+}
+@keyframes pf-wall-up {
+  0%,
+  55%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  27% {
+    transform: translate3d(0, -3.1cqw, 0);
   }
 }
 @keyframes pf-wall-photo {
   from {
-    transform: scale(1.35);
+    transform: scale(1);
   }
   to {
-    transform: scale(1);
+    transform: scale(1.12);
   }
 }
 @keyframes pf-wall-breathe {
