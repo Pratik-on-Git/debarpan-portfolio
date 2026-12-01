@@ -34,8 +34,8 @@ const MoonGlyph = () => (
 // It reads as a switch, not a button: the knob is a capsule that glides from
 // one end of the track to the other and back, the same move (and the same
 // 500ms expo ease) as the capsule under the experience tabs inside the hero
-// device. The label rides on the empty side — "Dark" to the right of the
-// knob, "Light" to its left — and the glyph in the knob turns a quarter turn
+// device. Icons only: the empty half shows the other mode's glyph, dimmed, as
+// the place the knob will go, and the glyph in the knob turns a quarter turn
 // as one replaces the other.
 //
 // Everything visual is chosen in CSS from `html[data-pf-theme]` rather than
@@ -44,7 +44,7 @@ const MoonGlyph = () => (
 // right position in the server-rendered HTML and never flickers through the
 // wrong one on hydration. React owns the click and the accessible name only.
 const KNOB_GLYPH = "absolute transition-[transform,opacity] duration-500 ease-(--ease-pf)"
-const LABEL = "pointer-events-none absolute inset-y-0 hidden w-[6.7rem] items-center justify-center text-base font-medium text-pf-cream transition-opacity duration-300 ease-(--ease-pf) sm:flex"
+const HINT = "pointer-events-none absolute inset-y-1 grid w-12 place-items-center text-pf-cream/45 transition-opacity duration-300 ease-(--ease-pf) sm:w-16"
 
 export default function ThemeToggle({ className }: { className?: string }) {
     const theme = useSyncExternalStore(subscribeTheme, getThemeSnapshot, getThemeServerSnapshot)
@@ -62,25 +62,26 @@ export default function ThemeToggle({ className }: { className?: string }) {
             aria-checked={!dark}
             aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
             className={cn(
-                "pf-toggle-surface group relative h-11 w-[6.5rem] rounded-full sm:h-14 sm:w-[11.7rem]",
+                "pf-toggle-surface group relative h-11 w-[6.5rem] rounded-full sm:h-14 sm:w-[8.5rem]",
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pf-lilac",
                 className
             )}
         >
-            <span aria-hidden className={cn(LABEL, "right-1 opacity-100 pf-light:opacity-0")}>
-                Dark
+            <span aria-hidden className={cn(HINT, "right-1 opacity-100 pf-light:opacity-0")}>
+                <SunGlyph />
             </span>
-            <span aria-hidden className={cn(LABEL, "left-1 opacity-0 pf-light:opacity-100")}>
-                Light
+            <span aria-hidden className={cn(HINT, "left-1 opacity-0 pf-light:opacity-100")}>
+                <MoonGlyph />
             </span>
 
-            {/* The knob: 48px on phones, 72px from sm, gliding the width of
-                the track's other half (3rem / 6.7rem). */}
+            {/* The knob: 48px on phones, 64px from sm, gliding the width of
+                the track's other half (3rem / 4rem). The track is exactly two
+                knobs wide: 4 + 48 + 48 + 4 = 104px, 4 + 64 + 64 + 4 = 136px. */}
             <span
                 className={cn(
-                    "absolute top-1 bottom-1 left-1 grid w-12 place-items-center overflow-hidden rounded-full bg-pf-stone text-pf-accent-ink sm:w-[4.5rem]",
+                    "absolute top-1 bottom-1 left-1 grid w-12 place-items-center overflow-hidden rounded-full bg-pf-stone text-pf-accent-ink sm:w-16",
                     "transition-[translate,background-color] duration-500 ease-(--ease-pf) group-hover:scale-[1.03] group-active:scale-95",
-                    "translate-x-0 pf-light:translate-x-12 sm:pf-light:translate-x-[6.7rem]"
+                    "translate-x-0 pf-light:translate-x-12 sm:pf-light:translate-x-16"
                 )}
             >
                 {/* Both glyphs stay in the DOM; the one for the theme that is

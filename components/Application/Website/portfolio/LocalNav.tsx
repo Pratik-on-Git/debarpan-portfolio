@@ -17,6 +17,10 @@ export type LocalNavProps = {
     cta: { label: string; href: string }
     // "solid" = the Home design's #1D1AEB pill; "primary" = the gradient one.
     ctaVariant?: "primary" | "solid"
+    // Filter mode (Works): the items are toggle buttons that pick what the
+    // list below shows (`controls` = its id) instead of links to sections,
+    // so there's no scroll-spy and `items[].id` are filter values.
+    filter?: { selected: string; onSelect: (id: string) => void; controls: string }
 }
 
 // A section counts as "current" once its top has passed this line (from the
@@ -33,7 +37,7 @@ const ACTIVE_LINE = 0.35
 // current section is tracked from scroll position (one rAF-batched read per
 // frame) and exposed as aria-current. The CTA is a plain <a> for mailto: /
 // external links and same-page anchors, a <Link> for site routes.
-export default function LocalNav({ label, title, items, cta, ctaVariant = "primary" }: LocalNavProps) {
+export default function LocalNav({ label, title, items, cta, ctaVariant = "primary", filter }: LocalNavProps) {
     const [current, setCurrent] = useState<string | undefined>(items[0]?.id)
     const [stuck, setStuck] = useState(false)
     // A zero-height marker where the bar sits in the flow. The bar itself
@@ -41,11 +45,13 @@ export default function LocalNav({ label, title, items, cta, ctaVariant = "prima
     // header floats over it, which would move its own rect.
     const sentinel = useRef<HTMLDivElement>(null)
 
+    const spy = !filter
     useEffect(() => {
         let frame = 0
         const update = () => {
             frame = 0
             if (sentinel.current) setStuck(sentinel.current.getBoundingClientRect().top < 0)
+            if (!spy) return
             const line = window.innerHeight * ACTIVE_LINE
             let next: string | undefined = items[0]?.id
             for (const item of items) {
@@ -67,25 +73,28 @@ export default function LocalNav({ label, title, items, cta, ctaVariant = "prima
             window.removeEventListener("resize", onScroll)
             if (frame) cancelAnimationFrame(frame)
         }
-    }, [items])
+    }, [items, spy])
 
     const links = (
         <ul className="-mx-2 flex min-w-0 items-center gap-1 overflow-x-auto px-2 [scrollbar-width:none] sm:gap-6 lg:gap-8 [&::-webkit-scrollbar]:hidden">
             {items.map((item) => {
-                const active = item.id === current
+                const active = item.id === (filter ? filter.selected : current)
+                const className = cn(
+                    "block rounded-md px-1.5 py-1 text-sm leading-[1.45] whitespace-nowrap transition-colors duration-200 sm:px-0",
+                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pf-lilac",
+                    active ? "text-pf-ink" : "text-pf-muted hover:text-pf-ink"
+                )
                 return (
                     <li key={item.id} className="shrink-0">
-                        <a
-                            href={`#${item.id}`}
-                            aria-current={active ? "location" : undefined}
-                            className={cn(
-                                "block rounded-md px-1.5 py-1 text-sm leading-[1.45] whitespace-nowrap transition-colors duration-200 sm:px-0",
-                                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pf-lilac",
-                                active ? "text-pf-ink" : "text-pf-muted hover:text-pf-ink"
-                            )}
-                        >
-                            {item.label}
-                        </a>
+                        {filter ? (
+                            <button type="button" aria-pressed={active} aria-controls={filter.controls} onClick={() => filter.onSelect(item.id)} className={className}>
+                                {item.label}
+                            </button>
+                        ) : (
+                            <a href={`#${item.id}`} aria-current={active ? "location" : undefined} className={className}>
+                                {item.label}
+                            </a>
+                        )}
                     </li>
                 )
             })}

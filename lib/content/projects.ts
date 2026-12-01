@@ -100,11 +100,27 @@ export type CaseStudy = {
     reflection: { eyebrow: string; title: string; paragraphs: string[] }
 }
 
+// The Works page's filters (its local nav), in the design's order. A
+// category with no projects yet shows "coming soon" rather than vanishing.
+export const WORK_CATEGORIES = [
+    { id: "website", label: "Website Design" },
+    { id: "mobile", label: "Mobile Application" },
+    { id: "social", label: "Social Media Designs" },
+    { id: "pitch", label: "Pitch Presentations" },
+] as const
+
+export type WorkCategory = (typeof WORK_CATEGORIES)[number]["id"]
+
 export type Project = {
     slug: string
     name: string
     // Short "platform · type" line (the next-project card).
     tag: string
+    // Which Works filter lists it.
+    category: WorkCategory
+    // One paragraph for its row on the Works page (Figma "WORK" frame).
+    // Only projects with a case study are listed there.
+    blurb?: string
     // Artwork for the next-project card (fades in from the left).
     art: ImageAsset | null
     caseStudy?: CaseStudy
@@ -127,6 +143,8 @@ export const PROJECTS: Project[] = [
         slug: HIBISCUS,
         name: "Hibiscus District",
         tag: "Mobile · Social",
+        category: "mobile",
+        blurb: "Hibiscus District was designed as an immersive social experience driven by bold visual storytelling. Its distinctive aesthetic, intuitive navigation and consistent design create a premium identity.",
         art: null,
         caseStudy: {
             summary:
@@ -252,6 +270,8 @@ export const PROJECTS: Project[] = [
         slug: FLEXWORX,
         name: "Flexworx",
         tag: "Web · Website",
+        category: "website",
+        blurb: "Flexworx’s website brings managed workspaces, fit-out and facilities support into a cohesive digital experience.",
         // The workstation from the live site, with the card's 300px fade baked in (like The QA's).
         art: img(FLEXWORX, "next-art.webp", 560, 440),
         caseStudy: {
@@ -374,6 +394,8 @@ export const PROJECTS: Project[] = [
         slug: TATA_TISCON,
         name: "Tata Tiscon",
         tag: "Web · Website",
+        category: "website",
+        blurb: "Tata Tiscon’s website brings product education, brand credibility and purchase pathways into one experience. Clear content hierarchy and practical service touchpoints connect the promise of stronger homes with the decisions involved in building them.",
         // The steel plant at night from the live site, with the card's 300px fade baked in.
         art: img(TATA_TISCON, "next-art.webp", 560, 440),
         caseStudy: {
@@ -499,6 +521,8 @@ export const PROJECTS: Project[] = [
         slug: URBAN_GUEST,
         name: "Urban Guest",
         tag: "Web · Website",
+        category: "website",
+        blurb: "Urban Guest brings accommodation discovery and bed selection into a clear visual experience. Consistent property cards, practical browsing categories and a graphical room view help visitors explore monthly stays and understand their choices before proceeding towards a reservation.",
         // The results photo, cropped with the card's 300px fade baked in.
         art: img(URBAN_GUEST, "next-art.webp", 560, 440),
         caseStudy: {
@@ -627,6 +651,7 @@ export const PROJECTS: Project[] = [
         slug: "the-qa",
         name: "The QA",
         tag: "Web · Website",
+        category: "website",
         art: img("the-qa", "next-art.webp", 1118, 877),
     },
 ]
