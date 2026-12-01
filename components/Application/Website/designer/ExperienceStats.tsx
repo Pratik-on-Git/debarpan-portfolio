@@ -1,4 +1,5 @@
 import Emphasis from "@/components/Application/Website/portfolio/Emphasis"
+import LiveDot from "@/components/Application/Website/portfolio/LiveDot"
 import RevealLines from "@/components/Application/Website/portfolio/RevealLines"
 import RollingNumber from "@/components/Application/Website/portfolio/RollingNumber"
 import { PAGE_FRAME, SECTION_BAND } from "@/components/Application/Website/portfolio/Section"
@@ -47,16 +48,5 @@ export default function ExperienceStats() {
                 </dl>
             </div>
         </section>
-    )
-}
-
-// The design's green dot (#58D0A2, 21.5px) with a soft ring breathing out
-// of it every few seconds: these projects are live.
-function LiveDot() {
-    return (
-        <span aria-hidden className="relative inline-flex size-[0.245em]">
-            <span className="pf-live-ring absolute inset-0 rounded-full bg-pf-live" />
-            <span className="relative size-full rounded-full bg-pf-live" />
-        </span>
     )
 }

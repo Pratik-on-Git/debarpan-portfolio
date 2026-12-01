@@ -7,7 +7,8 @@ import { revealDelay } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 // "Reflection": a 400px title column (eyebrow over a 52px Regular title)
-// and, on the right, one 680px paragraph in the large two-tone style.
+// and, on the right, a 680px column of paragraphs in the large two-tone
+// style, one blank line apart (the gap is 1lh of the 32px text).
 export default function ProjectReflection({ reflection }: { reflection: CaseStudy["reflection"] }) {
     return (
         <section aria-labelledby="reflection-title" className={cn(PAGE_FRAME, "pt-24 sm:pt-32 lg:pt-40")}>
@@ -18,9 +19,13 @@ export default function ProjectReflection({ reflection }: { reflection: CaseStud
                     </p>
                     <RevealLines id="reflection-title" lines={[reflection.title]} style={revealDelay(80)} className={SECTION_TITLE} />
                 </div>
-                <p data-reveal="up" style={revealDelay(200)} className={cn(BODY_XL, "max-w-[680px] text-pretty")}>
-                    <Emphasis text={reflection.text} />
-                </p>
+                <div data-reveal="up" style={revealDelay(200)} className={cn(BODY_XL, "flex max-w-[680px] flex-col gap-[1lh] text-pretty")}>
+                    {reflection.paragraphs.map((paragraph) => (
+                        <p key={paragraph}>
+                            <Emphasis text={paragraph} />
+                        </p>
+                    ))}
+                </div>
             </div>
         </section>
     )

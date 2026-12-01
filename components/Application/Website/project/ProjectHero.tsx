@@ -1,11 +1,15 @@
+import LiveDot from "@/components/Application/Website/portfolio/LiveDot"
 import RevealLines from "@/components/Application/Website/portfolio/RevealLines"
 import { PAGE_FRAME } from "@/components/Application/Website/portfolio/Section"
 import type { Project } from "@/lib/content/projects"
 import { revealDelay } from "@/lib/motion"
+import { cn } from "@/lib/utils"
 
-// Case study opening: the project name (72px) with its one-paragraph summary
-// on the right (500px), then the facts strip — Role · Timeline · Category ·
-// Required for · Status — between two hairlines, 75px below.
+// Case study opening: the project name (72px) with its summary on the right
+// (500px; a line break in the copy starts a new line), then the facts strip —
+// Role · Timeline · Category · Required for · Status — between two
+// hairlines, 75px below. A `live` fact (Flexworx: "Live •") is green with
+// the breathing dot.
 //
 // The design's 75px gaps are measured to cap height (leading-trim); as CSS
 // padding around the 72px line box they come out at 61px / 59px.
@@ -27,7 +31,7 @@ export default function ProjectHero({ project }: { project: Project }) {
                         style={revealDelay(100)}
                         className="text-[clamp(3rem,5.63vw,4.5rem)] leading-[1.15] font-normal tracking-[-0.03em] text-pf-strong"
                     />
-                    <p data-intro="up" style={revealDelay(260)} className="max-w-[500px] text-base leading-[1.31] tracking-[-0.015em] text-pretty text-pf-subtle">
+                    <p data-intro="up" style={revealDelay(260)} className="max-w-[500px] text-base leading-[1.31] tracking-[-0.015em] text-pretty whitespace-pre-line text-pf-subtle">
                         {study.summary}
                     </p>
                 </div>
@@ -39,7 +43,15 @@ export default function ProjectHero({ project }: { project: Project }) {
                     {study.facts.map((fact, index) => (
                         <div key={fact.label} data-intro="up" style={revealDelay(380 + index * 70)} className="flex flex-col gap-2">
                             <dt className="text-sm leading-[1.45] text-pf-muted">{fact.label}</dt>
-                            <dd className="text-lg leading-[1.45] font-medium tracking-[-0.015em] text-pf-ink sm:text-xl">{fact.value}</dd>
+                            <dd
+                                className={cn(
+                                    "text-lg leading-[1.45] font-medium tracking-[-0.015em] sm:text-xl",
+                                    fact.live ? "flex items-center gap-[0.4em] text-pf-live" : "text-pf-ink"
+                                )}
+                            >
+                                {fact.value}
+                                {fact.live && <LiveDot className="size-[0.27em]" />}
+                            </dd>
                         </div>
                     ))}
                 </dl>

@@ -152,6 +152,9 @@
   --pf-type-rise: linear-gradient(91deg, #667cff 1%, #ffffff 100%);
   --pf-type-overview: linear-gradient(100deg, #f1f3ff 0%, #ff9d00 103%, #885bff 114%);
   --pf-type-results: linear-gradient(90deg, #ffffff 0%, #ffc362 52%, #ffffff 100%);
+  /* Flexworx's study: white into bottle green, and a sage glow. */
+  --pf-type-overview-green: linear-gradient(94.73deg, #ffffff 0%, #0e4819 97.42%);
+  --pf-type-results-green: linear-gradient(90deg, #ffffff 0%, #c2dcb7 52.11%, #ffffff 100%);
   --pf-type-figure: linear-gradient(97.57deg, #667cff 1.77%, #b5bffc 52.38%);
   --pf-type-hello: linear-gradient(97.65deg, #667cff 1.79%, #b5bffc 64.46%);
 }
@@ -207,6 +210,8 @@
   --pf-type-rise: linear-gradient(91deg, #4f5fe8 1%, #1d1d1f 100%);
   --pf-type-overview: linear-gradient(100deg, #1d1d1f 0%, #c2610a 103%, #7340e8 114%);
   --pf-type-results: linear-gradient(90deg, #1d1d1f 0%, #b4761f 52%, #1d1d1f 100%);
+  --pf-type-overview-green: linear-gradient(94.73deg, #1d1d1f 0%, #2e8b4a 97.42%);
+  --pf-type-results-green: linear-gradient(90deg, #1d1d1f 0%, #3d7a4a 52.11%, #1d1d1f 100%);
   --pf-type-figure: linear-gradient(97.57deg, #4f5fe8 1.77%, #8b93e8 52.38%);
   --pf-type-hello: linear-gradient(97.65deg, #3f44c9 1.79%, #7f87e2 64.46%);
 }
@@ -378,6 +383,20 @@
 }
 @utility pf-text-gradient-results {
   background-image: var(--pf-type-results);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+@utility pf-text-gradient-overview-green {
+  background-image: var(--pf-type-overview-green);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+@utility pf-text-gradient-results-green {
+  background-image: var(--pf-type-results-green);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;

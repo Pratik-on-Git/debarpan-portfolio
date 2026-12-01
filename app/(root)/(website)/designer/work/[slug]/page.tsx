@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
+import { Suspense } from "react"
 import LocalNav from "@/components/Application/Website/portfolio/LocalNav"
 import NextProject from "@/components/Application/Website/project/NextProject"
 import ProjectChallenge from "@/components/Application/Website/project/ProjectChallenge"
@@ -23,7 +24,8 @@ export async function generateMetadata({ params }: PageProps<"/designer/work/[sl
     const { slug } = await params
     const project = getProject(slug)
     if (!project?.caseStudy) return { title: "Project not found", robots: { index: false } }
-    const description = project.caseStudy.summary
+    // The summary's line break is layout, not content.
+    const description = project.caseStudy.summary.replace(/\s*\n\s*/g, " ")
     return {
         title: project.name,
         description,
@@ -37,8 +39,27 @@ export async function generateMetadata({ params }: PageProps<"/designer/work/[sl
 //   local nav · name + summary · facts · overview · challenge · research ·
 //   key screens + feature rows · results · reflection · next project
 // Static; the rail, the countdown and the cursor glow are small client
-// islands. Content: lib/content/projects.ts.
-export default async function ProjectPage({ params }: PageProps<"/designer/work/[slug]">) {
+// islands. Content: lib/content/projects.ts — each study picks its showcase
+// (phone rail or laptop), palette and nav title there, so a new project is a
+// content entry, not a new page.
+//
+// Every section is keyed off the slug, so the whole study sits inside the
+// Suspense boundary and the page itself never awaits `params`: with Partial
+// Prefetching on, reading URL data in the shell would tie the shared App
+// Shell to one URL ("URL data outside of Suspense"). See
+// node_modules/next/dist/docs/01-app/02-guides/adopting-partial-prefetching.md.
+// The known slugs are prerendered, so the fallback only ever shows while an
+// unknown slug streams in on its way to the 404 — it just holds the page's
+// height so the footer doesn't jump.
+export default function ProjectPage({ params }: PageProps<"/designer/work/[slug]">) {
+    return (
+        <Suspense fallback={<div aria-hidden className="min-h-svh" />}>
+            <ProjectCaseStudy params={params} />
+        </Suspense>
+    )
+}
+
+async function ProjectCaseStudy({ params }: Pick<PageProps<"/designer/work/[slug]">, "params">) {
     const { slug } = await params
     const project = getProject(slug)
     if (!project?.caseStudy) notFound()
@@ -49,7 +70,7 @@ export default async function ProjectPage({ params }: PageProps<"/designer/work/
         <>
             <LocalNav
                 label={`${project.name} sections`}
-                title={project.name}
+                title={study.navTitle ?? project.name}
                 items={[
                     { id: "overview", label: "Overview" },
                     { id: "challenge", label: "Challenge" },
@@ -60,11 +81,11 @@ export default async function ProjectPage({ params }: PageProps<"/designer/work/
                 cta={{ label: "Next project", href: next ? "#next-project" : "#overview" }}
             />
             <ProjectHero project={project} />
-            <ProjectOverview overview={study.overview} />
+            <ProjectOverview overview={study.overview} palette={study.palette} />
             <ProjectChallenge challenge={study.challenge} />
             <ProjectResearch research={study.research} />
             <ProjectScreens screens={study.screens} projectName={project.name} />
-            <ProjectResults results={study.results} />
+            <ProjectResults results={study.results} palette={study.palette} />
             <ProjectReflection reflection={study.reflection} />
             {next && <NextProject project={next} />}
         </>

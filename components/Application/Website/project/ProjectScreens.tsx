@@ -7,6 +7,7 @@ import type { CaseStudy, Feature } from "@/lib/content/projects"
 import { revealDelay } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 import CountdownWidget from "./CountdownWidget"
+import LaptopFrame from "./LaptopFrame"
 import ScreenRail from "./ScreenRail"
 
 // Card shell shared by both halves of a feature row: 580 × 560 in the
@@ -16,29 +17,47 @@ import ScreenRail from "./ScreenRail"
 // find-in-page, which would slide the photo out of place.
 const HALF = "overflow-clip rounded-[28px] border border-pf-line sm:rounded-[50px] md:aspect-580/560"
 
-// "Key screens" (local nav: Design): header, the screen rail (64px below
-// the lead), then one row per feature — a copy card beside a visual card,
-// alternating sides, 20px apart. On phones the copy always comes first.
+// "Key screens" (local nav: Design): the header, then the project's
+// showcase and one row per feature — a copy card beside a visual card,
+// alternating sides. On phones the copy always comes first.
+//
+// Two showcases, as the designs have them:
+//   • rail (an app — Hibiscus District): the header's lead, the sideways
+//     screen rail 64px below it, feature rows 20px apart.
+//   • laptop (a website — Flexworx): a green "Live Website" eyebrow and no
+//     lead; the laptop with the live site, then the feature rows, every
+//     block 50px apart.
 export default function ProjectScreens({ screens, projectName }: { screens: CaseStudy["screens"]; projectName: string }) {
+    const { showcase } = screens
+    const rail = showcase.kind === "rail"
+
     return (
         <section id="design" aria-labelledby="screens-title" className="pt-12 sm:pt-16 lg:pt-[75px]">
             <div className={PAGE_FRAME}>
-                <div className="flex max-w-[760px] flex-col gap-4 pb-8 sm:gap-6 sm:pb-11">
-                    <p data-reveal="up" className={EYEBROW}>
+                <div className={cn("flex max-w-[760px] flex-col gap-4 sm:gap-6", rail && "pb-8 sm:pb-11")}>
+                    <p data-reveal="up" className={cn(EYEBROW, screens.eyebrowTone === "live" && "text-pf-live")}>
                         {screens.eyebrow}
                     </p>
                     <RevealLines id="screens-title" lines={[screens.title]} style={revealDelay(80)} className={DISPLAY_TITLE} />
-                    <p data-reveal="up" style={revealDelay(220)} className={cn(SECTION_LEAD, "text-pretty")}>
-                        {screens.lead}
-                    </p>
+                    {screens.lead && (
+                        <p data-reveal="up" style={revealDelay(220)} className={cn(SECTION_LEAD, "text-pretty")}>
+                            {screens.lead}
+                        </p>
+                    )}
                 </div>
             </div>
 
-            <div className="mt-5">
-                <ScreenRail items={screens.items} projectName={projectName} />
-            </div>
+            {rail ? (
+                <div className="mt-5">
+                    <ScreenRail items={showcase.items} projectName={projectName} />
+                </div>
+            ) : (
+                <div className={cn(PAGE_FRAME, "mt-8 sm:mt-[50px]")}>
+                    <LaptopFrame image={showcase.image} />
+                </div>
+            )}
 
-            <SpotlightGroup className={cn(PAGE_FRAME, "mt-5 flex flex-col gap-5")}>
+            <SpotlightGroup className={cn(PAGE_FRAME, "flex flex-col", rail ? "mt-5 gap-5" : "mt-10 gap-10 sm:mt-[50px] sm:gap-[50px]")}>
                 {screens.features.map((feature) => (
                     <FeatureRow key={feature.id} feature={feature} />
                 ))}

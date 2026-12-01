@@ -10,12 +10,14 @@
 // Emphasis: in strings marked "**…** emphasis", wrap the highlighted words
 // in double asterisks (see Emphasis.tsx).
 //
-import { WEBSITE_PROJECT } from "@/routes/WebsiteRoute"
+import { caseStudyHref } from "./projects"
 
 // TODO(content): still missing from the client —
 //   • experience details for Graphe, Sconto, Quatred Arts
 //   • Hibiscus District phone screenshots, The QA website image and its
 //     case study ("View Project" reads "coming soon" until then)
+//   • the original Flexworx images (its slide and case study use 1× crops
+//     from the design export)
 //   • more highlight slides (the design's cards 3 and 4 are copies of card 1)
 //   • the original process artwork files (01.png, "Modular lilac pinwheel",
 //     "Converging ribbons", "Endless Loop") — /public/img/process/ holds 2×
@@ -166,9 +168,22 @@ export const DESIGNER_CONTENT = {
                 accent: "Beautifully.",
                 description:
                     "Hibiscus District was designed as an immersive social experience driven by bold visual storytelling. Its distinctive aesthetic, intuitive navigation and consistent design create a premium identity.",
-                // Case study: lib/content/projects.ts
-                href: WEBSITE_PROJECT("hibiscus-district"),
+                // Case study: lib/content/projects.ts (the link appears once a study exists).
+                href: caseStudyHref("hibiscus-district"),
                 visual: { kind: "phones", back: null, front: null },
+            },
+            {
+                id: "flexworx",
+                name: "Flexworx",
+                heading: ["Every space", "tells a story."],
+                description:
+                    "Flexworx’s website brings managed workspaces, fit-out and facilities support into one cohesive experience, with immersive imagery, clear service pathways and consistent enquiry touchpoints.",
+                href: caseStudyHref("flexworx"),
+                // The live site's workstation, fading into the card from the left.
+                visual: {
+                    kind: "art",
+                    art: { motif: "chevron", tone: "teal", image: { src: "/img/projects/flexworx/highlight.webp", alt: "", width: 626, height: 474 } },
+                },
             },
             {
                 id: "the-qa",
@@ -176,6 +191,7 @@ export const DESIGNER_CONTENT = {
                 heading: ["Creativity takes", "centre stage."],
                 description:
                     "The QA's website delights design lovers with thoughtful UI/UX, effortless navigation and playful micro-interactions. Each page brings its own character, making every scroll a fresh, engaging discovery.",
+                href: caseStudyHref("the-qa"),
                 visual: { kind: "art", art: { motif: "pinwheel", tone: "pink" } },
             },
         ] as HighlightSlide[],

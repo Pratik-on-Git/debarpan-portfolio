@@ -2,18 +2,24 @@ import Image from "next/image"
 import RevealLines from "@/components/Application/Website/portfolio/RevealLines"
 import { PAGE_FRAME } from "@/components/Application/Website/portfolio/Section"
 import { DISPLAY_TITLE, EYEBROW } from "@/components/Application/Website/portfolio/SectionHeader"
-import type { CaseStudy } from "@/lib/content/projects"
+import type { CaseStudy, StudyPalette } from "@/lib/content/projects"
 import { revealDelay } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
-// "Results": centred eyebrow and a 64px headline that glows warm in the
-// middle (ink → amber → ink), then a full-bleed wall of member
-// portraits (1280 × 577) that dissolves into black at its edges, 72px below.
+// "Results": centred eyebrow and a 64px headline that glows in the project's
+// colour in the middle (ink → amber → ink; Flexworx: ink → sage → ink), then
+// a full-bleed picture (1280 × 577) that dissolves into black at its edges,
+// 72px below.
 //
 // Motion: the headline rises; the wall fades in and drifts slowly against
 // the scroll (scroll-linked, where supported), so it reads as a crowd you
 // pass rather than a flat picture.
-export default function ProjectResults({ results }: { results: CaseStudy["results"] }) {
+const TITLE_TINT: Record<StudyPalette, string> = {
+    amber: "pf-text-gradient-results",
+    green: "pf-text-gradient-results-green",
+}
+
+export default function ProjectResults({ results, palette = "amber" }: { results: CaseStudy["results"]; palette?: StudyPalette }) {
     return (
         <section id="results" aria-labelledby="results-title" className="pt-24 sm:pt-32 lg:pt-[180px]">
             <div className={cn(PAGE_FRAME, "flex flex-col items-center gap-4 text-center sm:gap-6")}>
@@ -24,7 +30,7 @@ export default function ProjectResults({ results }: { results: CaseStudy["result
                     id="results-title"
                     lines={[results.title]}
                     style={revealDelay(80)}
-                    lineClassName="pf-text-gradient-results mx-auto w-fit pb-[0.06em]"
+                    lineClassName={cn(TITLE_TINT[palette], "mx-auto w-fit pb-[0.06em]")}
                     className={cn(DISPLAY_TITLE, "leading-[1.08] text-balance")}
                 />
             </div>
