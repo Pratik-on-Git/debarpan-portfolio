@@ -1,7 +1,35 @@
 "use client"
 
 import { useEffect, useRef, type ReactNode } from "react"
-import useScrollHeader from "@/hooks/useScrollHeader"
+import useScrollHeader, { type HeaderMode } from "@/hooks/useScrollHeader"
+
+// Tailwind's `sm`; below it the header's row carries no nudge.
+const SM_BREAKPOINT = "(min-width: 40rem)"
+// How far the row — and with it the capsule — is nudged down as the capsule
+// forms (Header: `sm:group-data-floating/header:translate-y-1`). That is a
+// transform, so the layout measurements below don't see it.
+const FLOAT_NUDGE = 4
+
+// The bottom edge of the floating capsule, measured from the top of the
+// header. offsetTop/offsetHeight rather than getBoundingClientRect: they
+// report the laid-out box, so the answer is the same whether the capsule is
+// at rest or part-way through the scale it fades in with.
+function capsuleBottom(header: HTMLElement) {
+    const capsule = header.querySelector<HTMLElement>("[data-capsule]")
+    if (!capsule) return header.offsetHeight
+    let top = 0
+    for (let node: HTMLElement | null = capsule; node && node !== header; node = node.offsetParent as HTMLElement | null) top += node.offsetTop
+    const bottom = top + capsule.offsetHeight + (window.matchMedia(SM_BREAKPOINT).matches ? FLOAT_NUDGE : 0)
+    // If the offsetParent chain ever skipped the header (it is the capsule's
+    // nearest positioned ancestor today), the sum would be a page position
+    // rather than an offset inside the header — fall back to the whole bar.
+    return bottom > 0 && bottom <= header.offsetHeight + FLOAT_NUDGE ? bottom : header.offsetHeight
+}
+
+function headerOffset(mode: HeaderMode, header: HTMLElement) {
+    if (mode === "hidden") return 0
+    return mode === "floating" ? capsuleBottom(header) : header.offsetHeight
+}
 
 // The <header> element and its scroll behaviour; the contents stay server
 // rendered and style themselves from the state exposed here:
@@ -28,16 +56,21 @@ export default function HeaderShell({ children }: { children: ReactNode }) {
     const mode = useScrollHeader()
     const ref = useRef<HTMLElement>(null)
 
-    // How much room the header is taking at the top of the viewport, published
-    // on <html> for anything else that sticks there — today the pages' local
-    // nav (portfolio/LocalNav). It can't simply stick at 0 and let the header
-    // cover it: the capsule is inset 8px from the header's box and only 80%
-    // opaque, so a bar stuck at the very top glows through it and its pill
-    // pokes out above its top edge. Instead the bar sticks to this line, which
-    // is the header's own height while it is on screen and 0 once it has slid
-    // out of view, so the two never overlap and only the header's motion moves
-    // either of them. Measured rather than hard-coded, because the header is
-    // 98px on desktop and taller on phones, where the nav wraps to a second row.
+    // Where the header's chrome ends, published on <html> for anything else
+    // that sticks at the top of the viewport — today the pages' local nav
+    // (portfolio/LocalNav), which parks on this line:
+    //   "top"      the band's own height (98px on desktop, taller on phones,
+    //              where the nav wraps to a second row), so the two bars
+    //              stack the way the Figma frame has them;
+    //   "floating" the bottom edge of the capsule, ~10px up inside the
+    //              header's box. The bar rides up and tucks under the island,
+    //              and its frosted surface carries on up behind the capsule
+    //              (.pf-under-header in app/globals.css), so the top of the
+    //              page reads as one panel with the capsule raised on it
+    //              rather than two bars with the page scrolling through the
+    //              gaps either side of it;
+    //   "hidden"   0 — the header has left, so the bar takes the top itself.
+    // Measured rather than hard-coded: both lines move with the layout.
     useEffect(() => {
         const root = document.documentElement
         const header = ref.current
@@ -45,7 +78,7 @@ export default function HeaderShell({ children }: { children: ReactNode }) {
 
         const publish = () => {
             root.dataset.pfHeader = mode
-            root.style.setProperty("--pf-header-offset", `${mode === "hidden" ? 0 : Math.round(header.offsetHeight)}px`)
+            root.style.setProperty("--pf-header-offset", `${Math.round(headerOffset(mode, header))}px`)
         }
 
         publish()
