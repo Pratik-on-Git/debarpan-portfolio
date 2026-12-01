@@ -48,6 +48,11 @@ export type Feature = {
         // `top` is where the picture sits in the 580 × 560 card; each bed's
         // `x`/`width` is its span in the picture, all in design px.
         | { kind: "beds"; image: ImageAsset; top: number; beds: RoomBed[] }
+        // A screen with an area of it marked out (Hibiscus District's "Loopin'
+        // Area"): the phone picture placed at `at` on the light card, under
+        // the design's dashed, hatched selection drawn in code. All in
+        // design px of the 580 × 560 card; the area may run off its bottom.
+        | { kind: "area"; image: ImageAsset; at: { x: number; y: number }; area: { x: number; y: number; width: number; height: number; radius: number } }
         // The browsing shortcuts (Urban Guest's "User Analysed Features"):
         // the design's three white rows, which run off the card's right edge,
         // made live. `motion` names each icon's own little move.
@@ -280,7 +285,8 @@ export const PROJECTS: Project[] = [
                         side: "right",
                         visual: {
                             kind: "countdown",
-                            image: img(HIBISCUS, "countdown.webp", 1156, 1117, "A member holding their phone, the membership countdown floating over it"),
+                            // The clean photo, 1.5× the card; the widget is drawn live on top.
+                            image: img(HIBISCUS, "countdown-photo.webp", 870, 840, "A member holding their phone, the membership countdown floating over it"),
                             avatar: img(HIBISCUS, "countdown-avatar.webp", 138, 138),
                             // 7 years of membership left, as on the design's widget.
                             days: 2557,
@@ -294,9 +300,11 @@ export const PROJECTS: Project[] = [
                         paragraphs: ["A new reel section of the app that allows the user to show their content on a 70% more space than the current social media apps in the market."],
                         side: "left",
                         visual: {
-                            kind: "image",
-                            image: img(HIBISCUS, "loop-area.webp", 1156, 1117, "The Loops screen with its full-height viewing area outlined"),
-                            tone: "light",
+                            kind: "area",
+                            // 1× (TODO(content): a 2× export of the phone).
+                            image: img(HIBISCUS, "loop-phone.webp", 509, 481, "The Loops screen with its full-height viewing area outlined"),
+                            at: { x: 34, y: 79 },
+                            area: { x: 70.74, y: 175.83, width: 438.53, height: 679.3, radius: 9.66 },
                         },
                     },
                 ],

@@ -920,6 +920,56 @@ html[data-pf-header="floating"] .pf-sticky-sub {
   }
 }
 
+/* Marked area (project/AreaView.tsx, Hibiscus District's "Loopin' Area").
+   The ground is the export's light card: near-white, with a peach-pink glow
+   along the right that deepens towards the bottom corner and a breath of
+   blue bottom-left (a material, the same in both themes). The selection
+   wipes down once the card has revealed, then its dashes march (one dash +
+   gap per 1.4s) and its hatching (a layer one step wider than the area)
+   slides one line-step to the right every 6s — both seamless loops. 1 design px = 100cqw / 580. */
+.pf-area-ground {
+  background:
+    radial-gradient(60% 80% at 108% 100%, #d4a3a8 0%, #e8b9b1 30%, rgb(244 214 205 / 0.7) 55%, rgb(254 254 254 / 0) 80%),
+    radial-gradient(45% 40% at 0% 100%, rgb(240 244 252 / 0.9) 0%, rgb(254 254 254 / 0) 100%),
+    #fefefe;
+}
+.pf-area-hatch {
+  background: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.72) 0 calc(100cqw / 580), transparent calc(100cqw / 580) calc(100cqw * 28.07 / 580));
+}
+.pf-area {
+  transition:
+    clip-path 1.4s var(--ease-pf) calc(var(--reveal-delay, 0ms) + 450ms),
+    opacity 0.5s var(--ease-pf) calc(var(--reveal-delay, 0ms) + 450ms);
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal]:not([data-revealed]) .pf-area {
+    clip-path: inset(-2px -2px 100% -2px round 2px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pf-area {
+    clip-path: inset(-2px -2px -2px -2px);
+  }
+  .pf-area-dash {
+    animation: pf-area-march 1.4s linear infinite;
+  }
+  .pf-area-hatch {
+    animation: pf-area-drift 6s linear infinite;
+  }
+}
+@keyframes pf-area-march {
+  to {
+    stroke-dashoffset: -26;
+  }
+}
+/* 39.7 design px = the hatching's horizontal period (28.07 × √2). */
+@keyframes pf-area-drift {
+  to {
+    transform: translate3d(calc(100cqw * 39.7 / 580), 0, 0);
+  }
+}
+
 /* Scroll-linked drift for wide imagery (progressive: browsers without
    scroll-driven animations simply show the still image). Put it on a layer
    taller than its frame so the drift never shows an edge. */

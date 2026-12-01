@@ -50,8 +50,8 @@ type CountdownWidgetProps = { days: number; avatar: ImageAsset; label: string }
 // widget is one image to assistive tech (a ticking live region would be
 // noise).
 //
-// The glass (light tint + 22px backdrop blur) also hides the same widget as
-// drawn in the photo underneath, so only this live one reads.
+// The panel is the design's: 70% black with a #272727 hairline, over the
+// clean photo (countdown-photo.webp), so the hands show through it dimmed.
 export default function CountdownWidget({ days, avatar, label }: CountdownWidgetProps) {
     const ref = useRef<HTMLDivElement>(null)
     const [left, setLeft] = useState(days * DAY)
@@ -86,7 +86,7 @@ export default function CountdownWidget({ days, avatar, label }: CountdownWidget
             role="img"
             aria-label={`${label}: ${days} days, about ${Math.round(days / 365.25)} years`}
             data-reveal="up"
-            className="absolute border-[0.75px] border-[#272727] bg-black/25 backdrop-blur-[22px]"
+            className="absolute border-[length:0.75px] border-[#272727] bg-black/70"
             style={{ ...revealDelay(260), left: c(218), top: c(303.48), width: c(463.44), height: c(209.15), padding: c(23.43), borderRadius: c(45.11) }}
         >
             <div aria-hidden className="relative" style={{ width: c(416.58), height: c(162.29) }}>
