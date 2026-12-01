@@ -1,5 +1,6 @@
 import { LinkIcon } from "lucide-react"
 import Image from "next/image"
+import Emphasis from "@/components/Application/Website/portfolio/Emphasis"
 import RevealLines from "@/components/Application/Website/portfolio/RevealLines"
 import { PAGE_FRAME } from "@/components/Application/Website/portfolio/Section"
 import { DISPLAY_TITLE, EYEBROW, SECTION_LEAD } from "@/components/Application/Website/portfolio/SectionHeader"
@@ -71,12 +72,25 @@ export default function ProjectScreens({ screens, projectName }: { screens: Case
 // The lead, with "{site}" swapped for a link to the live website: the name
 // in bright ink and a chain glyph after it, as in the design ("Visit the
 // Tata Tiscon 🔗 website and give it a look."). It opens in a new tab.
+// Phrases wrapped in "**" are the design's orange highlights (Hibiscus
+// District's "The design that is believable!").
+//
+// While a project's URL is still missing (`href: ""`) the name is shown
+// bright but inert, as elsewhere on the site — never a dead link.
 function Lead({ text, site }: { text: string; site: CaseStudy["screens"]["site"] }) {
     const [before, after] = text.split("{site}")
-    if (!site || after === undefined) return text
+    if (!site || after === undefined) return <Emphasis text={text} tone="orange" />
+    if (!site.href)
+        return (
+            <>
+                <Emphasis text={before} tone="orange" />
+                <span className="text-pf-ink">{site.name}</span>
+                <Emphasis text={after} tone="orange" />
+            </>
+        )
     return (
         <>
-            {before}
+            <Emphasis text={before} tone="orange" />
             <a
                 href={site.href}
                 target="_blank"
@@ -87,7 +101,7 @@ function Lead({ text, site }: { text: string; site: CaseStudy["screens"]["site"]
                 <LinkIcon aria-hidden className="size-[0.85em] self-center text-pf-muted transition-[color,rotate] duration-300 ease-(--ease-pf) group-hover:-rotate-12 group-hover:text-pf-ink" />
                 <span className="sr-only"> (opens in a new tab)</span>
             </a>
-            {after}
+            <Emphasis text={after} tone="orange" />
         </>
     )
 }

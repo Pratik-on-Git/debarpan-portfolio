@@ -14,11 +14,11 @@ const FIGURE_TINT = "var(--pf-type-figure)"
 // "Research" (local nav: Research): header, three 88px figures in 366px
 // columns, then a quote card — 40px quote with its opening mark hung into
 // the margin (Safari's hanging-punctuation, done by hand for everyone), and
-// the source underneath. With `quote.align: "end"` (Flexworx) the quote runs
-// ~1000px wide (where the design wraps it) on the template's 52px lines
-// and the source sits flush right. A quote in another language (`lang`,
-// Tata Tiscon's Hindi) carries its transliteration in a smaller line under
-// it and runs the card's full 1050px, as designed (Geist has no
+// the source underneath. With `quote.align: "end"` (all three studies, as
+// their designs have it) the quote runs the card's full 1050px on the
+// template's 52px lines and the source sits flush right. A quote in
+// another language (`lang`, Tata Tiscon's Hindi) carries its
+// transliteration in a smaller line under it (Geist has no
 // Devanagari, so it falls back to the system face, which runs wider than
 // the design's and can take a fourth line).
 //
@@ -54,7 +54,7 @@ export default function ProjectResearch({ research }: { research: CaseStudy["res
             <div data-reveal="up" className="mt-12 sm:mt-16">
                 <SpotlightGroup>
                     <figure data-spotlight="" className="flex flex-col gap-7 rounded-3xl border border-pf-line bg-pf-card p-8 sm:p-12 lg:p-16">
-                        <blockquote className={cn("text-[clamp(1.625rem,3.1vw,2.5rem)] tracking-[-0.025em] text-pretty text-pf-ink", alignEnd ? cn(!quote.lang && "max-w-[1000px]", "leading-[1.3]") : "max-w-[900px] leading-[1.18]")}>
+                        <blockquote className={cn("text-[clamp(1.625rem,3.1vw,2.5rem)] tracking-[-0.025em] text-pretty text-pf-ink", alignEnd ? cn(!quote.lang && "max-w-[1050px]", "leading-[1.3]") : "max-w-[900px] leading-[1.18]")}>
                             <p lang={quote.lang}>
                                 {/* Opening mark hung into the padding, so the text edge stays straight. */}
                                 <span aria-hidden className="-ml-[0.33em]">

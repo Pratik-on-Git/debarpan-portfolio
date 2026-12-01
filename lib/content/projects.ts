@@ -158,7 +158,7 @@ export const PROJECTS: Project[] = [
             research: {
                 eyebrow: "Research",
                 title: "What the evidence said.",
-                lead: "Summarise how you learned: interviews, audits, analytics, competitor reviews.",
+                lead: "Interviews, audits, analytics, competitor reviews.",
                 findings: [
                     { value: "12", label: "Interviews and usability sessions" },
                     { value: "30%", label: "Of users hit the core problem" },
@@ -166,13 +166,15 @@ export const PROJECTS: Project[] = [
                 ],
                 quote: {
                     text: "The fact that this app has a time limit till the age of 29, every young user will have the privacy they are searching for in the current social media apps.",
-                    source: "Priyanka Roy, Literature Student · Usability session 03",
+                    source: "Priyanka Roy, Literature Student · Usability Session 03",
+                    align: "end",
                 },
             },
             screens: {
                 eyebrow: "Key screens",
                 title: "Every screen, considered.",
-                lead: "Lead with the full flow, then zoom in on the two or three moments that carry the idea.",
+                // "**…**" is the orange phrase in the design.
+                lead: "The design that is **believable!**",
                 showcase: {
                     kind: "rail",
                     items: [
@@ -208,7 +210,7 @@ export const PROJECTS: Project[] = [
                         id: "loopin-area",
                         eyebrow: "Feature two",
                         title: "Loopin’ Area",
-                        paragraphs: ["Instagram’s reel area has shrunken to very limit area on the left central part of the screen."],
+                        paragraphs: ["A new reel section of the app that allows the user to show their content on a 70% more space than the current social media apps in the market."],
                         side: "left",
                         visual: {
                             kind: "image",
@@ -228,7 +230,8 @@ export const PROJECTS: Project[] = [
                 title: "What I learned.",
                 // "**…** emphasis"
                 paragraphs: [
-                    "Close with honesty. **What would you do differently**, what surprised you, and **what carried forward into the next project**. This is the part people remember.",
+                    "**How a bold concept shapes every interaction.** The time limit required thoughtful decisions around participation, identity and what remains after membership ends.",
+                    "Bringing feeds, clans and personal spaces together reinforced the importance of clear hierarchy. **Moving forward, I would prioritise testing how users understand the countdown and archival experience, ensuring the platform’s defining feature feels transparent and considered.**",
                 ],
             },
         },
@@ -254,10 +257,11 @@ export const PROJECTS: Project[] = [
             overview: {
                 eyebrow: "Overview",
                 title: ["Every", "space tells", "a story."],
+                // "**…** emphasis"
                 paragraphs: [
-                    "Flexworx supports businesses through workspace leasing, office design and ongoing operations. Its website needs to communicate both the quality of the spaces and the practical support behind them.",
-                    "The experience brings these services together through a visual introduction, dedicated service pages, location information and enquiry forms. Visitors can explore the offering before sharing their business requirements.",
-                    "The central design idea is to balance atmosphere with clarity: communicate how a Flexworx workspace could feel, explain what the business provides, and make the next conversation easy to begin.",
+                    "Flexworx supports businesses through **workspace leasing, office design and ongoing operations**. Its website needs to communicate both the quality of the spaces and the practical support behind them.",
+                    "**The experience brings these services together through a visual introduction, dedicated service pages, location information and enquiry forms.** Visitors can explore the offering before sharing their business requirements.",
+                    "The central design idea is to balance atmosphere with clarity: **communicate how a Flexworx workspace** could feel, explain what the business provides, and make the next conversation **easy to begin.**",
                 ],
             },
             challenge: {
@@ -298,6 +302,11 @@ export const PROJECTS: Project[] = [
                 eyebrow: "Live Website",
                 eyebrowTone: "live",
                 title: "Go Live!",
+                // "{site}" becomes the link to the live website.
+                lead: "Visit the {site} website and give it a look.",
+                // TODO(content): the live Flexworx URL. Until it arrives the
+                // name renders bright but inert, never a dead link.
+                site: { name: "Flexworx", href: "" },
                 showcase: {
                     kind: "laptop",
                     image: img(FLEXWORX, "live-site.webp", 1172, 759, "The Flexworx home page: “Every Space Tells a Story.” over a bottle-green workstation"),

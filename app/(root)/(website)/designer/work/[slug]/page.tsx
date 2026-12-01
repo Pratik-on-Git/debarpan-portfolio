@@ -36,8 +36,9 @@ export async function generateMetadata({ params }: PageProps<"/designer/work/[sl
 
 // A project case study, built from the Figma "PROJECT — Case study template"
 // frame, top to bottom:
-//   local nav · name + summary · facts · overview · challenge · research ·
-//   key screens + feature rows · results · reflection · next project
+//   local nav · name + summary · facts · overview ·
+//   key screens + feature rows · challenge · research · results ·
+//   reflection · next project
 // Static; the rail, the countdown and the cursor glow are small client
 // islands. Content: lib/content/projects.ts — each study picks its showcase
 // (phone rail or laptop), palette and nav title there, so a new project is a
@@ -71,20 +72,22 @@ async function ProjectCaseStudy({ params }: Pick<PageProps<"/designer/work/[slug
             <LocalNav
                 label={`${project.name} sections`}
                 title={study.navTitle ?? project.name}
+                // Same order as the sections below (the scroll-spy walks this
+                // list in document order), i.e. the designs' local nav.
                 items={[
                     { id: "overview", label: "Overview" },
+                    { id: "design", label: "Design" },
                     { id: "challenge", label: "Challenge" },
                     { id: "process", label: "Research" },
-                    { id: "design", label: "Design" },
                     { id: "results", label: "Results" },
                 ]}
                 cta={{ label: "Next project", href: next ? "#next-project" : "#overview" }}
             />
             <ProjectHero project={project} />
             <ProjectOverview overview={study.overview} palette={study.palette} />
+            <ProjectScreens screens={study.screens} projectName={project.name} />
             <ProjectChallenge challenge={study.challenge} />
             <ProjectResearch research={study.research} />
-            <ProjectScreens screens={study.screens} projectName={project.name} />
             <ProjectResults results={study.results} palette={study.palette} />
             <ProjectReflection reflection={study.reflection} />
             {next && <NextProject project={next} />}
