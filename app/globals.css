@@ -630,6 +630,14 @@
   display: inline-block;
   overflow: clip;
   vertical-align: top;
+  /* The column is only as wide as the digit's advance, and the figures run
+     on tight tracking (-0.045em), which takes that advance below the glyph's
+     own ink — so `overflow: clip` was shaving the sides off round digits
+     ("0", "8"). The padding widens the clip box while the negative margin
+     gives the width back to the line, so spacing is untouched and the strip,
+     which is pinned to this box, still rolls behind a vertical clip. */
+  padding-inline: 0.1em;
+  margin-inline: -0.1em;
 }
 .pf-roll-strip {
   position: absolute;
@@ -658,6 +666,11 @@
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
+}
+/* A digit column's box starts 0.1em before its glyph (the clip padding
+   above), so its slice of the gradient is shifted back by that much. */
+.pf-roll-tinted .pf-roll-strip {
+  background-position: calc(var(--char-x, 0em) * -1 + 0.1em) 0;
 }
 
 /* Countdown widget bars rise from their baseline, one after another. */

@@ -227,6 +227,10 @@ function CardVisual({ slide }: { slide: HighlightSlide }) {
     )
 }
 
+// The design's arrows are solid: a filled circle carrying the inverse glyph
+// (white with a black chevron on the dark page). Only the end of the rack
+// drops back to the recessed chip look, so a dead arrow reads as unavailable
+// rather than as a second kind of button.
 function PagerButton({ label, disabled, onClick, children }: { label: string; disabled: boolean; onClick: () => void; children: ReactNode }) {
     return (
         <button
@@ -234,7 +238,7 @@ function PagerButton({ label, disabled, onClick, children }: { label: string; di
             onClick={onClick}
             disabled={disabled}
             aria-label={label}
-            className="group flex size-[54px] items-center justify-center rounded-[28px] bg-pf-chip text-pf-chip-ink backdrop-blur-[2px] transition-[background-color,color,scale] duration-300 ease-(--ease-pf) hover:bg-[var(--pf-chip-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pf-lilac active:scale-95 disabled:cursor-default disabled:text-pf-chip-dim disabled:hover:bg-pf-chip disabled:active:scale-100"
+            className="group flex size-[54px] items-center justify-center rounded-[28px] bg-pf-strong text-pf-canvas backdrop-blur-[2px] transition-[background-color,color,scale] duration-300 ease-(--ease-pf) hover:bg-pf-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pf-lilac active:scale-95 disabled:cursor-default disabled:bg-pf-chip disabled:text-pf-chip-dim disabled:hover:bg-pf-chip disabled:active:scale-100"
         >
             {children}
         </button>

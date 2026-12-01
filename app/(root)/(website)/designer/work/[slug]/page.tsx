@@ -74,7 +74,7 @@ async function ProjectCaseStudy({ params }: Pick<PageProps<"/designer/work/[slug
                 items={[
                     { id: "overview", label: "Overview" },
                     { id: "challenge", label: "Challenge" },
-                    { id: "process", label: "Process" },
+                    { id: "process", label: "Research" },
                     { id: "design", label: "Design" },
                     { id: "results", label: "Results" },
                 ]}

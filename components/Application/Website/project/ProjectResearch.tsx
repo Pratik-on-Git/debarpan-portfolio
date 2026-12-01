@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils"
 // (darker blues on the light page — see --pf-type-figure in globals.css).
 const FIGURE_TINT = "var(--pf-type-figure)"
 
-// "Research" (local nav: Process): header, three 88px figures in 366px
+// "Research" (local nav: Research): header, three 88px figures in 366px
 // columns, then a quote card — 40px quote with its opening mark hung into
 // the margin (Safari's hanging-punctuation, done by hand for everyone), and
 // the source underneath. With `quote.align: "end"` (Flexworx) the quote runs
