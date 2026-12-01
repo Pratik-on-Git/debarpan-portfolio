@@ -472,6 +472,34 @@ html[data-pf-header="floating"] .pf-local-nav[data-stuck] {
   }
 }
 
+/* A control that sticks while its section scrolls past (the case study's
+   page switcher, ScreenTabs): just under the local nav (56px, 64px from
+   `sm`), and — while the floating header has taken the local nav's place —
+   just under the header (HeaderShell publishes its height as
+   --pf-header-h). It moves down quickly, ahead of the header gliding in,
+   and back up with the local nav's long expo. Keep it under both bars
+   (z-30 < local nav 40 < header 50). */
+.pf-sticky-sub {
+  position: sticky;
+  z-index: 30;
+  top: calc(3.5rem + 12px);
+  transition: top 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (min-width: 40rem) {
+  .pf-sticky-sub {
+    top: calc(4rem + 16px);
+  }
+}
+html[data-pf-header="floating"] .pf-sticky-sub {
+  top: calc(var(--pf-header-h, 98px) + 4px);
+  transition-duration: 400ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-sticky-sub {
+    transition: none;
+  }
+}
+
 /* ── Portfolio motion ────────────────────────────────────────────────
    One small vocabulary, used the same way on every section:
 

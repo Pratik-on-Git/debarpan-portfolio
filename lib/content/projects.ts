@@ -52,8 +52,11 @@ export type StudyPalette = "amber" | "green" | "ember"
 
 // One page behind a tab of the `tabs` showcase. `image` is null while that
 // page's screenshot is still missing — the panel then says so rather than
-// showing an empty frame.
-export type ScreenTab = { id: string; label: string; image: ImageAsset | null }
+// showing an empty frame. `page` names a page rebuilt in markup
+// (project/urban-guest/*); it takes the image's place, which stays as the
+// record of what it was built from.
+export type CodedPage = "urban-guest-home" | "urban-guest-air-beds" | "urban-guest-air-bed-info"
+export type ScreenTab = { id: string; label: string; image: ImageAsset | null; page?: CodedPage }
 
 // What sits under the "Key screens" header: a sideways rail of phone screens
 // (an app), one laptop holding the live website (a site), or a row of pill
@@ -590,10 +593,12 @@ export const PROJECTS: Project[] = [
                             id: "home",
                             label: "Home Page",
                             image: img(URBAN_GUEST, "live-site.webp", 1172, 1857, "The Urban Guest home page: search bar, a grid of property cards and the “Easy steps to a good stay” guide"),
+                            page: "urban-guest-home",
                         },
-                        // TODO(content): the Air Beds listing and detail screenshots.
-                        { id: "air-beds", label: "Air Beds", image: null },
-                        { id: "air-beds-info", label: "Air Beds Info", image: null },
+                        // Built from the Figma "AIR BED" frame (no screenshot needed).
+                        { id: "air-beds", label: "Air Beds", image: null, page: "urban-guest-air-beds" },
+                        // Built from the Figma "AIR BED INFO PAGE" frame.
+                        { id: "air-beds-info", label: "Air Beds Info", image: null, page: "urban-guest-air-bed-info" },
                     ],
                 },
                 features: [

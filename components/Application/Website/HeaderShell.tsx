@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, type ReactNode } from "react"
+import { useEffect, useRef, type ReactNode } from "react"
 import useScrollHeader from "@/hooks/useScrollHeader"
 
 // The <header> element and its scroll behaviour; the contents stay server
@@ -37,8 +37,25 @@ export default function HeaderShell({ children }: { children: ReactNode }) {
     // Admin and sign-in have no site header, so leave nothing behind for them.
     useEffect(() => () => void delete document.documentElement.dataset.pfHeader, [])
 
+    // Its height, as `--pf-header-h` on <html>, for things that stick just
+    // below the floating header (.pf-sticky-sub in app/globals.css). The box
+    // only changes size when the bar wraps, so a ResizeObserver is enough.
+    const ref = useRef<HTMLElement>(null)
+    useEffect(() => {
+        const header = ref.current
+        if (!header) return
+        const root = document.documentElement
+        const observer = new ResizeObserver(() => root.style.setProperty("--pf-header-h", `${header.offsetHeight}px`))
+        observer.observe(header)
+        return () => {
+            observer.disconnect()
+            root.style.removeProperty("--pf-header-h")
+        }
+    }, [])
+
     return (
         <header
+            ref={ref}
             data-mode={mode}
             data-floating={mode !== "top" ? "" : undefined}
             data-hidden={mode === "hidden" ? "" : undefined}
