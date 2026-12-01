@@ -56,6 +56,12 @@ export type Feature = {
 
 export type Shortcut = { id: string; label: string; icon: ImageAsset; motion: "spin" | "bob" | "turn" }
 
+// One photo of a results wall (ResultsWall.tsx): the Figma square's top-left
+// corner in the 1280 × 577 frame (tiles run off every edge) and its black
+// frame's width — the two middle tiles have 8px, the rest 5px. `image` is
+// only the part of the photo inside the frame.
+export type WallTile = { image: ImageAsset; x: number; y: number; border: number }
+
 export type RoomBed = { id: string; status: "available" | "occupied"; x: number; width: number }
 
 // The two-tone headings of a study (overview title, results title) take the
@@ -111,7 +117,10 @@ export type CaseStudy = {
         showcase: Showcase
         features: Feature[]
     }
-    results: { eyebrow: string; title: string; image: ImageAsset }
+    // `wall` (Hibiscus District) rebuilds the results picture as live tiles
+    // that zoom with the scroll; `image` then stays as the export it was
+    // built from, and its alt text names the wall.
+    results: { eyebrow: string; title: string; image: ImageAsset; wall?: WallTile[] }
     // "**…** emphasis", one string per paragraph.
     reflection: { eyebrow: string; title: string; paragraphs: string[] }
 }
@@ -132,8 +141,10 @@ export type Project = {
     name: string
     // Short "platform · type" line (the next-project card).
     tag: string
-    // Which Works filter lists it.
+    // Which Works filter lists it; `alsoIn` lists it under more filters
+    // (Hibiscus District is an app, but is shown with the websites too).
     category: WorkCategory
+    alsoIn?: WorkCategory[]
     // One paragraph for its row on the Works page (Figma "WORK" frame).
     // Only projects with a case study are listed there.
     blurb?: string
@@ -150,6 +161,29 @@ const img = (slug: string, file: string, width: number, height: number, alt = ""
 })
 
 const HIBISCUS = "hibiscus-district"
+
+// The Results wall's photos, cropped out of their exported tiles (~1.55×,
+// TODO(content): originals), in the Figma's positions, row by row.
+const wallTile = (file: string, width: number, height: number, x: number, y: number, border = 5.04): WallTile => ({
+    image: img(HIBISCUS, `wall/${file}.webp`, width, height),
+    x,
+    y,
+    border,
+})
+const HIBISCUS_WALL: WallTile[] = [
+    wallTile("suit", 452, 173, -12.99, -199.04),
+    wallTile("skin", 470, 173, 317.29, -199.04),
+    wallTile("hydrant", 470, 173, 647.56, -199.1),
+    wallTile("plaid", 452, 173, 977.84, -199.1),
+    wallTile("lenses", 453, 472, -12.99, 131.24),
+    wallTile("beanie", 471, 471, 317.29, 131.24, 8),
+    wallTile("pout", 471, 471, 647.56, 131.24, 8),
+    wallTile("shirt", 458, 472, 974.84, 131.24),
+    wallTile("denim", 451, 173, -12.99, 461.52),
+    wallTile("curls", 471, 173, 317.17, 461.52, 8),
+    wallTile("frames", 470, 173, 647.56, 461.58),
+    wallTile("cap", 458, 173, 974.23, 461.52),
+]
 const FLEXWORX = "flexworx"
 const TATA_TISCON = "tata-tiscon"
 const URBAN_GUEST = "urban-guest"
@@ -160,6 +194,7 @@ export const PROJECTS: Project[] = [
         name: "Hibiscus District",
         tag: "Mobile · Social",
         category: "mobile",
+        alsoIn: ["website"],
         blurb: "Hibiscus District was designed as an immersive social experience driven by bold visual storytelling. Its distinctive aesthetic, intuitive navigation and consistent design create a premium identity.",
         art: null,
         caseStudy: {
@@ -270,6 +305,7 @@ export const PROJECTS: Project[] = [
                 eyebrow: "Results",
                 title: "The difference it made.",
                 image: img(HIBISCUS, "results.webp", 2560, 1154, "A wall of member portraits from Hibiscus District"),
+                wall: HIBISCUS_WALL,
             },
             reflection: {
                 eyebrow: "Reflection",

@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 // study is still only a content entry in lib/content/projects.ts.
 const ROWS: WorkRow[] = PROJECTS.flatMap((project) =>
     project.caseStudy && project.blurb
-        ? [{ slug: project.slug, name: project.name, blurb: project.blurb, category: project.category, href: WEBSITE_PROJECT(project.slug) }]
+        ? [{ slug: project.slug, name: project.name, blurb: project.blurb, categories: [project.category, ...(project.alsoIn ?? [])], href: WEBSITE_PROJECT(project.slug) }]
         : []
 )
 

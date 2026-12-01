@@ -941,6 +941,76 @@ html[data-pf-header="floating"] .pf-sticky-sub {
   }
 }
 
+/* Results wall (project/ResultsWall.tsx, Hibiscus District). The frame is a
+   named view timeline, so every layer inside it moves on the same scroll
+   progress: 0% = the frame's top meets the viewport's bottom, 50% = centred,
+   100% = gone off the top. The wall zooms out from its middle tiles and is
+   at rest when centred, then pushes back in as it leaves; each photo
+   counter-zooms in its window as the wall settles. The breathing is a time
+   clock on its own layer, and the hover lean sits on the <img>, so none of
+   the three transforms overwrite each other. Progressive: without support
+   the wall is simply at rest. */
+.pf-wall {
+  view-timeline: --pf-wall block;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .pf-wall-zoom {
+      animation: pf-wall-zoom linear both;
+      animation-timeline: --pf-wall;
+      animation-range: entry 0% exit 100%;
+    }
+    .pf-wall-photo {
+      animation: pf-wall-photo linear both;
+      animation-timeline: --pf-wall;
+      animation-range: entry 15% cover 50%;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pf-wall-breathe {
+    animation: pf-wall-breathe var(--breathe-duration, 10s) ease-in-out var(--breathe-delay, 0s) infinite alternate;
+  }
+}
+/* The design's vignette: clear in the middle, the canvas from 65% out. On
+   the light page a white veil that deep washes the middle tiles out, so it
+   stays clear further in. */
+.pf-wall-vignette {
+  background: radial-gradient(50% 50% at 50% 50%, transparent 0%, var(--pf-canvas) 65.48%);
+}
+[data-pf-theme="light"] .pf-wall-vignette {
+  background: radial-gradient(50% 50% at 50% 50%, transparent 0%, transparent 24%, var(--pf-canvas) 65.48%);
+}
+@keyframes pf-wall-zoom {
+  0% {
+    transform: scale(1.55);
+    animation-timing-function: cubic-bezier(0.33, 0.1, 0.4, 1);
+  }
+  50% {
+    transform: scale(1);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0.4);
+  }
+  100% {
+    transform: scale(1.12);
+  }
+}
+@keyframes pf-wall-photo {
+  from {
+    transform: scale(1.35);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes pf-wall-breathe {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.09);
+  }
+}
+
 /* Cursor spotlight on cards (SpotlightGroup sets --mx / --my on the card
    under the pointer): a faint lilac glow follows the pointer, and the
    hairline brightens. Hover-capable pointers only. */

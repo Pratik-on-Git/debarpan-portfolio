@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils"
 import { WEBSITE_CONTACT_FOR } from "@/routes/WebsiteRoute"
 
 // What a row needs — plain data, so the server page can hand it over.
-export type WorkRow = { slug: string; name: string; blurb: string; category: WorkCategory; href: string }
+export type WorkRow = { slug: string; name: string; blurb: string; categories: WorkCategory[]; href: string }
 
 const LIST_ID = "works-list"
 
@@ -51,7 +51,7 @@ export default function WorksBrowser({ hero, rows }: { hero: ReactNode; rows: Wo
         lenis.scrollTo(list.current, { offset: -HEADER_CLEARANCE })
     }, [category, lenis])
 
-    const shown = rows.filter((row) => row.category === category)
+    const shown = rows.filter((row) => row.categories.includes(category))
     const label = WORK_CATEGORIES.find((item) => item.id === category)?.label
 
     return (
