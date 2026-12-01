@@ -19,8 +19,14 @@ import UrbanGuestHome from "./urban-guest/UrbanGuestHome"
 //
 // A page is either a full-length screenshot or, when the tab names a
 // `page`, rebuilt in markup (see CODED_PAGES); a coded page can open
-// another tab (Urban Guest's "Explore Air Beds" → Air Beds), which glides
-// the switcher back into view and moves focus to the new tab.
+// another tab (Urban Guest's "Explore Air Beds" → Air Beds) and moves focus
+// to the new tab.
+//
+// The switcher is sticky for the length of the section: under the local
+// nav, or under the floating header while that's showing (.pf-sticky-sub),
+// on a shadow while pinned. Changing page from down in the section glides
+// back to its start first, so the reader never lands mid-way down a
+// shorter page.
 //
 // An ARIA tab list: ←/→ move between tabs (the browser's own roving focus
 // is kept simple here — every tab stays focusable, and selection follows
@@ -111,39 +117,39 @@ export default function ScreenTabs({ tabs, projectName }: { tabs: ScreenTab[]; p
                 cancel the sticky offset's own. */}
             <div ref={switcherRef} data-stuck={stuck || undefined} className="group/switch pf-sticky-sub">
                 <div data-reveal="up" className="flex justify-center">
-                <div
-                    role="tablist"
-                    aria-label={`${projectName} pages`}
-                    className="flex max-w-full items-center gap-1 overflow-x-auto rounded-[29px] border border-pf-edge bg-pf-pill p-1 transition-shadow duration-500 ease-(--ease-pf) [scrollbar-width:none] group-data-stuck/switch:shadow-[0_12px_32px_rgba(0,0,0,0.45)] pf-light:group-data-stuck/switch:shadow-[0_12px_32px_rgba(0,0,0,0.14)] [&::-webkit-scrollbar]:hidden"
-                >
-                    {tabs.map((tab) => {
-                        const selected = tab.id === active.id
-                        return (
-                            <button
-                                key={tab.id}
-                                id={`${base}-${tab.id}`}
-                                type="button"
-                                role="tab"
-                                aria-selected={selected}
-                                aria-controls={`${base}-${tab.id}-panel`}
-                                onClick={() => select(tab.id)}
-                                onKeyDown={(event) => {
-                                    if (event.key === "ArrowRight") move(1)
-                                    else if (event.key === "ArrowLeft") move(-1)
-                                    else return
-                                    event.preventDefault()
-                                }}
-                                className={cn(
-                                    "shrink-0 rounded-3xl px-6 py-3 text-base leading-[1.31] whitespace-nowrap transition-colors duration-300 ease-(--ease-pf) sm:px-[50px]",
-                                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pf-lilac",
-                                    selected ? "bg-pf-raised font-medium text-pf-cream" : "text-pf-dim hover:text-pf-ink"
-                                )}
-                            >
-                                {tab.label}
-                            </button>
-                        )
-                    })}
-                </div>
+                    <div
+                        role="tablist"
+                        aria-label={`${projectName} pages`}
+                        className="flex max-w-full items-center gap-1 overflow-x-auto rounded-[29px] border border-pf-edge bg-pf-pill p-1 transition-shadow duration-500 ease-(--ease-pf) [scrollbar-width:none] group-data-stuck/switch:shadow-[0_12px_32px_rgba(0,0,0,0.45)] pf-light:group-data-stuck/switch:shadow-[0_12px_32px_rgba(0,0,0,0.14)] [&::-webkit-scrollbar]:hidden"
+                    >
+                        {tabs.map((tab) => {
+                            const selected = tab.id === active.id
+                            return (
+                                <button
+                                    key={tab.id}
+                                    id={`${base}-${tab.id}`}
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={selected}
+                                    aria-controls={`${base}-${tab.id}-panel`}
+                                    onClick={() => select(tab.id)}
+                                    onKeyDown={(event) => {
+                                        if (event.key === "ArrowRight") move(1)
+                                        else if (event.key === "ArrowLeft") move(-1)
+                                        else return
+                                        event.preventDefault()
+                                    }}
+                                    className={cn(
+                                        "shrink-0 rounded-3xl px-6 py-3 text-base leading-[1.31] whitespace-nowrap transition-colors duration-300 ease-(--ease-pf) sm:px-[50px]",
+                                        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pf-lilac",
+                                        selected ? "bg-pf-raised font-medium text-pf-cream" : "text-pf-dim hover:text-pf-ink"
+                                    )}
+                                >
+                                    {tab.label}
+                                </button>
+                            )
+                        })}
+                    </div>
                 </div>
             </div>
 
