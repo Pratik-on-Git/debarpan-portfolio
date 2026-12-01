@@ -39,9 +39,12 @@ type RollingNumberProps = {
 export default function RollingNumber({ value, tint, className }: RollingNumberProps) {
     const chars = [...value]
     const offsets = chars.map((_, index) => chars.slice(0, index).reduce((sum, char) => sum + glyphWidth(char), 0))
-    const rootStyle = tint
-        ? ({ ["--roll-gradient" as string]: tint, ["--num-w" as string]: `${offsets.at(-1)! + glyphWidth(chars.at(-1)!)}em` } as CSSProperties)
-        : undefined
+    // 0.1em of slack on the right: the last digit's column is that much wider
+    // than its advance (the clip padding in `.pf-roll-col`) and tight tracking
+    // lets the glyph's ink run past the advance, so without it the gradient
+    // ends before the glyph does and its right edge is cut flat ("450").
+    const totalWidth = offsets.at(-1)! + glyphWidth(chars.at(-1)!) + 0.1
+    const rootStyle = tint ? ({ ["--roll-gradient" as string]: tint, ["--num-w" as string]: `${totalWidth}em` } as CSSProperties) : undefined
     let column = 0
 
     return (
@@ -52,7 +55,7 @@ export default function RollingNumber({ value, tint, className }: RollingNumberP
                     const charX = { ["--char-x" as string]: `${offsets[index]}em` }
                     if (!/\d/.test(char)) {
                         return (
-                            <span key={index} className="pf-roll-static" style={charX as CSSProperties}>
+                            <span key={index} className="pf-roll-static pf-roll-ink" style={charX as CSSProperties}>
                                 {char}
                             </span>
                         )
@@ -61,7 +64,7 @@ export default function RollingNumber({ value, tint, className }: RollingNumberP
                     return (
                         <span key={index} className="pf-roll-col" style={style}>
                             <span className="invisible">{char}</span>
-                            <span className="pf-roll-strip">
+                            <span className="pf-roll-strip pf-roll-ink">
                                 {DIGITS.map((digit, slot) => (
                                     <span key={slot}>{digit}</span>
                                 ))}

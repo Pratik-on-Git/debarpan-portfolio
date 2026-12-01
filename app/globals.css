@@ -656,8 +656,12 @@
 /* Gradient figures: every glyph paints its own slice of one gradient laid
    across the whole number (--num-w wide, shifted by the glyph's offset
    --char-x), so the rolling strips still read as one gradient word. */
-.pf-roll-tinted .pf-roll-strip,
-.pf-roll-tinted .pf-roll-static {
+/* One class (`pf-roll-ink`) on both kinds of glyph, so this is a single-selector
+   rule. It used to be `.pf-roll-strip, .pf-roll-static { … }` followed by a
+   strip-only override, and the CSS optimiser folded the text-clip lines into
+   the override, so "~", "+", "." and "K" lost the clip and showed the whole
+   gradient box behind them. */
+.pf-roll-tinted .pf-roll-ink {
   background-image: var(--roll-gradient);
   background-size: var(--num-w) 1em;
   background-repeat: repeat-y;
