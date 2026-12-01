@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils"
 import CountdownWidget from "./CountdownWidget"
 import LaptopFrame from "./LaptopFrame"
 import ScreenRail from "./ScreenRail"
+import ScreenTabs from "./ScreenTabs"
 
 // Card shell shared by both halves of a feature row: 580 × 560 in the
 // 1180px frame, 50px radius (28px on phones), hairline border. `clip`, not
@@ -30,9 +31,15 @@ const HALF = "overflow-clip rounded-[28px] border border-pf-line sm:rounded-[50p
 //     eyebrow, an optional lead that can link to the live site ("{site}"),
 //     the laptop with the site, then the feature rows, every block 50px
 //     apart.
+//   • tabs (a site walked through page by page — Urban Guest): a pill
+//     switcher over the selected page's full-length screenshot, in the same
+//     cream frame, then the feature rows 20px apart.
 export default function ProjectScreens({ screens, projectName }: { screens: CaseStudy["screens"]; projectName: string }) {
     const { showcase } = screens
     const rail = showcase.kind === "rail"
+    // The rail is full-bleed and sits tight under the header; the framed
+    // showcases (laptop, tabs) keep the page gutters and the design's 50px.
+    const framed = !rail
 
     return (
         <section id="design" aria-labelledby="screens-title" className="pt-12 sm:pt-16 lg:pt-[75px]">
@@ -50,17 +57,23 @@ export default function ProjectScreens({ screens, projectName }: { screens: Case
                 </div>
             </div>
 
-            {rail ? (
+            {showcase.kind === "rail" && (
                 <div className="mt-5">
                     <ScreenRail items={showcase.items} projectName={projectName} />
                 </div>
-            ) : (
+            )}
+            {showcase.kind === "laptop" && (
                 <div className={cn(PAGE_FRAME, "mt-8 sm:mt-[50px]")}>
                     <LaptopFrame image={showcase.image} />
                 </div>
             )}
+            {showcase.kind === "tabs" && (
+                <div className={cn(PAGE_FRAME, "mt-8 sm:mt-[50px]")}>
+                    <ScreenTabs tabs={showcase.tabs} projectName={projectName} />
+                </div>
+            )}
 
-            <SpotlightGroup className={cn(PAGE_FRAME, "flex flex-col", rail ? "mt-5 gap-5" : "mt-10 gap-10 sm:mt-[50px] sm:gap-[50px]")}>
+            <SpotlightGroup className={cn(PAGE_FRAME, "flex flex-col", framed ? "mt-10 gap-10 sm:mt-[50px] sm:gap-[50px]" : "mt-5 gap-5")}>
                 {screens.features.map((feature) => (
                     <FeatureRow key={feature.id} feature={feature} />
                 ))}

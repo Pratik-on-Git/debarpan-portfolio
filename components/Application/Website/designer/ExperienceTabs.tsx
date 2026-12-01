@@ -26,7 +26,10 @@ import { cn } from "@/lib/utils"
 // there is never a frame without a highlight.
 export default function ExperienceTabs({ items }: { items: Experience[] }) {
     const baseId = useId()
-    const [activeId, setActiveId] = useState(items[0]?.id)
+    // The companies are listed most recent first, so the earliest one is the
+    // only one with details for now: open on the first company that has them
+    // rather than on a "coming soon" panel.
+    const [activeId, setActiveId] = useState((items.find(hasDetails) ?? items[0])?.id)
     const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
     const [capsule, setCapsule] = useState<{ x: number; width: number; animate: boolean } | null>(null)
 
@@ -140,13 +143,16 @@ export default function ExperienceTabs({ items }: { items: Experience[] }) {
     )
 }
 
+// Whether the client has sent this company's details yet.
+function hasDetails(item: Experience) {
+    return Boolean(item.role || item.period || item.responsibilities?.length || item.software || item.skills)
+}
+
 // One company: role and period, responsibilities, software and skills, in
 // the design's three columns — or the placeholder until the client sends
 // the details.
 function ExperiencePanel({ item }: { item: Experience }) {
-    const hasDetails = Boolean(item.role || item.period || item.responsibilities?.length || item.software || item.skills)
-
-    if (!hasDetails) {
+    if (!hasDetails(item)) {
         // Centred in the height the longest entry sets, rather than sitting
         // at the top of an otherwise empty panel.
         return (
@@ -163,7 +169,7 @@ function ExperiencePanel({ item }: { item: Experience }) {
             <div className={cn(COLUMN_IN, "flex flex-col gap-[1.4cqw] @max-2xl/screen:gap-3")}>
                 <Label>Official Role</Label>
                 <div className="flex flex-col gap-[3.9cqw] @max-2xl/screen:gap-3">
-                    {item.role && <p className="max-w-[16ch] text-[2.526cqw] leading-[1.29] font-medium text-pf-cream @max-2xl/screen:text-[22px]">{item.role}</p>}
+                    {item.role && <p className="max-w-[16ch] whitespace-pre-line text-[2.526cqw] leading-[1.29] font-medium text-pf-cream @max-2xl/screen:text-[22px]">{item.role}</p>}
                     {item.period && <p className="text-[2.105cqw] leading-[1.3] font-medium text-pf-cream @max-2xl/screen:text-lg">{item.period}</p>}
                 </div>
             </div>

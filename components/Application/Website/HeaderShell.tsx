@@ -1,6 +1,6 @@
 "use client"
 
-import type { ReactNode } from "react"
+import { useEffect, useRef, type ReactNode } from "react"
 import useScrollHeader from "@/hooks/useScrollHeader"
 
 // The <header> element and its scroll behaviour; the contents stay server
@@ -26,9 +26,47 @@ import useScrollHeader from "@/hooks/useScrollHeader"
 // upward scroll (↑, Page Up, Home) brings the header back.
 export default function HeaderShell({ children }: { children: ReactNode }) {
     const mode = useScrollHeader()
+    const ref = useRef<HTMLElement>(null)
+
+    // How much room the header is taking at the top of the viewport, published
+    // on <html> for anything else that sticks there — today the pages' local
+    // nav (portfolio/LocalNav). It can't simply stick at 0 and let the header
+    // cover it: the capsule is inset 8px from the header's box and only 80%
+    // opaque, so a bar stuck at the very top glows through it and its pill
+    // pokes out above its top edge. Instead the bar sticks to this line, which
+    // is the header's own height while it is on screen and 0 once it has slid
+    // out of view, so the two never overlap and only the header's motion moves
+    // either of them. Measured rather than hard-coded, because the header is
+    // 98px on desktop and taller on phones, where the nav wraps to a second row.
+    useEffect(() => {
+        const root = document.documentElement
+        const header = ref.current
+        if (!header) return
+
+        const publish = () => {
+            root.dataset.pfHeader = mode
+            root.style.setProperty("--pf-header-offset", `${mode === "hidden" ? 0 : Math.round(header.offsetHeight)}px`)
+        }
+
+        publish()
+        // The header grows a row when the window narrows past `lg`.
+        const observer = new ResizeObserver(publish)
+        observer.observe(header)
+        return () => observer.disconnect()
+    }, [mode])
+
+    // Admin and sign-in have no site header, so leave nothing behind for them.
+    useEffect(
+        () => () => {
+            delete document.documentElement.dataset.pfHeader
+            document.documentElement.style.removeProperty("--pf-header-offset")
+        },
+        []
+    )
 
     return (
         <header
+            ref={ref}
             data-mode={mode}
             data-floating={mode !== "top" ? "" : undefined}
             data-hidden={mode === "hidden" ? "" : undefined}

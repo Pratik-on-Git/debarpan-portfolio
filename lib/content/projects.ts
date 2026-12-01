@@ -21,8 +21,9 @@ import type { ImageAsset } from "./designer"
 // guidance ("Summarise how you learned…", "Lead with the full flow…",
 // "Close with honesty…") — it's shown as designed until the client writes it.
 
-// `live` paints the value green with the breathing dot ("Live •").
-export type ProjectFact = { label: string; value: string; live?: boolean }
+// `tone` colours a status: "live" is green with the breathing dot
+// ("Live •"), "hold" is the design's red ("On Hold", Urban Guest).
+export type ProjectFact = { label: string; value: string; tone?: "live" | "hold" }
 
 export type Problem = { title: string; text: string }
 
@@ -49,9 +50,19 @@ export type Feature = {
 // ember (Tata Tiscon) keeps amber's overview and glows orange in Results.
 export type StudyPalette = "amber" | "green" | "ember"
 
+// One page behind a tab of the `tabs` showcase. `image` is null while that
+// page's screenshot is still missing — the panel then says so rather than
+// showing an empty frame.
+export type ScreenTab = { id: string; label: string; image: ImageAsset | null }
+
 // What sits under the "Key screens" header: a sideways rail of phone screens
-// (an app), or one laptop holding the live website (a site).
-export type Showcase = { kind: "rail"; items: KeyScreen[] } | { kind: "laptop"; image: ImageAsset }
+// (an app), one laptop holding the live website (a site), or a row of pill
+// tabs over a full-page screenshot (Urban Guest, whose design walks through
+// three pages of the same site).
+export type Showcase =
+    | { kind: "rail"; items: KeyScreen[] }
+    | { kind: "laptop"; image: ImageAsset }
+    | { kind: "tabs"; tabs: ScreenTab[] }
 
 export type CaseStudy = {
     // Local nav title when it differs from the name ("Flexworx Website Re-design").
@@ -109,6 +120,7 @@ const img = (slug: string, file: string, width: number, height: number, alt = ""
 const HIBISCUS = "hibiscus-district"
 const FLEXWORX = "flexworx"
 const TATA_TISCON = "tata-tiscon"
+const URBAN_GUEST = "urban-guest"
 
 export const PROJECTS: Project[] = [
     {
@@ -252,7 +264,7 @@ export const PROJECTS: Project[] = [
                 { label: "Timeline", value: "04 months 15 days" },
                 { label: "Design Category", value: "Website Design" },
                 { label: "Required For", value: "Website Upgrade" },
-                { label: "Status", value: "Live", live: true },
+                { label: "Status", value: "Live", tone: "live" },
             ],
             overview: {
                 eyebrow: "Overview",
@@ -374,7 +386,7 @@ export const PROJECTS: Project[] = [
                 { label: "Timeline", value: "06 months" },
                 { label: "Design Category", value: "Website Design" },
                 { label: "Required For", value: "Website Upgrade" },
-                { label: "Status", value: "Live", live: true },
+                { label: "Status", value: "Live", tone: "live" },
             ],
             overview: {
                 eyebrow: "Overview",
@@ -479,6 +491,134 @@ export const PROJECTS: Project[] = [
                 paragraphs: [
                     "**A Technical Brand website needs to connect explanation, evidence and action.** Product information becomes more useful when visitors can relate it to **a decision and identify where to go next.**",
                     "A valuable next step would be to **test product-understanding, pricing and dealer-finding tasks with first-time home builders and construction professionals** on mobile. Their behaviour would help reveal where detailed content supports confidence and where it creates unnecessary effort.",
+                ],
+            },
+        },
+    },
+    {
+        slug: URBAN_GUEST,
+        name: "Urban Guest",
+        tag: "Web · Website",
+        // The results photo, cropped with the card's 300px fade baked in.
+        art: img(URBAN_GUEST, "next-art.webp", 560, 440),
+        caseStudy: {
+            navTitle: "Urban Guest Website",
+            summary:
+                "Urban Guest brings accommodation discovery and bed selection into a clear visual experience. Consistent property cards, practical browsing categories and a graphical room view help visitors explore monthly stays and understand their choices before proceeding towards a reservation.",
+            facts: [
+                { label: "Role", value: "UI/UX Design Lead" },
+                { label: "Timeline", value: "01 month" },
+                { label: "Design Category", value: "Website Design" },
+                { label: "Required For", value: "Website Upgrade" },
+                { label: "Status", value: "On Hold", tone: "hold" },
+            ],
+            overview: {
+                eyebrow: "Overview",
+                title: ["Your professional", "stay is sorted."],
+                // The design keeps all three paragraphs grey — no emphasis.
+                paragraphs: [
+                    "Urban Guest presents rooms, shared beds and rental accommodation through a common discovery experience. The design addresses decisions about location, start date, guest count, bed availability and monthly cost.",
+                    "The homepage introduces available properties and explains the proposed stay journey. The listing page groups accommodation into browsing sections, with shortcuts for amenities, food facilities and move-in-ready homes. The detail page connects room selection with a graphical bed view and reservation summary.",
+                    "The central design idea is to make the journey progressively more specific: help visitors explore an area, understand a property and consider the bed they intend to reserve.",
+                ],
+            },
+            challenge: {
+                eyebrow: "The Challenge",
+                title: "What stood in the way.",
+                lead: "A Design problem that is quite harder to solve than it actually looks.",
+                problems: [
+                    {
+                        title: "Accommodation Clarity",
+                        text: "Help visitors distinguish between rooms, shared beds and rental options using clear categories and consistent property cards, so they can explore suitable accommodation without feeling overwhelmed by the available choices.",
+                    },
+                    {
+                        title: "Bed-Level Decisions",
+                        text: "Make choosing a bed within a shared property easier to understand using room tabs and a graphical representation that connects individual sleeping spaces with the wider property and reservation context.",
+                    },
+                    {
+                        title: "Reservation Confidence",
+                        text: "Bring monthly pricing, stay duration, selected beds and booking conditions into a structured summary, helping visitors review their intended commitment before proceeding while keeping important details visible throughout the decision.",
+                    },
+                ],
+            },
+            research: {
+                eyebrow: "Research",
+                title: "What the evidence said.",
+                lead: "Interviews, audits, analytics, competitor reviews.",
+                findings: [
+                    { value: "25", label: "Interviews and usability sessions" },
+                    { value: "80%", label: "Of the professionals face difficulty" },
+                    { value: "02", label: "Competitor products audited" },
+                ],
+                quote: {
+                    text: "As a working professional, my only challenge staying away from home is to find the best place to stay with no brokers or scams involved. Until now, I have had many bad experiences…",
+                    source: "- Aniket Shaw from Patna",
+                    align: "end",
+                },
+            },
+            screens: {
+                eyebrow: "Key screens",
+                title: "Every detail, sorted.",
+                showcase: {
+                    kind: "tabs",
+                    tabs: [
+                        {
+                            id: "home",
+                            label: "Home Page",
+                            image: img(URBAN_GUEST, "live-site.webp", 1172, 1857, "The Urban Guest home page: search bar, a grid of property cards and the “Easy steps to a good stay” guide"),
+                        },
+                        // TODO(content): the Air Beds listing and detail screenshots.
+                        { id: "air-beds", label: "Air Beds", image: null },
+                        { id: "air-beds-info", label: "Air Beds Info", image: null },
+                    ],
+                },
+                features: [
+                    {
+                        id: "user-analysed",
+                        eyebrow: "Feature one",
+                        title: "User Analysed Features",
+                        paragraphs: [
+                            "Urban Guest analyses users’ searches to recommend room types, locations and amenities that match their preferences.",
+                            "Personalised suggestions help users explore relevant options and find accommodation suited to their everyday needs.",
+                        ],
+                        side: "right",
+                        visual: {
+                            kind: "image",
+                            image: img(URBAN_GUEST, "shortcuts.webp", 580, 560, "Three browsing shortcuts: homes with amenities, homes with food facilities and move-in-ready homes"),
+                            tone: "light",
+                        },
+                    },
+                    {
+                        id: "a-stay-that-fits",
+                        eyebrow: "Feature two",
+                        title: "A Stay That Fits",
+                        paragraphs: [
+                            "Shortcuts for amenities, food facilities and move-in-ready homes provide practical starting points for browsing. Familiar 3D objects communicate each category, while clear labels explain its purpose.",
+                            "Grouped property sections offer additional routes through the catalogue, with consistent cards keeping comparison familiar throughout.",
+                        ],
+                        side: "left",
+                        visual: {
+                            kind: "image",
+                            image: img(URBAN_GUEST, "bed-view.webp", 580, 560, "The graphical room view: two beds side by side, one marked “Bed Occupied”"),
+                            tone: "light",
+                        },
+                    },
+                ],
+            },
+            results: {
+                eyebrow: "Results",
+                title: "The stay. The home. The bliss.",
+                image: img(URBAN_GUEST, "results.webp", 1280, 577, "A guest working on a laptop at a round table in a sunlit room"),
+            },
+            reflection: {
+                eyebrow: "Reflection",
+                title: "What I learned.",
+                // TODO(content): the design reuses Flexworx's reflection copy
+                // as a placeholder; shown as designed until the client writes
+                // Urban Guest's own.
+                paragraphs: [
+                    "Designing for a workspace brand reinforced the **value of balancing atmosphere with practical clarity**. Large visuals can communicate how a space feels, but visitors also need to understand the services, locations and next steps.",
+                    "I learned to **connect brand expression with useful content and consistent enquiry points**. In future iterations, **I would test service terminology and form completion with business decision-makers earlier.**",
                 ],
             },
         },

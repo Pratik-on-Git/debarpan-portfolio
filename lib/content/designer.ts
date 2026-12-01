@@ -13,7 +13,6 @@
 import { caseStudyHref } from "./projects"
 
 // TODO(content): still missing from the client —
-//   • experience details for Graphe, Sconto, Quatred Arts
 //   • Hibiscus District phone screenshots, The QA website image and its
 //     case study ("View Project" reads "coming soon" until then)
 //   • the original Flexworx and Tata Tiscon images (their slides and case
@@ -122,6 +121,48 @@ export const DESIGNER_CONTENT = {
 
     experience: [
         {
+            id: "quatred-arts",
+            company: "Quatred Arts",
+            // A "\n" in the role starts a new line, as in the design.
+            role: "Design Lead",
+            period: "Jan ‘25 – Present",
+            responsibilities: [
+                "Drive design strategy across client accounts, supporting 30% business growth.",
+                "Lead and mentor 04 designers from ideation to developer handoff.",
+                "Led product design from concept to launch.",
+                "Own end-to-end design, pitches and stakeholder communication for 12 clients. Lead product and pitch design across 05 concurrent projects.",
+            ],
+            software: "Figma.",
+            skills: "Business thinking, Leadership, User Research, Client understanding, UI, UX, Design systems, Product thinking, Prototyping, Cross-Functional communication, Tech awareness, Accessibility.",
+        },
+        {
+            id: "sconto",
+            company: "Sconto",
+            role: "Senior\nProduct Designer",
+            period: "Aug ‘22 – Jan ‘25",
+            responsibilities: [
+                "Managed and mentored 02 designers across the ‘Sconto’ mobile application milestones.",
+                "Shaped design and processes as one of the 05 founding members.",
+                "Led product design from concept to launch.",
+                "Built the design system and streamlined developer hand-off.",
+            ],
+            software: "Adobe Photoshop, Adobe Illustrator & Figma.",
+            skills: "User Research, UI, UX, Design systems, Product thinking, Prototyping, Cross-Functional communication, Tech awareness, Accessibility.",
+        },
+        {
+            id: "graphe",
+            company: "Graphe",
+            role: "Senior\nVisual Designer",
+            period: "Nov ‘21 – July ‘22",
+            responsibilities: [
+                "Handling 08 social media clients for design deliveries, branding and printing assets.",
+                "Designed solutions across web and mobile platforms, contributing to wireframes, prototypes, and visual design assets.",
+                "Collaborated with senior designers and clients to deliver design solutions aligned with brand and business objectives.",
+            ],
+            software: "Adobe Photoshop, Adobe Illustrator & Figma.",
+            skills: "Typography, Colour Theory, Visual Hierarchy, Banding, Design Strategy Layout, Interface Designs, Prototyping.",
+        },
+        {
             id: "sugam-homes",
             company: "Sugam Homes",
             role: "Associate Architect & Designer",
@@ -136,9 +177,6 @@ export const DESIGNER_CONTENT = {
             software: "Adobe Creative Cloud, Figma, Autodesk AutoCad, Lumion Pro, 3D Max, Trimble Sketchup, Revit 3D",
             skills: "Architectural drawing, Building analysis, Space management & definitions, On-site execution overview.",
         },
-        { id: "graphe", company: "Graphe" },
-        { id: "sconto", company: "Sconto" },
-        { id: "quatred-arts", company: "Quatred Arts" },
     ] as Experience[],
 
     // Section 2 ("Experience"): headline, two-tone lead, four figures.

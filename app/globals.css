@@ -43,6 +43,7 @@
   --color-pf-lilac: var(--pf-lilac);       /* eyebrows, text links */
   --color-pf-orange: var(--pf-orange);     /* emphasis in leads, "Matters." */
   --color-pf-live: var(--pf-live);         /* "projects live" dot */
+  --color-pf-alert: var(--pf-alert);       /* a paused project's status ("On Hold") */
   --color-pf-screen: var(--pf-screen);     /* the profile app on the foldable */
   --color-pf-glass: var(--pf-glass);       /* frosted local-nav bar */
   --color-pf-chip: var(--pf-chip);         /* gallery pager chips */
@@ -119,6 +120,7 @@
   --pf-lilac: #bcc0ff;
   --pf-orange: #ff9d00;
   --pf-live: #58d0a2;
+  --pf-alert: #ff2b2e;
   --pf-screen: #000000;
   --pf-glass: rgba(0, 0, 0, 0.8);
   --pf-chip: rgba(38, 38, 38, 0.5);
@@ -182,6 +184,7 @@
   --pf-lilac: #4b4fd6;
   --pf-orange: #c2610a;
   --pf-live: #0f9d74;
+  --pf-alert: #d31b1e;
   --pf-screen: #ffffff;
   --pf-glass: rgba(255, 255, 255, 0.78);
   --pf-chip: rgba(0, 0, 0, 0.06);
@@ -330,10 +333,11 @@
   :is([role="button"], [role="checkbox"], [role="radio"], [role="switch"], [role="tab"], [role="menuitem"], [role="option"]):is([aria-disabled="true"], [data-disabled]) {
     cursor: not-allowed;
   }
-  /* Anchor targets clear the sticky site header (~152px on phones, where
-     the nav wraps to a second row; ~138px from sm). */
+  /* Anchor targets clear both sticky bars: the site header (~152px on
+     phones, where the nav wraps to a second row; 98px from sm) and the local
+     nav that now sticks under it (56px / 64px). */
   [id] {
-    scroll-margin-top: 10rem;
+    scroll-margin-top: 14rem;
   }
 }
 
@@ -433,6 +437,28 @@
 }
 @utility pf-glow-footer {
   background-image: var(--pf-glow-footer);
+}
+
+/* The pages' local nav (portfolio/LocalNav) sticks under the site header
+   rather than beneath it. HeaderShell publishes --pf-header-offset: the
+   header's height while it is on screen, 0 once it has slid out of view. The
+   bar glides between the two lines with the header's own timings — the long
+   expo as the header drops back in, the quick ease-in as it leaves — so the
+   pair reads as one movement. Without JS the variable never arrives and the
+   bar simply sticks to the top, as it did before. */
+.pf-under-header {
+  position: sticky;
+  top: var(--pf-header-offset, 0px);
+  transition: top 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+html[data-pf-header="hidden"] .pf-under-header {
+  transition-duration: 300ms;
+  transition-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-under-header {
+    transition: none;
+  }
 }
 
 /* ── Portfolio motion ────────────────────────────────────────────────

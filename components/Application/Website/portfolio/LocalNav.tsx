@@ -24,9 +24,12 @@ export type LocalNavProps = {
 const ACTIVE_LINE = 0.35
 
 // Apple-style local nav under the site header (64px, hairline below):
-// section links + one pill action. Sticks to the top of the viewport; when
-// the site header slides back in (scrolling up) it covers this bar, so only
-// one bar ever shows.
+// section links + one pill action. It sticks under the header rather than at
+// the very top (`pf-under-header` follows --pf-header-offset, published by
+// HeaderShell): the header's capsule is translucent and inset 8px from its
+// box, so a bar stuck at 0 glowed through it and its pill poked out above
+// its top edge. The two now stack, and the bar rides up to the top as the
+// header slides out of view on the way down the page.
 //
 // Links are plain <a href="#id"> so Lenis glides to them (see PageHero). The
 // current section is tracked from scroll position (one rAF-batched read per
@@ -98,7 +101,7 @@ export default function LocalNav({ label, title, items, cta, ctaVariant = "prima
     )
 
     return (
-        <div className="sticky top-0 z-40 border-b border-pf-line bg-[var(--pf-glass)] backdrop-blur-xl backdrop-saturate-150">
+        <div className="pf-under-header z-40 border-b border-pf-line bg-[var(--pf-glass)] backdrop-blur-xl backdrop-saturate-150">
             <nav aria-label={label} className={cn(PAGE_FRAME, "flex h-14 items-center justify-between gap-4 sm:h-16")}>
                 {title ? (
                     <>

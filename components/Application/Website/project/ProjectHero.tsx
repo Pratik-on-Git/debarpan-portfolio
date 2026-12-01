@@ -8,8 +8,9 @@ import { cn } from "@/lib/utils"
 // Case study opening: the project name (72px) with its summary on the right
 // (500px; a line break in the copy starts a new line), then the facts strip —
 // Role · Timeline · Category · Required for · Status — between two
-// hairlines, 75px below. A `live` fact (Flexworx: "Live •") is green with
-// the breathing dot.
+// hairlines, 75px below. A fact's `tone` colours its value: "live"
+// (Flexworx, Tata Tiscon) is green with the breathing dot, "hold" (Urban
+// Guest's "On Hold") is the design's red.
 //
 // The design's 75px gaps are measured to cap height (leading-trim); as CSS
 // padding around the 72px line box they come out at 61px / 59px.
@@ -46,11 +47,13 @@ export default function ProjectHero({ project }: { project: Project }) {
                             <dd
                                 className={cn(
                                     "text-lg leading-[1.45] font-medium tracking-[-0.015em] sm:text-xl",
-                                    fact.live ? "flex items-center gap-[0.4em] text-pf-live" : "text-pf-ink"
+                                    fact.tone === "live" && "flex items-center gap-[0.4em] text-pf-live",
+                                    fact.tone === "hold" && "text-pf-alert",
+                                    !fact.tone && "text-pf-ink"
                                 )}
                             >
                                 {fact.value}
-                                {fact.live && <LiveDot className="size-[0.27em]" />}
+                                {fact.tone === "live" && <LiveDot className="size-[0.27em]" />}
                             </dd>
                         </div>
                     ))}
