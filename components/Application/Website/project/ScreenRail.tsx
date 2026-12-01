@@ -60,7 +60,10 @@ export default function ScreenRail({ items, projectName }: { items: KeyScreen[];
             onPointerUp={endDrag}
             onPointerCancel={endDrag}
             className={cn(
-                "flex gap-4 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none] sm:gap-6 [&::-webkit-scrollbar]:hidden",
+                // Setting overflow-x makes the browser clip the y axis too, so the 6px hover lift
+                // used to slice the top of the phone off. pt-2 gives the lift room inside the box
+                // and -mt-2 hands the space back, so nothing around the rail moves.
+                "-mt-2 flex gap-4 overflow-x-auto overscroll-x-contain px-4 pt-2 pb-2 [scrollbar-width:none] sm:gap-6 [&::-webkit-scrollbar]:hidden",
                 "sm:px-[max(50px,calc((100%-1180px)/2))] sm:scroll-px-[max(50px,calc((100%-1180px)/2))]",
                 "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-pf-lilac",
                 dragging ? "cursor-grabbing snap-none select-none" : "cursor-grab snap-x snap-proximity"

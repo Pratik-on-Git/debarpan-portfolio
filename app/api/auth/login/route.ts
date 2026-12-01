@@ -32,9 +32,12 @@ export async function POST(request: Request) {
         }
 
         await connectDB()
-        // Only the configured owner email is ever looked up.
+        // Only the configured owner email is ever looked up. `email` must be
+        // listed: naming any field next to "+passwordHash" makes the projection
+        // inclusive, so everything not named (including the address that
+        // maskEmail and the challenge need) would come back undefined.
         const admin = email === allowedEmail
-            ? await AdminModel.findOne({ email }).select("+passwordHash failedLoginCount lockedUntil sessionVersion")
+            ? await AdminModel.findOne({ email }).select("+passwordHash email failedLoginCount lockedUntil sessionVersion")
             : null
 
         if (admin?.lockedUntil && admin.lockedUntil.getTime() > Date.now()) {
