@@ -26,8 +26,10 @@ export type CollageTile = {
     w: number
     h: number
     round: "bottom" | "top"
-    // null = the design's plain frosted tile (no photo).
-    image: ImageAsset | null
+    // false = only part of the full collage (from `lg`); the stacked phone
+    // grid keeps to the photos, which pair up in its two columns.
+    phone?: boolean
+    image: ImageAsset
 }
 
 export const WORKS_CONTENT = {
@@ -43,7 +45,7 @@ export const WORKS_CONTENT = {
         text: "An architect’s training brings rigour to grids, hierarchy and flow. A visual designer’s eye brings the warmth. Together they shape products that feel considered at every size.",
         tiles: [
             { id: "bunk", x: 517, y: 0, w: 393, h: 348, round: "bottom", image: img("bunk-alcove.webp", 786, 697) },
-            { id: "blank", x: 934, y: 0, w: 246, h: 348, round: "bottom", image: null },
+            { id: "arrow", x: 934, y: 0, w: 246, h: 348, round: "bottom", phone: false, image: img("indigo-arrow.webp", 492, 696) },
             { id: "facades", x: 100, y: 372, w: 393, h: 298, round: "top", image: img("amber-facades.webp", 786, 595) },
             { id: "lotus", x: 517, y: 372, w: 393, h: 298, round: "top", image: img("lotus-temple.webp", 786, 595) },
             { id: "desk", x: 934, y: 372, w: 246, h: 298, round: "top", image: img("studio-desk.webp", 492, 595) },

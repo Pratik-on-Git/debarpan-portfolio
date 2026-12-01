@@ -2,12 +2,13 @@
 
 import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
+import Image from "next/image"
 import { ChevronLink, ProjectButton } from "@/components/Application/Website/portfolio/Pill"
 import RevealLines from "@/components/Application/Website/portfolio/RevealLines"
 import { CARD, PAGE_FRAME, SECTION_BAND } from "@/components/Application/Website/portfolio/Section"
 import { SECTION_TITLE } from "@/components/Application/Website/portfolio/SectionHeader"
 import useFocusSection from "@/hooks/useFocusSection"
-import { DESIGNER_CONTENT, type HighlightSlide } from "@/lib/content/designer"
+import { DESIGNER_CONTENT, type HighlightSlide, type PhoneRenders } from "@/lib/content/designer"
 import { focusStep } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 import { WEBSITE_WORKS } from "@/routes/WebsiteRoute"
@@ -213,6 +214,7 @@ function CardVisual({ slide }: { slide: HighlightSlide }) {
             </div>
         )
     }
+    if (visual.renders) return <PhoneRenderVisual renders={visual.renders} />
     return (
         <div aria-hidden className="relative order-last mt-8 h-[110cqw] overflow-hidden md:absolute md:inset-0 md:mt-0 md:h-auto">
             {/* Periwinkle → cobalt glow from the right (a gradient: the design's 330px blur is costly to paint). */}
@@ -222,6 +224,31 @@ function CardVisual({ slide }: { slide: HighlightSlide }) {
             </div>
             <div className="absolute top-[16cqw] left-[38cqw] w-[58cqw] transition-[opacity,translate] delay-150 duration-[1100ms] ease-(--ease-pf) group-data-[active=false]/card:translate-x-12 group-data-[active=false]/card:translate-y-10 group-data-[active=false]/card:opacity-0 group-data-[active=false]/card:delay-0 md:top-[21.02cqw] md:left-[67.73cqw] md:w-[35.68cqw]">
                 <PhoneMockup screen={visual.front} label={slide.name} sizes="(min-width: 768px) 36vw, 58vw" />
+            </div>
+        </div>
+    )
+}
+
+// The design's own phone renders. Both files are already cut by the card's
+// top, right and bottom edges, so they're placed in one box — the card's
+// right-hand 556 × 670px (from x = 624) — in % of that box: from `md` the box
+// sits there on the card, below it the same box spans the card's width, so
+// the composition (and its crops) stays exactly the design's. Measured from
+// the files: back phone body 440px wide = 869 image px, its left edge at
+// 640px; front phone body at (799, 248), 2× its file.
+const RENDER_BOX = "relative aspect-[556/670] w-full md:absolute md:top-0 md:right-0 md:aspect-auto md:h-full md:w-[47.12cqw]"
+
+function PhoneRenderVisual({ renders }: { renders: PhoneRenders }) {
+    return (
+        <div aria-hidden className="relative order-last mt-8 md:absolute md:inset-0 md:mt-0">
+            <div className="pf-glow-slide absolute inset-0" />
+            <div className={RENDER_BOX}>
+                <div className="absolute top-0 left-[0.17%] w-[89.28%] transition-[opacity,translate] duration-[1100ms] ease-(--ease-pf) group-data-[active=false]/card:-translate-y-8 group-data-[active=false]/card:opacity-0">
+                    <Image src={renders.back.src} alt="" width={renders.back.width} height={renders.back.height} sizes="(min-width: 768px) 42vw, 90vw" className="h-auto w-full" />
+                </div>
+                <div className="absolute top-[34.93%] left-[28.99%] w-[70.95%] transition-[opacity,translate] delay-150 duration-[1100ms] ease-(--ease-pf) group-data-[active=false]/card:translate-x-12 group-data-[active=false]/card:translate-y-10 group-data-[active=false]/card:opacity-0 group-data-[active=false]/card:delay-0">
+                    <Image src={renders.front.src} alt="" width={renders.front.width} height={renders.front.height} sizes="(min-width: 768px) 34vw, 71vw" className="h-auto w-full" />
+                </div>
             </div>
         </div>
     )

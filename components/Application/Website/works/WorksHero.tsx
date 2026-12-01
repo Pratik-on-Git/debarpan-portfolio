@@ -31,7 +31,7 @@ const GLOW: CSSProperties = {
 // box starts 12px above the design's cap-height top (52px at 1.15 leading),
 // and the lead 13px under the headline box, which lands it on the design's
 // 221px. Below `lg` the card stacks: copy first, then the four photos in a
-// two-column grid (the plain tile only makes sense in the full collage).
+// two-column grid (the arrow artwork only makes sense in the full collage).
 //
 // Motion: the card lifts in on first paint (it's already in view), the
 // headline's lines rise out of their masks, then the lead and the tiles
@@ -92,11 +92,11 @@ function Tile({ tile, delay }: { tile: CollageTile; delay: number }) {
             className={cn(
                 "relative aspect-[4/5] overflow-hidden rounded-[20px] sm:rounded-[28px] lg:absolute lg:top-(--y) lg:left-(--x) lg:aspect-auto lg:h-(--h) lg:w-(--w)",
                 ROUND[tile.round],
-                // The design's plain tile: white at 75% over the teal.
-                tile.image ? "bg-[#0a1a16]" : "hidden bg-white/75 lg:block"
+                "bg-[#0a1a16]",
+                tile.phone === false && "hidden lg:block"
             )}
         >
-            {tile.image && <Image src={tile.image.src} alt={tile.image.alt} fill preload={tile.y === 0} sizes="(min-width: 1024px) 34vw, 50vw" className="object-cover" />}
+            <Image src={tile.image.src} alt={tile.image.alt} fill preload={tile.y === 0} sizes="(min-width: 1024px) 34vw, 50vw" className="object-cover" />
         </div>
     )
 }

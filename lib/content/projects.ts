@@ -637,7 +637,7 @@ export const PROJECTS: Project[] = [
             results: {
                 eyebrow: "Results",
                 title: "The stay. The home. The bliss.",
-                image: img(URBAN_GUEST, "results.webp", 1280, 577, "A guest working on a laptop at a round table in a sunlit room"),
+                image: img(URBAN_GUEST, "results.webp", 1280, 577, "Two built-in bunk beds in a rounded honey-oak alcove, each with its own reading light"),
             },
             reflection: {
                 eyebrow: "Reflection",

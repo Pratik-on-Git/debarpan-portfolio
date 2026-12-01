@@ -38,8 +38,12 @@ export type Art = { motif: ArtMotif; tone: ArtTone; image?: ImageAsset | null; p
 // What fills the right side of a highlight card: two phones (back, cropped
 // by the top edge, and front) on a periwinkle glow, or a full-bleed image that
 // fades into the card from the left (drawn artwork until the image exists).
+// `back`/`front` are screenshots the CSS phones draw a frame around; `renders`
+// are the design's own device renders (frame and shadow baked in, background
+// removed, already cut by the card's edges) and replace the CSS phones.
+export type PhoneRenders = { back: ImageAsset; front: ImageAsset }
 export type ProjectVisual =
-    | { kind: "phones"; back: ImageAsset | null; front: ImageAsset | null }
+    | { kind: "phones"; back: ImageAsset | null; front: ImageAsset | null; renders?: PhoneRenders }
     | { kind: "art"; art: Art }
 
 export type Experience = {
@@ -208,7 +212,16 @@ export const DESIGNER_CONTENT = {
                     "Hibiscus District was designed as an immersive social experience driven by bold visual storytelling. Its distinctive aesthetic, intuitive navigation and consistent design create a premium identity.",
                 // Case study: lib/content/projects.ts (the link appears once a study exists).
                 href: caseStudyHref("hibiscus-district"),
-                visual: { kind: "phones", back: null, front: null },
+                visual: {
+                    kind: "phones",
+                    back: null,
+                    front: null,
+                    // 2× exports of the design's two phones, cropped to the card.
+                    renders: {
+                        back: { src: "/img/projects/hibiscus-district/highlight-back.webp", alt: "", width: 980, height: 1013 },
+                        front: { src: "/img/projects/hibiscus-district/highlight-front.webp", alt: "", width: 789, height: 871 },
+                    },
+                },
             },
             {
                 id: "flexworx",
