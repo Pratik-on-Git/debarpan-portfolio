@@ -339,6 +339,11 @@
   [id] {
     scroll-margin-top: 14rem;
   }
+  @media (width >= 40rem) {
+    [id] {
+      scroll-margin-top: 11rem;
+    }
+  }
 }
 
 /* ── Portfolio utilities ──────────────────────────────────────────── */
