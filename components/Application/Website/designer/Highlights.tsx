@@ -9,16 +9,16 @@ import { SECTION_TITLE } from "@/components/Application/Website/portfolio/Sectio
 import useFocusSection from "@/hooks/useFocusSection"
 import { DESIGNER_CONTENT, type HighlightSlide } from "@/lib/content/designer"
 import { focusStep } from "@/lib/motion"
-import { SITE } from "@/lib/site"
 import { cn } from "@/lib/utils"
+import { WEBSITE_WORKS } from "@/routes/WebsiteRoute"
 import Artwork from "./Artwork"
 import PhoneMockup from "./PhoneMockup"
 
 const { highlights } = DESIGNER_CONTENT
 const SWIPE_PX = 48
-// "See all work" opens the Behance profile once it's in lib/site.ts; until
-// then the link renders in its dimmed "coming soon" state.
-const SEE_ALL_HREF = SITE.socials.find((social) => social.label === "Behance")?.href || undefined
+// "See all work" opens the Works index, which lists every project (the
+// Behance profile is linked from the footer once lib/site.ts has it).
+const SEE_ALL_HREF = WEBSITE_WORKS
 
 // Section 3 ("Work"): "Get the highlights." — Apple-style gallery of 1180px
 // cards in a row (20px apart). The next card peeks in from the right edge;

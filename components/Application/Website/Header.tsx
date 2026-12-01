@@ -1,7 +1,7 @@
 import { Suspense } from "react"
 import Link from "next/link"
 import { SITE } from "@/lib/site"
-import { WEBSITE_DESIGNER } from "@/routes/WebsiteRoute"
+import { WEBSITE_HOME } from "@/routes/WebsiteRoute"
 import HeaderNav from "./HeaderNav"
 import HeaderShell from "./HeaderShell"
 import ThemeToggle from "./ThemeToggle"
@@ -52,7 +52,7 @@ const Header = () => (
 
                 <div className="relative grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-4 lg:grid-cols-[1fr_auto_1fr]">
                     <div className="pointer-events-auto min-w-0 justify-self-start transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-floating/header:translate-x-3 sm:group-data-floating/header:translate-x-4">
-                        <Link href={WEBSITE_DESIGNER} className="block truncate text-base leading-[1.3] font-medium tracking-[-0.025em] text-pf-cream sm:text-lg">
+                        <Link href={WEBSITE_HOME} className="block truncate text-base leading-[1.3] font-medium tracking-[-0.025em] text-pf-cream sm:text-lg">
                             {SITE.name}
                         </Link>
                         <a

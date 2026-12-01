@@ -3,7 +3,7 @@ import type { ImageAsset } from "./designer"
 
 // Project case studies (Figma "PROJECT — Case study template"). One entry per
 // project; a project with a `caseStudy` gets a page at
-// /designer/work/<slug> (see routes/WebsiteRoute.ts → WEBSITE_PROJECT), the
+// /works/<slug> (see routes/WebsiteRoute.ts → WEBSITE_PROJECT), the
 // rest only appear as the "Next project" teaser until their study exists.
 //
 // Emphasis: in strings marked "**…** emphasis", wrap the bright words in

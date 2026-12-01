@@ -6,10 +6,10 @@ import { usePathname } from "next/navigation"
 
 type SectionLinkProps = { path: string; hash: string; className?: string; children: ReactNode }
 
-// A link to a section of a page ("/designer#work") that behaves on every page:
+// A link to a section of a page ("/#work") that behaves on every page:
 // - already on that page → plain <a href="#work">, so Lenis glides there
 //   (a <Link> would also run Next's instant hash scroll and fight the glide);
-// - anywhere else → a <Link> to "/designer#work" (client navigation).
+// - anywhere else → a <Link> to "/#work" (client navigation).
 // usePathname() is request data under Cache Components, so the live version
 // streams in behind Suspense; the static fallback is the <Link>.
 export default function SectionLink(props: SectionLinkProps) {

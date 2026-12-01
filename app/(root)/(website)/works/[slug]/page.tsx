@@ -20,7 +20,7 @@ export function generateStaticParams() {
     return CASE_STUDY_SLUGS.map((slug) => ({ slug }))
 }
 
-export async function generateMetadata({ params }: PageProps<"/designer/work/[slug]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/works/[slug]">): Promise<Metadata> {
     const { slug } = await params
     const project = getProject(slug)
     if (!project?.caseStudy) return { title: "Project not found", robots: { index: false } }
@@ -52,7 +52,7 @@ export async function generateMetadata({ params }: PageProps<"/designer/work/[sl
 // The known slugs are prerendered, so the fallback only ever shows while an
 // unknown slug streams in on its way to the 404 — it just holds the page's
 // height so the footer doesn't jump.
-export default function ProjectPage({ params }: PageProps<"/designer/work/[slug]">) {
+export default function ProjectPage({ params }: PageProps<"/works/[slug]">) {
     return (
         <Suspense fallback={<div aria-hidden className="min-h-svh" />}>
             <ProjectCaseStudy params={params} />
@@ -60,7 +60,7 @@ export default function ProjectPage({ params }: PageProps<"/designer/work/[slug]
     )
 }
 
-async function ProjectCaseStudy({ params }: Pick<PageProps<"/designer/work/[slug]">, "params">) {
+async function ProjectCaseStudy({ params }: Pick<PageProps<"/works/[slug]">, "params">) {
     const { slug } = await params
     const project = getProject(slug)
     if (!project?.caseStudy) notFound()

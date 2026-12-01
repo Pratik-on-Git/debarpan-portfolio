@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { WEBSITE_CONTACT, WEBSITE_DESIGNER, WEBSITE_RAPPER } from "@/routes/WebsiteRoute"
+import { WEBSITE_CONTACT, WEBSITE_HOME, WEBSITE_WORKS } from "@/routes/WebsiteRoute"
 import { pillClassName } from "./Pill"
 import { PAGE_FRAME } from "./Section"
 
@@ -12,11 +12,11 @@ export default function NotFoundContent() {
             </h1>
             <p className="mt-6 max-w-lg text-[clamp(1.125rem,1.9vw,1.5rem)] leading-[1.25] tracking-[-0.015em] text-pf-muted">It may have moved. Try one of these instead.</p>
             <div className="mt-10 flex flex-wrap gap-4">
-                <Link href={WEBSITE_DESIGNER} className={pillClassName()}>
-                    Designer
+                <Link href={WEBSITE_HOME} className={pillClassName()}>
+                    Home
                 </Link>
-                <Link href={WEBSITE_RAPPER} className={pillClassName({ variant: "ghost" })}>
-                    Rapper
+                <Link href={WEBSITE_WORKS} className={pillClassName({ variant: "ghost" })}>
+                    Works
                 </Link>
                 <Link href={WEBSITE_CONTACT} className={pillClassName({ variant: "ghost" })}>
                     Contact

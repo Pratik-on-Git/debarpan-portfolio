@@ -10,7 +10,7 @@ import { QUERY_KEYS, fetchMe, fetchStats } from "@/lib/adminQueries"
 import { adminNavItems } from "@/lib/adminSidebarMenu"
 import { SITE } from "@/lib/site"
 import { cn } from "@/lib/utils"
-import { WEBSITE_DESIGNER } from "@/routes/WebsiteRoute"
+import { WEBSITE_HOME } from "@/routes/WebsiteRoute"
 
 const isActive = (pathname: string | null, match: string) => Boolean(pathname) && (pathname === match || pathname!.startsWith(`${match}/`))
 
@@ -147,7 +147,7 @@ function AccountBox() {
             </p>
             <div className="mt-2 flex gap-1">
                 <Link
-                    href={WEBSITE_DESIGNER}
+                    href={WEBSITE_HOME}
                     target="_blank"
                     className="flex h-8 flex-1 items-center justify-center gap-1.5 rounded-md text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
                 >

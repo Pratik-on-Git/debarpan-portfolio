@@ -3,7 +3,7 @@ import Link from "next/link"
 import { revealDelay, STAGGER_MS } from "@/lib/motion"
 import { SITE } from "@/lib/site"
 import { cn } from "@/lib/utils"
-import { WEBSITE_CONTACT, WEBSITE_DESIGNER, WEBSITE_RAPPER } from "@/routes/WebsiteRoute"
+import { WEBSITE_CONTACT, WEBSITE_HOME, WEBSITE_RAPPER, WEBSITE_WORKS } from "@/routes/WebsiteRoute"
 import { PAGE_FRAME } from "./portfolio/Section"
 import SectionLink from "./SectionLink"
 
@@ -33,8 +33,13 @@ const Footer = () => {
                 <div className="grid grid-cols-2 gap-x-10 gap-y-10 sm:flex sm:gap-[120px]">
                     <Column title="Navigation" index={0}>
                         <li>
-                            <Link href={WEBSITE_DESIGNER} className={LINK}>
-                                Designer
+                            <Link href={WEBSITE_HOME} className={LINK}>
+                                Home
+                            </Link>
+                        </li>
+                        <li>
+                            <Link href={WEBSITE_WORKS} className={LINK}>
+                                Works
                             </Link>
                         </li>
                         <li>
@@ -51,12 +56,12 @@ const Footer = () => {
 
                     <Column title="Studio" index={1}>
                         <li>
-                            <SectionLink path={WEBSITE_DESIGNER} hash="overview" className={LINK}>
+                            <SectionLink path={WEBSITE_HOME} hash="overview" className={LINK}>
                                 About
                             </SectionLink>
                         </li>
                         <li>
-                            <SectionLink path={WEBSITE_DESIGNER} hash="process" className={LINK}>
+                            <SectionLink path={WEBSITE_HOME} hash="process" className={LINK}>
                                 Process
                             </SectionLink>
                         </li>

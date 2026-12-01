@@ -15,7 +15,7 @@ import { ApiError, apiFetch } from "@/lib/apiClient"
 import { safeAdminCallback } from "@/lib/safeRedirect"
 import { SITE } from "@/lib/site"
 import { loginSchema } from "@/lib/zodSchema"
-import { WEBSITE_DESIGNER } from "@/routes/WebsiteRoute"
+import { WEBSITE_HOME } from "@/routes/WebsiteRoute"
 import type { z } from "zod"
 
 type LoginInput = z.input<typeof loginSchema>
@@ -54,7 +54,7 @@ const LoginFlow = () => {
                     />
                 )}
             </div>
-            <Link href={WEBSITE_DESIGNER} className="mt-6 flex items-center justify-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+            <Link href={WEBSITE_HOME} className="mt-6 flex items-center justify-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
                 <ArrowLeftIcon className="size-4" aria-hidden /> Back to {SITE.name}
             </Link>
         </div>

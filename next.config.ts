@@ -68,10 +68,13 @@ const nextConfig: NextConfig = {
     },
     async redirects() {
         return [
-            // There is no standalone home page yet: the portfolio opens on the
-            // Designer page. Temporary (307) so a real home page can replace it
-            // later without browsers having cached a permanent redirect.
-            { source: "/", destination: "/designer", permanent: false },
+            // The designer page became the home page and its case studies
+            // moved from /designer/work/<slug> to /works/<slug>. Temporary
+            // (307) so nothing is cached permanently while the information
+            // architecture is still settling.
+            { source: "/designer", destination: "/", permanent: false },
+            { source: "/designer/work", destination: "/works", permanent: false },
+            { source: "/designer/work/:slug", destination: "/works/:slug", permanent: false },
             { source: "/admin", destination: "/admin/dashboard", permanent: false },
             { source: "/auth", destination: "/auth/login", permanent: false },
         ]
