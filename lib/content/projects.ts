@@ -13,9 +13,8 @@ import type { ImageAsset } from "./designer"
 // crops from the design export; the Flexworx and Tata Tiscon ones are 1×
 // crops from their exports (the only copies shared so far) —
 // TODO(content): originals at 2×.
-// TODO(content): swap in the original files, and send the three key screens
-// the design scrolls past (Grove/Channels, Loops/Reel, Comments &
-// Description) — they render as drawn phones until then.
+// TODO(content): swap in the original files. The key-screen rail uses the
+// client's transparent device renders (some at 1× — see the rail).
 //
 // TODO(content): some copy in the template is still the template's own
 // guidance ("Summarise how you learned…", "Lead with the full flow…",
@@ -264,13 +263,17 @@ export const PROJECTS: Project[] = [
                 showcase: {
                     kind: "rail",
                     items: [
-                        { title: "Home - Moments & Contri", image: img(HIBISCUS, "screen-1.webp", 561, 1172, "Hibiscus District home screen with moments and contributions") },
-                        { title: "Home - Post Preview", image: img(HIBISCUS, "screen-2.webp", 561, 1172, "A post preview on the Hibiscus District home feed") },
-                        { title: "Clan Home", image: img(HIBISCUS, "screen-3.webp", 561, 1172, "A clan's home feed with posts from its members") },
-                        { title: "Profile/Space", image: img(HIBISCUS, "screen-4.webp", 561, 1172, "A member's Space: badges, stats, life span and contributions") },
-                        { title: "Grove/Channels", image: null },
-                        { title: "Loops/Reel", image: null },
-                        { title: "Comments & Description - Loop Expand", image: null },
+                        // The client's device renders, transparent round the phone so they sit on
+                        // either theme (the old screen-1…4 crops had the export's black baked into the corners).
+                        // TODO(content): the clan, grove, loop and comments screens came at 1× (281px) —
+                        // 2× copies would match the others.
+                        { title: "Home - Moments & Contri", image: img(HIBISCUS, "screen-home.webp", 421, 871, "Hibiscus District home screen with moments and contributions") },
+                        { title: "Home - Post Preview", image: img(HIBISCUS, "screen-post.webp", 421, 870, "A post preview on the Hibiscus District home feed") },
+                        { title: "Clan Home", image: img(HIBISCUS, "screen-clan.webp", 281, 587, "A clan's home feed with posts from its members") },
+                        { title: "Profile/Space", image: img(HIBISCUS, "screen-space.webp", 421, 871, "A member's Space: badges, stats, life span and contributions") },
+                        { title: "Grove/Channels", image: img(HIBISCUS, "screen-grove.webp", 281, 581, "The Grove: featured clans and the member's own clans") },
+                        { title: "Loops/Reel", image: img(HIBISCUS, "screen-loop.webp", 281, 587, "A full-screen loop of a phone grip, with reactions and a follow button") },
+                        { title: "Comments & Description - Loop Expand", image: img(HIBISCUS, "screen-comments.webp", 281, 580, "A loop expanded to its description and comments") },
                     ],
                 },
                 features: [
