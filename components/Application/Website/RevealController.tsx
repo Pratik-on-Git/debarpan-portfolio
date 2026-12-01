@@ -15,18 +15,64 @@ import { useEffect } from "react"
 // starts when the element is properly on screen, not on its first pixel.
 // Anything already above that line on load (e.g. after a reload mid-page)
 // reveals at once.
+//
+// Hydration: the page segment streams in inside a Suspense boundary and is
+// hydrated in its own, later commit, so the MutationObserver sees its HTML
+// before React has claimed it. Writing `data-revealed` onto markup React has
+// not hydrated yet is a hydration mismatch (React compares the attributes it
+// finds with the props it renders), so an element is only marked once React
+// has attached its fiber to it — the same constraint FocusController meets
+// with `useFocusSection`. One that comes into view earlier waits, checked
+// once a frame, which is invisible: hydration follows within a few frames.
+// If React's internal key ever changes, the fallback still reveals it after
+// HYDRATION_WAIT_MS rather than leaving content hidden.
 const SELECTOR = "[data-reveal]:not([data-revealed])"
+const HYDRATION_WAIT_MS = 1500
+
+function isHydrated(element: Element) {
+    for (const key in element) {
+        if (key.startsWith("__reactFiber$")) return true
+    }
+    return false
+}
 
 export default function RevealController() {
     useEffect(() => {
         const observed = new WeakSet<Element>()
-        let frame = 0
+        // Elements in view but not hydrated yet → when they started waiting.
+        const waiting = new Map<Element, number>()
+        let scanFrame = 0
+        let waitFrame = 0
+
+        const reveal = (element: Element) => {
+            element.setAttribute("data-revealed", "")
+        }
+
+        const checkWaiting = () => {
+            waitFrame = 0
+            const now = performance.now()
+            for (const [element, since] of waiting) {
+                if (!element.isConnected) {
+                    waiting.delete(element)
+                } else if (isHydrated(element) || now - since > HYDRATION_WAIT_MS) {
+                    waiting.delete(element)
+                    reveal(element)
+                }
+            }
+            if (waiting.size) waitFrame = requestAnimationFrame(checkWaiting)
+        }
+
         const io = new IntersectionObserver(
             (entries) => {
                 for (const entry of entries) {
                     if (entry.isIntersecting || entry.boundingClientRect.bottom < 0) {
-                        entry.target.setAttribute("data-revealed", "")
                         io.unobserve(entry.target)
+                        if (isHydrated(entry.target)) {
+                            reveal(entry.target)
+                        } else {
+                            waiting.set(entry.target, performance.now())
+                            if (!waitFrame) waitFrame = requestAnimationFrame(checkWaiting)
+                        }
                     }
                 }
             },
@@ -34,7 +80,7 @@ export default function RevealController() {
         )
 
         const scan = () => {
-            frame = 0
+            scanFrame = 0
             for (const element of document.querySelectorAll(SELECTOR)) {
                 if (observed.has(element)) continue
                 observed.add(element)
@@ -42,16 +88,18 @@ export default function RevealController() {
             }
         }
 
-        frame = requestAnimationFrame(scan)
+        scanFrame = requestAnimationFrame(scan)
         const mo = new MutationObserver(() => {
-            if (!frame) frame = requestAnimationFrame(scan)
+            if (!scanFrame) scanFrame = requestAnimationFrame(scan)
         })
         mo.observe(document.body, { childList: true, subtree: true })
 
         return () => {
-            if (frame) cancelAnimationFrame(frame)
+            if (scanFrame) cancelAnimationFrame(scanFrame)
+            if (waitFrame) cancelAnimationFrame(waitFrame)
             mo.disconnect()
             io.disconnect()
+            waiting.clear()
         }
     }, [])
 

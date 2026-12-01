@@ -10,6 +10,8 @@ import { revealDelay } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 import CountdownWidget from "./CountdownWidget"
 import LaptopFrame from "./LaptopFrame"
+import RoomView from "./RoomView"
+import ShortcutsView from "./ShortcutsView"
 import ScreenRail from "./ScreenRail"
 import ScreenTabs from "./ScreenTabs"
 
@@ -138,11 +140,18 @@ function FeatureRow({ feature }: { feature: Feature }) {
     )
 
     const { visual } = feature
+    const light = visual.kind === "beds" || visual.kind === "shortcuts" || (visual.kind === "image" && visual.tone === "light")
     const picture = (
-        <div data-reveal="lift" style={revealDelay(120)} className={cn(HALF, "@container relative aspect-580/560", visual.kind === "image" && visual.tone === "light" ? "bg-[#fefefe]" : "bg-pf-stage")}>
-            <div className="pf-settle absolute inset-0">
-                <Image src={visual.image.src} alt={visual.image.alt} fill sizes="(min-width: 1280px) 580px, (min-width: 768px) 46vw, 100vw" className="object-cover" />
-            </div>
+        <div data-reveal="lift" style={revealDelay(120)} className={cn(HALF, "@container relative aspect-580/560", light ? "bg-[#fefefe]" : "bg-pf-stage")}>
+            {visual.kind === "shortcuts" ? (
+                <ShortcutsView visual={visual} />
+            ) : visual.kind === "beds" ? (
+                <RoomView visual={visual} />
+            ) : (
+                <div className="pf-settle absolute inset-0">
+                    <Image src={visual.image.src} alt={visual.image.alt} fill sizes="(min-width: 1280px) 580px, (min-width: 768px) 46vw, 100vw" className="object-cover" />
+                </div>
+            )}
             {visual.kind === "countdown" && <CountdownWidget days={visual.days} avatar={visual.avatar} label={visual.label} />}
         </div>
     )

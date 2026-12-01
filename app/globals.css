@@ -756,6 +756,80 @@ html[data-pf-header="floating"] .pf-sticky-sub {
   }
 }
 
+/* Room view (Urban Guest): the sleeper's "z"s drift up and fade, one after
+   another. Still under reduced motion, where they simply aren't drawn. */
+@keyframes pf-snooze {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0.6em, -1.6em) scale(1.15);
+  }
+}
+.pf-snooze {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pf-snooze {
+    animation: pf-snooze 2.4s var(--ease-pf) calc(var(--z, 0) * 0.8s) infinite;
+  }
+}
+
+/* Browsing shortcuts (Urban Guest): rows slide in from the right one after
+   another as the card reveals, each icon popping in just after its row
+   (`--i` = row index). The active row's icon then plays its own move. */
+.pf-shortcut-in {
+  transition:
+    translate 1.1s var(--ease-pf) calc(var(--reveal-delay, 0ms) + 200ms + var(--i, 0) * 110ms),
+    opacity 0.8s var(--ease-pf) calc(var(--reveal-delay, 0ms) + 200ms + var(--i, 0) * 110ms);
+}
+.pf-shortcut-icon {
+  transition: scale 0.9s var(--ease-pf) calc(var(--reveal-delay, 0ms) + 420ms + var(--i, 0) * 110ms);
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal]:not([data-revealed]) .pf-shortcut-in {
+    translate: 18% 0;
+    opacity: 0;
+  }
+  [data-reveal]:not([data-revealed]) .pf-shortcut-icon {
+    scale: 0.6;
+  }
+}
+@keyframes pf-spin-cycle {
+  0%, 100% { transform: rotate(0deg) translate(0, 0); }
+  10% { transform: rotate(-3deg) translate(-1.5%, 0); }
+  20% { transform: rotate(3deg) translate(1.5%, -1%); }
+  30% { transform: rotate(-2.5deg) translate(-1%, 0); }
+  40% { transform: rotate(2deg) translate(1%, -0.5%); }
+  50% { transform: rotate(0deg) translate(0, 0); }
+}
+@keyframes pf-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  30% { transform: translateY(-9%) rotate(-6deg); }
+  60% { transform: translateY(-3%) rotate(4deg); }
+}
+@keyframes pf-turn {
+  0%, 100% { transform: rotate(0deg); }
+  35%, 60% { transform: rotate(-28deg) scale(1.06); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-active] .pf-motion-spin {
+    animation: pf-spin-cycle 1.4s ease-in-out infinite;
+  }
+  [data-active] .pf-motion-bob {
+    animation: pf-bob 1.8s var(--ease-pf) infinite;
+  }
+  [data-active] .pf-motion-turn {
+    transform-origin: 72% 28%;
+    animation: pf-turn 2s var(--ease-pf) infinite;
+  }
+}
+
 /* Hairlines that draw themselves in from the left ("draw"), on scroll or on
    first paint. */
 [data-reveal="draw"] {

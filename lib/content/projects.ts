@@ -43,7 +43,20 @@ export type Feature = {
         | { kind: "image"; image: ImageAsset; tone: "dark" | "light" }
         // The "Countdown" card: a photo with a live membership countdown on top.
         | { kind: "countdown"; image: ImageAsset; avatar: ImageAsset; days: number; label: string }
+        // The room view (Urban Guest's "A Stay That Fits"): the beds picture
+        // on white, with a live status pill that follows the chosen bed.
+        // `top` is where the picture sits in the 580 × 560 card; each bed's
+        // `x`/`width` is its span in the picture, all in design px.
+        | { kind: "beds"; image: ImageAsset; top: number; beds: RoomBed[] }
+        // The browsing shortcuts (Urban Guest's "User Analysed Features"):
+        // the design's three white rows, which run off the card's right edge,
+        // made live. `motion` names each icon's own little move.
+        | { kind: "shortcuts"; label: string; cta: string; items: Shortcut[] }
 }
+
+export type Shortcut = { id: string; label: string; icon: ImageAsset; motion: "spin" | "bob" | "turn" }
+
+export type RoomBed = { id: string; status: "available" | "occupied"; x: number; width: number }
 
 // The two-tone headings of a study (overview title, results title) take the
 // project's own colour: amber for Hibiscus District, green for Flexworx;
@@ -527,7 +540,7 @@ export const PROJECTS: Project[] = [
         category: "website",
         blurb: "Urban Guest brings accommodation discovery and bed selection into a clear visual experience. Consistent property cards, practical browsing categories and a graphical room view help visitors explore monthly stays and understand their choices before proceeding towards a reservation.",
         // The results photo, cropped with the card's 300px fade baked in.
-        art: img(URBAN_GUEST, "next-art.webp", 560, 440),
+        art: img(URBAN_GUEST, "next-art-alcove.webp", 645, 507),
         caseStudy: {
             navTitle: "Urban Guest Website",
             summary:
@@ -611,10 +624,19 @@ export const PROJECTS: Project[] = [
                             "Personalised suggestions help users explore relevant options and find accommodation suited to their everyday needs.",
                         ],
                         side: "right",
+                        // Live: the rows take turns as the "recommended" one
+                        // until the visitor picks one. Icons are the design's
+                        // 1254px originals at 3× their 125px slot.
                         visual: {
-                            kind: "image",
-                            image: img(URBAN_GUEST, "shortcuts.webp", 580, 560, "Three browsing shortcuts: homes with amenities, homes with food facilities and move-in-ready homes"),
-                            tone: "light",
+                            kind: "shortcuts",
+                            label: "Three browsing shortcuts: homes with amenities, homes with food facilities and move-in-ready homes",
+                            cta: "Browse homes",
+                            items: [
+                                // The design spells it "ammenities"; corrected here.
+                                { id: "amenities", label: "Explore homes with amenities", icon: img(URBAN_GUEST, "shortcuts/washer.webp", 376, 376), motion: "spin" },
+                                { id: "food", label: "Explore homes with food facilities", icon: img(URBAN_GUEST, "shortcuts/chef-hat.webp", 376, 376), motion: "bob" },
+                                { id: "ready", label: "Move to ready homes", icon: img(URBAN_GUEST, "shortcuts/key.webp", 376, 376), motion: "turn" },
+                            ],
                         },
                     },
                     {
@@ -626,10 +648,16 @@ export const PROJECTS: Project[] = [
                             "Grouped property sections offer additional routes through the catalogue, with consistent cards keeping comparison familiar throughout.",
                         ],
                         side: "left",
+                        // Live: the pill follows the bed picked (or, until the
+                        // visitor picks one, takes turns between them).
                         visual: {
-                            kind: "image",
-                            image: img(URBAN_GUEST, "bed-view.webp", 580, 560, "The graphical room view: two beds side by side, one marked “Bed Occupied”"),
-                            tone: "light",
+                            kind: "beds",
+                            image: img(URBAN_GUEST, "beds.webp", 580, 281, "The graphical room view: two beds side by side and a bedside table"),
+                            top: 183,
+                            beds: [
+                                { id: "bed-1", status: "available", x: 0, width: 138 },
+                                { id: "bed-2", status: "occupied", x: 182, width: 256 },
+                            ],
                         },
                     },
                 ],
@@ -637,7 +665,7 @@ export const PROJECTS: Project[] = [
             results: {
                 eyebrow: "Results",
                 title: "The stay. The home. The bliss.",
-                image: img(URBAN_GUEST, "results.webp", 1280, 577, "Two built-in bunk beds in a rounded honey-oak alcove, each with its own reading light"),
+                image: img(URBAN_GUEST, "results-alcove.webp", 1474, 665, "Two built-in bunk beds in a rounded honey-oak alcove, each with its own reading light"),
             },
             reflection: {
                 eyebrow: "Reflection",

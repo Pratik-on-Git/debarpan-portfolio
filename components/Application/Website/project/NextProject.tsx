@@ -33,6 +33,7 @@ export default function NextProject({ project }: { project: Project }) {
                                         src={project.art.src}
                                         alt=""
                                         fill
+                                        quality={90}
                                         sizes="(min-width: 1280px) 560px, (min-width: 768px) 47vw, 100vw"
                                         className="object-cover transition-[scale] duration-[1400ms] ease-(--ease-pf) group-hover:scale-105"
                                     />

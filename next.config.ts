@@ -52,6 +52,13 @@ const nextConfig: NextConfig = {
     poweredByHeader: false,
     // Allow an isolated build while `next dev` is running (see CLAUDE.md).
     distDir: process.env.NEXT_DIST_DIR || ".next",
+    // 75 is the default for everything; 90 is for the full-bleed case-study
+    // photos (Results, next-project art), whose sources are only ~1.15× and
+    // already carry a baked fade, so a second q75 pass shows as mush on wood
+    // grain and fabric. Next 16 only serves qualities listed here.
+    images: {
+        qualities: [75, 90],
+    },
     turbopack: {
         rules: {
             "*.css": {

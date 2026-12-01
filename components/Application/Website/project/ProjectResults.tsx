@@ -12,9 +12,10 @@ import { cn } from "@/lib/utils"
 // a full-bleed picture (1280 × 577) that dissolves into black at its edges,
 // 72px below.
 //
-// Motion: the headline rises; the wall fades in and drifts slowly against
-// the scroll (scroll-linked, where supported), so it reads as a crowd you
-// pass rather than a flat picture.
+// Motion: the headline rises; the picture fades in and drifts slowly against
+// the scroll (scroll-linked, where supported), so it reads as a place you
+// pass rather than a flat picture. The edge fade is baked into each image
+// (see the studies' results.webp / results-alcove.webp), not drawn in CSS.
 const TITLE_TINT: Record<StudyPalette, string> = {
     amber: "pf-text-gradient-results",
     green: "pf-text-gradient-results-green",
@@ -42,7 +43,7 @@ export default function ProjectResults({ results, palette = "amber" }: { results
                     shows an edge and the wall is exactly 1:1 mid-scroll. Its own
                     edges already fade to black. */}
                 <div className="pf-parallax absolute inset-x-0 -inset-y-[8%]">
-                    <Image src={results.image.src} alt={results.image.alt} fill sizes="(min-width: 1280px) 1280px, 100vw" className="object-contain" />
+                    <Image src={results.image.src} alt={results.image.alt} fill quality={90} sizes="(min-width: 1280px) 1280px, 100vw" className="object-contain" />
                 </div>
             </div>
         </section>
