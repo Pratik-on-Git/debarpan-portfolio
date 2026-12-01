@@ -438,6 +438,40 @@
   background-image: var(--pf-glow-footer);
 }
 
+/* The pages' local nav (portfolio/LocalNav) sticks to the very top, and the
+   site header drops back over it whenever the visitor scrolls up. The
+   floating capsule is inset 8px from the header's box and 80% opaque, so the
+   bar underneath used to show through it and around it — the blue "Hire me"
+   pill poked out above the capsule's corner. While the header floats over a
+   stuck bar (HeaderShell publishes `data-pf-header` on <html>; LocalNav marks
+   itself `data-stuck`), the bar steps out of the way: up and out, quick and
+   accelerating, then `visibility: hidden` so Tab can't land on it. When the
+   header leaves again the bar glides back with the header's long expo, so the
+   two read as one hand-over. Without JS neither attribute arrives and the bar
+   simply sticks. */
+.pf-local-nav {
+  transition:
+    translate 700ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 500ms cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s;
+}
+html[data-pf-header="floating"] .pf-local-nav[data-stuck] {
+  translate: 0 -100%;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    translate 300ms cubic-bezier(0.55, 0, 1, 0.45),
+    opacity 300ms cubic-bezier(0.55, 0, 1, 0.45),
+    visibility 0s 300ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-local-nav,
+  html[data-pf-header="floating"] .pf-local-nav[data-stuck] {
+    transition: none;
+  }
+}
+
 /* ── Portfolio motion ────────────────────────────────────────────────
    One small vocabulary, used the same way on every section:
 

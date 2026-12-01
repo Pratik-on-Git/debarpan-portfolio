@@ -1,6 +1,6 @@
 "use client"
 
-import type { ReactNode } from "react"
+import { useEffect, type ReactNode } from "react"
 import useScrollHeader from "@/hooks/useScrollHeader"
 
 // The <header> element and its scroll behaviour; the contents stay server
@@ -26,6 +26,16 @@ import useScrollHeader from "@/hooks/useScrollHeader"
 // upward scroll (↑, Page Up, Home) brings the header back.
 export default function HeaderShell({ children }: { children: ReactNode }) {
     const mode = useScrollHeader()
+
+    // Published on <html> for anything else pinned to the top of the
+    // viewport — today the pages' local nav, which steps aside while the
+    // floating capsule is over it (.pf-local-nav in app/globals.css).
+    useEffect(() => {
+        document.documentElement.dataset.pfHeader = mode
+    }, [mode])
+
+    // Admin and sign-in have no site header, so leave nothing behind for them.
+    useEffect(() => () => void delete document.documentElement.dataset.pfHeader, [])
 
     return (
         <header

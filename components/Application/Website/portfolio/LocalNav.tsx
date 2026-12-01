@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { cn } from "@/lib/utils"
 import { PillLabel, pillClassName } from "./Pill"
@@ -25,8 +25,9 @@ const ACTIVE_LINE = 0.35
 
 // Apple-style local nav under the site header (64px, hairline below):
 // section links + one pill action. Sticks to the top of the viewport; when
-// the site header slides back in (scrolling up) it covers this bar, so only
-// one bar ever shows.
+// the site header slides back in (scrolling up) this bar steps up and out of
+// the way (`pf-local-nav` + `data-stuck`, app/globals.css), so only one bar
+// ever shows and nothing of it peeks around the floating capsule.
 //
 // Links are plain <a href="#id"> so Lenis glides to them (see PageHero). The
 // current section is tracked from scroll position (one rAF-batched read per
@@ -34,11 +35,17 @@ const ACTIVE_LINE = 0.35
 // external links and same-page anchors, a <Link> for site routes.
 export default function LocalNav({ label, title, items, cta, ctaVariant = "primary" }: LocalNavProps) {
     const [current, setCurrent] = useState<string | undefined>(items[0]?.id)
+    const [stuck, setStuck] = useState(false)
+    // A zero-height marker where the bar sits in the flow. The bar itself
+    // can't be measured for this: it is translated out of view while the
+    // header floats over it, which would move its own rect.
+    const sentinel = useRef<HTMLDivElement>(null)
 
     useEffect(() => {
         let frame = 0
         const update = () => {
             frame = 0
+            if (sentinel.current) setStuck(sentinel.current.getBoundingClientRect().top < 0)
             const line = window.innerHeight * ACTIVE_LINE
             let next: string | undefined = items[0]?.id
             for (const item of items) {
@@ -98,23 +105,29 @@ export default function LocalNav({ label, title, items, cta, ctaVariant = "prima
     )
 
     return (
-        <div className="sticky top-0 z-40 border-b border-pf-line bg-[var(--pf-glass)] backdrop-blur-xl backdrop-saturate-150">
-            <nav aria-label={label} className={cn(PAGE_FRAME, "flex h-14 items-center justify-between gap-4 sm:h-16")}>
-                {title ? (
-                    <>
-                        <p className="hidden shrink-0 text-xl leading-[1.45] font-medium tracking-[-0.015em] text-pf-ink sm:block">{title}</p>
-                        <div className="flex min-w-0 flex-1 items-center justify-between gap-4 sm:flex-none sm:justify-end sm:gap-8">
+        <>
+            <div ref={sentinel} aria-hidden />
+            <div
+                data-stuck={stuck ? "" : undefined}
+                className="pf-local-nav sticky top-0 z-40 border-b border-pf-line bg-[var(--pf-glass)] backdrop-blur-xl backdrop-saturate-150"
+            >
+                <nav aria-label={label} className={cn(PAGE_FRAME, "flex h-14 items-center justify-between gap-4 sm:h-16")}>
+                    {title ? (
+                        <>
+                            <p className="hidden shrink-0 text-xl leading-[1.45] font-medium tracking-[-0.015em] text-pf-ink sm:block">{title}</p>
+                            <div className="flex min-w-0 flex-1 items-center justify-between gap-4 sm:flex-none sm:justify-end sm:gap-8">
+                                {links}
+                                {action}
+                            </div>
+                        </>
+                    ) : (
+                        <>
                             {links}
                             {action}
-                        </div>
-                    </>
-                ) : (
-                    <>
-                        {links}
-                        {action}
-                    </>
-                )}
-            </nav>
-        </div>
+                        </>
+                    )}
+                </nav>
+            </div>
+        </>
     )
 }
