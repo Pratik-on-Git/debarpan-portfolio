@@ -681,7 +681,7 @@ export const PROJECTS: Project[] = [
                         side: "right",
                         visual: {
                             kind: "image",
-                            image: img(TATA_TISCON, "rebar-blueprint.webp", 578, 558, "A blueprint of 6, 8, 10 and 12 mm rebars, their cross-sections drawn to scale"),
+                            image: img(TATA_TISCON, "rebar-blueprint.webp", 1160, 1120, "A blueprint of 6, 8, 10 and 12 mm rebars, their cross-sections drawn to scale"),
                             tone: "dark",
                         },
                     },
@@ -695,7 +695,7 @@ export const PROJECTS: Project[] = [
                         side: "left",
                         visual: {
                             kind: "image",
-                            image: img(TATA_TISCON, "dealer-map.webp", 578, 558, "The dealer map of India with Uttar Pradesh selected"),
+                            image: img(TATA_TISCON, "dealer-map.webp", 1160, 1120, "The dealer map of India with Uttar Pradesh selected"),
                             tone: "light",
                         },
                     },
