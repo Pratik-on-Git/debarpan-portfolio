@@ -27,7 +27,8 @@
   --color-pf-stage: var(--pf-stage);       /* hero band, "closer look" / layer stages */
   --color-pf-card: var(--pf-card);         /* project & about cards */
   --color-pf-panel: var(--pf-panel);       /* experience panel inside the device */
-  --color-pf-pill: var(--pf-pill);         /* nav pill, tags, footer chips */
+  --color-pf-pill: var(--pf-pill);         /* nav pill, footer chips */
+  --color-pf-tag: var(--pf-tag);           /* project tag pills (Works rows) */
   --color-pf-raised: var(--pf-raised);     /* active nav item / tab */
   --color-pf-track: var(--pf-track);       /* the recessed track that capsule sits in */
   --color-pf-line: var(--pf-line);         /* card borders, dividers */
@@ -105,6 +106,7 @@
   --pf-card: #121212;
   --pf-panel: #1a1a1a;
   --pf-pill: #161616;
+  --pf-tag: #292929;
   --pf-raised: #212121;
   --pf-track: #000000;
   --pf-line: #2b2b2b;
@@ -181,6 +183,7 @@
   --pf-card: #f5f5f7;
   --pf-panel: #ededf0;
   --pf-pill: #efeff2;
+  --pf-tag: #e8e8ed;
   --pf-raised: #ffffff;
   --pf-track: #e3e3e8;
   --pf-line: #d8d8dd;
