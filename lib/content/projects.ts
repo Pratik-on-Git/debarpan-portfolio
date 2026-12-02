@@ -988,7 +988,7 @@ export const PROJECTS: Project[] = [
                         // 1× crop of the design export (TODO(content): the original collage at 2×).
                         visual: {
                             kind: "image",
-                            image: img(GRIDLINE, "feature-programme.webp", 580, 560, "A collage of the programme’s film posters: I, Poppy, Little Fishies, Batt Koch, If on a Winter’s Night and more"),
+                            image: img(GRIDLINE, "feature-programme-full.webp", 580, 560, "A collage of the programme’s film posters: I, Poppy, Little Fishies, Batt Koch, If on a Winter’s Night and more"),
                             tone: "light",
                         },
                     },
@@ -1003,7 +1003,7 @@ export const PROJECTS: Project[] = [
                         // 1× crop of the design export (TODO(content): the original artwork at 2×).
                         visual: {
                             kind: "image",
-                            image: img(GRIDLINE, "feature-discovery.webp", 580, 560, "“Celebrating Independent Cinema.” in red over hands in the clouds holding a vintage film camera"),
+                            image: img(GRIDLINE, "feature-discovery-full.webp", 580, 560, "“Celebrating Independent Cinema.” in red over hands in the clouds holding a vintage film camera"),
                             tone: "dark",
                         },
                     },

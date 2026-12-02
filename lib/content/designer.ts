@@ -75,7 +75,7 @@ export type ProcessStep = { id: string; title: string; text: string; art: Art }
 
 // Process tiles: 528px squares (2× the 264px tile), cut from the design
 // export. TODO(content): swap in the original artwork files when shared.
-const processArt = (name: string): ImageAsset => ({ src: `/img/process/${name}.webp`, alt: "", width: 528, height: 528 })
+const processArt = (name: string): ImageAsset => ({ src: `/img/process/${name}-tile.webp`, alt: "", width: 528, height: 528 })
 // Their traces, which the particles draw: rerun the script after replacing a webp.
 const processParticles = (name: string, style: ParticleStyle): ParticleArt => ({ src: `/img/process/${name}.svg`, style })
 

@@ -49,7 +49,7 @@ lib/                                helpers/config; lib/services/* = server-only
 models/                             Admin.model.ts, AdminOtp.model.ts, Lead.model.ts
 routes/                             WebsiteRoute.ts, AdminPanelRoute.ts (path constants — never hardcode paths)
 scripts/admin.mts                   owner account CLI
-scripts/trace-process-art.mts       traces public/img/process/*.webp → two-tone *.svg for the particles
+scripts/trace-process-art.mts       traces public/img/process/*-tile.webp → two-tone *.svg for the particles
 tests/*.test.ts                     node:test on pure lib modules
 proxy.ts
 ```

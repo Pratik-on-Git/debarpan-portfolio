@@ -1,4 +1,4 @@
-// Traces the process tiles (public/img/process/*.webp) into the two-tone SVGs that
+// Traces the process tiles (public/img/process/*-tile.webp) into the two-tone SVGs that
 // ParticleGraphic animates (components/Application/Website/particles). Adapted from
 // MRIGAVEX's scripts/trace-graphics.mts, which made the same kind of file. Run:
 //
@@ -100,12 +100,13 @@ function splitLevel(levels: number[]) {
 }
 
 async function trace(name: string) {
-    const { data, info } = await sharp(fileURLToPath(new URL(`${name}.webp`, FOLDER))).removeAlpha().raw().toBuffer({ resolveWithObject: true })
+    const { data, info } = await sharp(fileURLToPath(new URL(`${name}-tile.webp`, FOLDER))).removeAlpha().raw().toBuffer({ resolveWithObject: true })
     const { width, height, channels } = info
     const luminance = (index: number) => (data[index * channels] + data[index * channels + 1] + data[index * channels + 2]) / 3
 
-    // The crops' rounded corners are black (the tile's own mask hides them), so
-    // near-black pixels take no part in choosing the colours.
+    // The crops once had black rounded corners baked in (now repainted, so the
+    // tile can clip them with any corner shape); near-black pixels still take
+    // no part in choosing the colours.
     const levels: number[] = []
     for (let index = 0; index < width * height; index++) if (luminance(index) > 12) levels.push(luminance(index))
     const threshold = splitLevel(levels)
@@ -177,4 +178,4 @@ ${corePath}</svg>
     console.log(`${name}.svg: ${toHex(dark)} / ${toHex(light)}, split at ${threshold}, ${corePath ? "core" : "no core"}, ${Math.round(svg.length / 1024)} KB`)
 }
 
-for (const file of readdirSync(FOLDER).filter((file) => file.endsWith(".webp"))) await trace(file.slice(0, -".webp".length))
+for (const file of readdirSync(FOLDER).filter((file) => file.endsWith("-tile.webp"))) await trace(file.slice(0, -"-tile.webp".length))
