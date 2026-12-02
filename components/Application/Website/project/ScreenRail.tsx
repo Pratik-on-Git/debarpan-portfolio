@@ -1,12 +1,13 @@
 "use client"
 
-import { useEffect, useRef, type KeyboardEvent } from "react"
+import { useEffect, useRef, useState, type KeyboardEvent } from "react"
 import Image from "next/image"
 import { useLenis } from "lenis/react"
 import PhoneMockup from "@/components/Application/Website/designer/PhoneMockup"
 import type { KeyScreen } from "@/lib/content/projects"
 import { revealDelay } from "@/lib/motion"
 import { cn } from "@/lib/utils"
+import ScreenDetailDialog from "./ScreenDetailDialog"
 
 // The design's horizontal strip of key screens: 280px phones 24px apart
 // (220px / 16px on phones), each captioned underneath, running off the right
@@ -84,24 +85,38 @@ export default function ScreenRail({ items, projectName }: { items: KeyScreen[];
         }
     }, [])
 
-    // ←/→ move the strip one phone by scrolling the page (1px of scroll = 1px
-    // of travel while pinned), clamped to the pinned stretch.
-    const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-        if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return
+    // Brings phone `index` into view by scrolling the page (1px of scroll = 1px
+    // of travel while pinned): a phone the strip has slid off-screen can't be
+    // scrolled to by the browser, because the stage clips instead of scrolling.
+    const reveal = (index: number) => {
         const { distance, step } = scene.current
         const track = trackRef.current
         const stage = stageRef.current
-        if (distance <= 0 || !track || !stage) return
-        event.preventDefault()
+        const figure = stage?.querySelectorAll("figure")[index]
+        if (distance <= 0 || !track || !stage || !figure) return
+        const box = figure.getBoundingClientRect()
+        if (box.left >= 0 && box.right <= window.innerWidth) return
         const stickyTop = parseFloat(getComputedStyle(stage).top) || 0
         const start = window.scrollY + track.getBoundingClientRect().top - stickyTop
-        const travelled = Math.min(distance, Math.max(0, window.scrollY - start))
-        // Snap to the next whole phone in the pressed direction.
-        const index = event.key === "ArrowRight" ? Math.floor(travelled / step + 0.01) + 1 : Math.ceil(travelled / step - 0.01) - 1
         const target = start + Math.min(distance, Math.max(0, index * step))
         if (lenis) lenis.scrollTo(target)
         else window.scrollTo(0, target)
     }
+
+    // ←/→ move focus to the neighbouring phone (whose focus brings it into view).
+    const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+        if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return
+        const buttons = [...(stageRef.current?.querySelectorAll<HTMLButtonElement>("button[data-screen]") ?? [])]
+        const current = buttons.indexOf(document.activeElement as HTMLButtonElement)
+        const next = buttons[current + (event.key === "ArrowRight" ? 1 : -1)]
+        if (current === -1 || !next) return
+        event.preventDefault()
+        next.focus()
+    }
+
+    // The open screen's index; kept while the dialog animates closed.
+    const [selected, setSelected] = useState<number | null>(null)
+    const [open, setOpen] = useState(false)
 
     return (
         <div ref={trackRef} className="relative">
@@ -109,7 +124,6 @@ export default function ScreenRail({ items, projectName }: { items: KeyScreen[];
                 ref={stageRef}
                 role="region"
                 aria-label={`${projectName} key screens`}
-                tabIndex={0}
                 onKeyDown={onKeyDown}
                 className={cn(
                     // Pinned: vertically centred in the viewport, but never higher than
@@ -119,22 +133,25 @@ export default function ScreenRail({ items, projectName }: { items: KeyScreen[];
                     // overflow-x there clips the y axis too, so pt-8 gives the hover lift and
                     // shadows room and -mt-8 hands it back (it only overlaps the empty bottom
                     // padding of ProjectScreens' header).
-                    "-mt-8 overflow-x-auto pt-8 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-                    "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-pf-lilac"
+                    "-mt-8 overflow-x-auto pt-8 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                 )}
             >
                 <div
                     ref={rowRef}
                     className="flex w-max gap-4 px-4 will-change-transform sm:gap-6 sm:px-[max(50px,calc((100%-1180px)/2))]"
                 >
-                    {items.map((item, index) => (
-                        <figure key={item.title} data-reveal="up" style={revealDelay(Math.min(index, 5) * 80)} className="w-[220px] shrink-0 sm:w-[280px]">
-                            <div className="group">
-                                <div className="aspect-[280.5/586] transition-[translate] duration-500 ease-(--ease-pf) group-hover:-translate-y-1.5">
+                    {items.map((item, index) => {
+                        // A screen with an image and a detail opens its panel; its button's
+                        // name is the caption (the picture is empty-alt here and labelled in
+                        // the panel). Anything else stays a plain captioned picture.
+                        const opens = !!item.image && !!item.detail
+                        const body = (
+                            <>
+                                <div className="aspect-[280.5/586] transition-[translate] duration-500 ease-(--ease-pf) group-hover:-translate-y-1.5 group-focus-visible:-translate-y-1.5">
                                     {item.image ? (
                                         <Image
                                             src={item.image.src}
-                                            alt={item.image.alt}
+                                            alt={opens ? "" : item.image.alt}
                                             width={item.image.width}
                                             height={item.image.height}
                                             sizes="(min-width: 640px) 280px, 220px"
@@ -159,14 +176,36 @@ export default function ScreenRail({ items, projectName }: { items: KeyScreen[];
                                         />
                                     )}
                                 </div>
-                                <figcaption className="mt-[18px] text-center text-base leading-[1.08] font-medium tracking-[-0.03em] text-pf-ink">
+                                <span className="mt-[18px] block text-center text-base leading-[1.08] font-medium tracking-[-0.03em] text-pf-ink">
                                     {item.title}
-                                </figcaption>
-                            </div>
-                        </figure>
-                    ))}
+                                </span>
+                            </>
+                        )
+                        return (
+                            <figure key={item.title} data-reveal="up" style={revealDelay(Math.min(index, 5) * 80)} className="w-[220px] shrink-0 sm:w-[280px]">
+                                {opens ? (
+                                    <button
+                                        type="button"
+                                        data-screen
+                                        aria-haspopup="dialog"
+                                        onClick={() => {
+                                            setSelected(index)
+                                            setOpen(true)
+                                        }}
+                                        onFocus={() => reveal(index)}
+                                        className="group block w-full rounded-[20px] text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pf-lilac"
+                                    >
+                                        {body}
+                                    </button>
+                                ) : (
+                                    <div className="group">{body}</div>
+                                )}
+                            </figure>
+                        )
+                    })}
                 </div>
             </div>
+            <ScreenDetailDialog screen={selected === null ? null : items[selected]} open={open} onOpenChange={setOpen} />
         </div>
     )
 }

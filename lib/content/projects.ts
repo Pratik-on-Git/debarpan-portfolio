@@ -28,7 +28,14 @@ export type Problem = { title: string; text: string }
 
 export type Finding = { value: string; label: string }
 
-export type KeyScreen = { title: string; image: ImageAsset | null }
+// One key screen of the rail. Clicking a screen that has an image opens its
+// detail panel (Figma "HOME"): the whole screen, `detail.title` and `text`,
+// and two more copies of the screen, each with one note laid over the part
+// it explains. Notes are in design px of the 322.33 × 667 phone render;
+// `label` takes "\n" line breaks.
+export type ScreenNote = { label: string; x: number; y: number; width: number; height: number }
+export type ScreenDetail = { title: string; text: string; notes?: ScreenNote[] }
+export type KeyScreen = { title: string; image: ImageAsset | null; detail?: ScreenDetail }
 
 // One feature row: a copy card beside a visual card. `side` says where the
 // visual sits on desktop.
@@ -267,13 +274,69 @@ export const PROJECTS: Project[] = [
                         // either theme (the old screen-1…4 crops had the export's black baked into the corners).
                         // TODO(content): the clan, grove, loop and comments screens came at 1× (281px) —
                         // 2× copies would match the others.
-                        { title: "Home - Moments & Contri", image: img(HIBISCUS, "screen-home.webp", 421, 871, "Hibiscus District home screen with moments and contributions") },
-                        { title: "Home - Post Preview", image: img(HIBISCUS, "screen-post.webp", 421, 870, "A post preview on the Hibiscus District home feed") },
-                        { title: "Clan Home", image: img(HIBISCUS, "screen-clan.webp", 281, 587, "A clan's home feed with posts from its members") },
-                        { title: "Profile/Space", image: img(HIBISCUS, "screen-space.webp", 421, 871, "A member's Space: badges, stats, life span and contributions") },
-                        { title: "Grove/Channels", image: img(HIBISCUS, "screen-grove.webp", 281, 581, "The Grove: featured clans and the member's own clans") },
-                        { title: "Loops/Reel", image: img(HIBISCUS, "screen-loop.webp", 281, 587, "A full-screen loop of a phone grip, with reactions and a follow button") },
-                        { title: "Comments & Description - Loop Expand", image: img(HIBISCUS, "screen-comments.webp", 281, 580, "A loop expanded to its description and comments") },
+                        {
+                            title: "Home - Moments & Contri",
+                            image: img(HIBISCUS, "screen-home.webp", 421, 871, "Hibiscus District home screen with moments and contributions"),
+                            // From the Figma "HOME" detail frame.
+                            detail: {
+                                title: "Home",
+                                text: "The home screen combines Moments, notifications, a contribution prompt and a visual feed. Ghost icons identify archived members, while countdown badges show when active accounts are approaching archival.",
+                                notes: [
+                                    { label: "Post your ‘Moments’ here", x: 13, y: 101, width: 297, height: 106 },
+                                    { label: "Your posts appear here,\non the feed.", x: 13, y: 279, width: 297, height: 354 },
+                                ],
+                            },
+                        },
+                        // TODO(content): the details below are drafts written from the screens
+                        // (only Home's is designed) — the client's copy and notes go here.
+                        {
+                            title: "Home - Post Preview",
+                            image: img(HIBISCUS, "screen-post.webp", 421, 870, "A post preview on the Hibiscus District home feed"),
+                            detail: {
+                                title: "Post Preview",
+                                text: "A post opens on its photo carousel, followed by who liked it, the caption and one row of reactions — star, comment, share and dislike — with the next contribution waiting just below.",
+                            },
+                        },
+                        {
+                            title: "Clan Home",
+                            image: img(HIBISCUS, "screen-clan.webp", 281, 587, "A clan's home feed with posts from its members"),
+                            detail: {
+                                title: "Clan Home",
+                                text: "A clan's own feed: its members' posts on one thread, hashtags in the clan's amber and reactions counted under every picture, with search and the menu kept in the header.",
+                            },
+                        },
+                        {
+                            title: "Profile/Space",
+                            image: img(HIBISCUS, "screen-space.webp", 421, 871, "A member's Space: badges, stats, life span and contributions"),
+                            detail: {
+                                title: "Space",
+                                text: "A member's Space gathers their portrait, earned badges, followers, contributions and housing level. The Life Span bar counts the years they have on the platform before their account is archived.",
+                            },
+                        },
+                        {
+                            title: "Grove/Channels",
+                            image: img(HIBISCUS, "screen-grove.webp", 281, 581, "The Grove: featured clans and the member's own clans"),
+                            detail: {
+                                title: "Grove",
+                                text: "The Grove is where clans are found: featured clans to browse, the clans a member already belongs to, and a shortcut to join another.",
+                            },
+                        },
+                        {
+                            title: "Loops/Reel",
+                            image: img(HIBISCUS, "screen-loop.webp", 281, 587, "A full-screen loop of a phone grip, with reactions and a follow button"),
+                            detail: {
+                                title: "Loops",
+                                text: "Loops are full-screen short videos. The creator, a follow button and the reactions sit over the foot of the frame, just above the tab bar's own loop tab.",
+                            },
+                        },
+                        {
+                            title: "Comments & Description - Loop Expand",
+                            image: img(HIBISCUS, "screen-comments.webp", 281, 580, "A loop expanded to its description and comments"),
+                            detail: {
+                                title: "Loop Expand",
+                                text: "Expanding a loop slides its description and comments up over the video. Reactions from the author are tagged on each comment, with replies and stars one tap away.",
+                            },
+                        },
                     ],
                 },
                 features: [
