@@ -161,7 +161,7 @@ export type CaseStudy = {
     // `wall` (Hibiscus District) rebuilds the results picture as live tiles
     // that zoom with the scroll; `image` then stays as the export it was
     // built from, and its alt text names the wall.
-    results: { eyebrow: string; title: string; image: ImageAsset; wall?: WallTile[]; presentation?: "vignette" }
+    results: { eyebrow: string; title: string; image: ImageAsset; wall?: WallTile[]; presentation?: "vignette" | "wide" }
     // "**…** emphasis", one string per paragraph.
     reflection: { eyebrow: string; title: string; paragraphs: string[] }
 }
@@ -704,7 +704,8 @@ export const PROJECTS: Project[] = [
             results: {
                 eyebrow: "Results",
                 title: "Rebars. Reformed. Digitally.",
-                image: img(TATA_TISCON, "results.webp", 1280, 577, "Looking down on a semicircular parliament chamber of green seats and timber desks"),
+                image: img(TATA_TISCON, "results-chamber.webp", 2560, 1154, "Looking down on a semicircular parliament chamber of green seats and timber desks"),
+                presentation: "wide",
             },
             reflection: {
                 eyebrow: "Reflection",

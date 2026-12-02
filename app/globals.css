@@ -573,6 +573,30 @@ html[data-pf-header="floating"] .pf-sticky-sub {
   height: 141.59445%;
 }
 
+/* Tata Tiscon Results ("wide"): the Central Vista chamber, full-bleed. The
+   Figma lays a bottom fade (Rectangle 192) and a 3360 × 959 radial ellipse
+   (Ellipse 1) over the photo; both dissolve into the canvas — black in dark
+   mode, the page white in light — so the same vignette reads in both themes
+   end to end, over a clean (un-faded) photo. Percentages are the Figma px
+   over the 1280 × 577 frame. */
+.pf-results-wide-fade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 69.34%, var(--pf-canvas) 103.84%);
+}
+.pf-results-wide-vignette {
+  position: absolute;
+  z-index: 1;
+  top: -28.0555%;
+  left: -81.25%;
+  width: 262.5%;
+  height: 166.204506%;
+  pointer-events: none;
+  background: radial-gradient(50% 50% at 50% 50%, transparent 0%, var(--pf-canvas) 65.48%);
+}
+
 /* ── Portfolio motion ────────────────────────────────────────────────
    One small vocabulary, used the same way on every section:
 

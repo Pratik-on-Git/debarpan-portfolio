@@ -55,6 +55,21 @@ export default function ProjectResults({ results, palette = "amber" }: { results
                     </div>
                     <div aria-hidden className="pf-results-vignette" />
                 </div>
+            ) : results.presentation === "wide" ? (
+                // Full-bleed, no 1280 cap (Tata Tiscon's Central Vista
+                // chamber): the clean photo covers the whole frame, then the
+                // Figma's bottom fade and radial ellipse are laid over it — both
+                // dissolving into the canvas, so the vignette reads the same in
+                // light and dark (the "ellipse, dynamic end to end" the design
+                // asks for). The cover layer is 10% taller than the frame so
+                // the ±5% drift never shows an edge.
+                <div data-reveal="fade" style={revealDelay(150)} className="pf-results-frame relative mt-12 w-full aspect-1280/577 overflow-hidden sm:mt-[72px]">
+                    <div className="pf-parallax absolute inset-x-0 -inset-y-[10%]">
+                        <Image src={results.image.src} alt={results.image.alt} fill quality={90} sizes="100vw" className="object-cover" />
+                    </div>
+                    <div aria-hidden className="pf-results-wide-fade" />
+                    <div aria-hidden className="pf-results-wide-vignette" />
+                </div>
             ) : (
                 <div data-reveal="fade" style={revealDelay(150)} className="relative mx-auto mt-12 aspect-1280/577 max-w-[1280px] overflow-hidden sm:mt-[72px]">
                     {/* 16% taller than the frame and contained, so the drift (±5%) never
