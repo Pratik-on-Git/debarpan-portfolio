@@ -10,9 +10,11 @@ import { revealDelay } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 import CountdownWidget from "./CountdownWidget"
 import FlexworxHome from "./flexworx/FlexworxHome"
+import TataTisconHome from "./tata-tiscon/TataTisconHome"
 import LaptopFrame from "./LaptopFrame"
 import RoomView from "./RoomView"
 import AreaView from "./AreaView"
+import ProcessCarousel from "./ProcessCarousel"
 import ServiceToggle from "./ServiceToggle"
 import ShortcutsView from "./ShortcutsView"
 import ScreenRail from "./ScreenRail"
@@ -71,6 +73,7 @@ export default function ProjectScreens({ screens, projectName }: { screens: Case
                 <div className={cn(PAGE_FRAME, "mt-8 sm:mt-[50px]")}>
                     <LaptopFrame image={showcase.image} site={screens.site}>
                         {showcase.page === "flexworx-home" && <FlexworxHome label={showcase.image.alt} />}
+                        {showcase.page === "tata-tiscon-home" && <TataTisconHome label={showcase.image.alt} />}
                     </LaptopFrame>
                 </div>
             )}
@@ -152,6 +155,8 @@ function FeatureRow({ feature }: { feature: Feature }) {
                 <ShortcutsView visual={visual} />
             ) : visual.kind === "services" ? (
                 <ServiceToggle visual={visual} />
+            ) : visual.kind === "process" ? (
+                <ProcessCarousel visual={visual} />
             ) : visual.kind === "beds" ? (
                 <RoomView visual={visual} />
             ) : visual.kind === "area" ? (

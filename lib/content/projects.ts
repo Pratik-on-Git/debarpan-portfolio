@@ -121,7 +121,7 @@ export type ScreenTab = { id: string; label: string; image: ImageAsset | null; p
 // `page` on a laptop names a page rebuilt in markup (project/flexworx/*),
 // shown in the screenshot's place; the image stays as the record of what it
 // was built from, and its alt labels the coded screen.
-export type LaptopPage = "flexworx-home"
+export type LaptopPage = "flexworx-home" | "tata-tiscon-home"
 export type Showcase =
     | { kind: "rail"; items: KeyScreen[] }
     | { kind: "laptop"; image: ImageAsset; page?: LaptopPage }
@@ -668,6 +668,7 @@ export const PROJECTS: Project[] = [
                 showcase: {
                     kind: "laptop",
                     image: img(TATA_TISCON, "live-site.webp", 1172, 759, "The Tata Tiscon home page: “Building Strength. Shaping Dreams.” over a steel plant at night"),
+                    page: "tata-tiscon-home",
                 },
                 features: [
                     {
