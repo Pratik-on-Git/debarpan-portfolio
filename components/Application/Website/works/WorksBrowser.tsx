@@ -29,18 +29,24 @@ export type WorkRow = {
 
 const LIST_ID = "works-list"
 
+// The first filter, and the one the page opens on: every project, in
+// PROJECTS order, whatever its category.
+const ALL = { id: "all", label: "All Projects" } as const
+const FILTERS = [ALL, ...WORK_CATEGORIES]
+type WorkFilter = (typeof FILTERS)[number]["id"]
+
 // Clears the site header when the list is brought back into view (it shows
 // again on the way up, and the local nav steps out of its way).
 const HEADER_CLEARANCE = 120
 
 // The Works page below the site header: the local nav as category filters,
-// the hero (server-rendered, passed in), then the projects in the picked
-// category. The filter is plain client state — the page stays fully static.
+// the hero (server-rendered, passed in), then every project ("All Projects",
+// the default) or those in the picked category. The filter is plain client state — the page stays fully static.
 //
 // Picking a category while scrolled past the top of the list glides back to
 // it, so the change is never made out of sight.
 export default function WorksBrowser({ hero, rows }: { hero: ReactNode; rows: WorkRow[] }) {
-    const [category, setCategory] = useState<WorkCategory>(WORK_CATEGORIES[0].id)
+    const [category, setCategory] = useState<WorkFilter>(ALL.id)
     const list = useRef<HTMLDivElement>(null)
     const lenis = useLenis()
 
@@ -52,7 +58,7 @@ export default function WorksBrowser({ hero, rows }: { hero: ReactNode; rows: Wo
     const select = (id: string) => {
         const top = list.current?.getBoundingClientRect().top
         glide.current = top !== undefined && top < 64
-        setCategory(id as WorkCategory)
+        setCategory(id as WorkFilter)
     }
 
     useEffect(() => {
@@ -63,14 +69,14 @@ export default function WorksBrowser({ hero, rows }: { hero: ReactNode; rows: Wo
         lenis.scrollTo(list.current, { offset: -HEADER_CLEARANCE })
     }, [category, lenis])
 
-    const shown = rows.filter((row) => row.categories.includes(category))
-    const label = WORK_CATEGORIES.find((item) => item.id === category)?.label
+    const shown = category === ALL.id ? rows : rows.filter((row) => row.categories.includes(category))
+    const label = FILTERS.find((item) => item.id === category)?.label
 
     return (
         <>
             <LocalNav
                 label={WORKS_CONTENT.localNav.label}
-                items={WORK_CATEGORIES.map(({ id, label }) => ({ id, label }))}
+                items={FILTERS.map(({ id, label }) => ({ id, label }))}
                 cta={{ label: WORKS_CONTENT.localNav.cta, href: WEBSITE_CONTACT_FOR("designer") }}
                 ctaVariant="solid"
                 filter={{ selected: category, onSelect: select, controls: LIST_ID }}
@@ -79,7 +85,7 @@ export default function WorksBrowser({ hero, rows }: { hero: ReactNode; rows: Wo
             <div ref={list} id={LIST_ID}>
                 {shown.length ? (
                     // Keyed by category so a switch re-runs the rows' reveal.
-                    <ul key={category} aria-label={`${label} projects`}>
+                    <ul key={category} aria-label={category === ALL.id ? label : `${label} projects`}>
                         {shown.map((row, index) => (
                             <Row key={row.slug} row={row} index={index} />
                         ))}
