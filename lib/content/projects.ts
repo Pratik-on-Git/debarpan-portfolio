@@ -704,7 +704,7 @@ export const PROJECTS: Project[] = [
             results: {
                 eyebrow: "Results",
                 title: "Rebars. Reformed. Digitally.",
-                image: img(TATA_TISCON, "results-chamber.webp", 2560, 1154, "Looking down on a semicircular parliament chamber of green seats and timber desks"),
+                image: img(TATA_TISCON, "results-chamber.png", 2760, 1406, "Looking down on a semicircular parliament chamber of green seats and timber desks"),
                 presentation: "wide",
             },
             reflection: {
