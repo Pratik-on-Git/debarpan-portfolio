@@ -147,6 +147,13 @@
   --pf-glow-page: radial-gradient(70% 60% at 0% 100%, rgba(64, 52, 214, 0.45) 0%, transparent 70%), radial-gradient(40% 70% at 95% 0%, rgba(5, 120, 205, 0.35) 0%, transparent 75%);
   --pf-glow-slide: radial-gradient(60% 95% at 100% 75%, rgba(70, 96, 230, 0.5) 0%, rgba(55, 70, 170, 0.22) 45%, transparent 78%);
   --pf-glow-footer: radial-gradient(48% 95% at 46% 0%, rgba(40, 58, 130, 0.32) 0%, rgba(24, 34, 84, 0.18) 45%, transparent 100%);
+  /* Hero lights (designer/HeroLights): ray tints, how they meet the page,
+     the cursor light and the grain that dithers the glows' banding. */
+  --pf-ray-teal: rgba(120, 205, 245, 0.13);
+  --pf-ray-indigo: rgba(150, 140, 255, 0.12);
+  --pf-ray-blend: screen;
+  --pf-hero-cursor: rgba(140, 170, 255, 0.075);
+  --pf-grain-opacity: 0.05;
 
   /* Gradient type. The pill gradient is a fill, so it never changes. */
   --pf-type-cool: linear-gradient(90deg, #667cff 0%, #885bff 65%);
@@ -208,6 +215,12 @@
   --pf-glow-teal: radial-gradient(46% 68% at 100% 0%, rgba(56, 170, 220, 0.26) 0%, rgba(90, 190, 230, 0.14) 38%, rgba(140, 215, 240, 0.06) 66%, transparent 92%);
   --pf-glow-page: radial-gradient(70% 60% at 0% 100%, rgba(102, 124, 255, 0.24) 0%, transparent 70%), radial-gradient(40% 70% at 95% 0%, rgba(5, 150, 220, 0.18) 0%, transparent 75%);
   --pf-glow-slide: radial-gradient(60% 95% at 100% 75%, rgba(70, 96, 230, 0.34) 0%, rgba(99, 116, 220, 0.14) 45%, transparent 78%);
+  /* On white, light can't be added, so the rays are tints laid over it. */
+  --pf-ray-teal: rgba(56, 165, 220, 0.1);
+  --pf-ray-indigo: rgba(102, 110, 255, 0.085);
+  --pf-ray-blend: normal;
+  --pf-hero-cursor: rgba(102, 124, 255, 0.07);
+  --pf-grain-opacity: 0.025;
   --pf-glow-footer: radial-gradient(48% 95% at 46% 0%, rgba(99, 102, 241, 0.16) 0%, rgba(99, 102, 241, 0.07) 45%, transparent 100%);
 
   --pf-type-cool: linear-gradient(90deg, #4f5fe8 0%, #7340e8 65%);
@@ -1245,6 +1258,226 @@ html[data-pf-header="floating"] .pf-sticky-sub {
 @keyframes pf-sheen {
   to {
     transform: translate3d(320%, 0, 0);
+  }
+}
+
+/* Hero lights (designer/HeroLights). The design's corner glows as light
+   sources: teal from the top right, indigo from the bottom left, each a glow
+   plus a fan of soft rays from its corner (two fans per corner, swaying
+   against each other, so the light interferes instead of looping visibly).
+     ignite   on first paint each source swells out of its corner, teal first
+     breathe  the glow slowly swells and dims (11s / 14s)
+     sway     the fans rock a few degrees about the corner (17–23s), and
+     shimmer  pulse (7s / 9s) — no two periods share a factor, so the
+              composition doesn't repeat for minutes
+     lean     with a fine pointer over the card both sources drift toward it,
+              teal deeper than indigo, and the one nearer the cursor
+              brightens; a faint light follows the cursor itself
+   The headline band dissolves into the canvas: stopped hard, its edge read
+   as a line across the card (#F2F2F5 on white plainly, #060606 on black
+   against the glows). Grain dithers the 8-bit banding of large soft
+   gradients on near-black. Transform and opacity only; the loops pause
+   while the hero is off screen (`data-paused`), and with reduced motion
+   nothing moves at all. */
+.pf-hero-lights {
+  position: absolute;
+  inset: 0;
+  z-index: -10;
+  overflow: clip;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.pf-hero-lights > * {
+  position: absolute;
+  inset: 0;
+}
+
+.pf-hero-band {
+  bottom: auto;
+  height: clamp(240px, 38.6cqw, 456px);
+  background: var(--pf-stage);
+  mask-image: linear-gradient(to bottom, #000 35%, rgba(0, 0, 0, 0.55) 65%, transparent);
+}
+
+.pf-hero-source {
+  transform-origin: var(--origin);
+  translate: calc(var(--hx, 0) * 22px * var(--depth)) calc(var(--hy, 0) * 14px * var(--depth));
+}
+.pf-hero-source--teal {
+  --origin: 100% 0%;
+  --depth: 1.35;
+  --ray: var(--pf-ray-teal);
+  --ignite-delay: 120ms;
+  opacity: calc(0.9 + (var(--hx, 0) - var(--hy, 0)) * 0.05);
+}
+.pf-hero-source--indigo {
+  --origin: 0% 100%;
+  --depth: 0.9;
+  --ray: var(--pf-ray-indigo);
+  --ignite-delay: 420ms;
+  opacity: calc(0.9 + (var(--hy, 0) - var(--hx, 0)) * 0.05);
+}
+.pf-hero-source > * {
+  position: absolute;
+  inset: 0;
+  transform-origin: var(--origin);
+}
+
+.pf-hero-rays {
+  mix-blend-mode: var(--pf-ray-blend);
+  mask-image: radial-gradient(circle at var(--origin), #000 0%, rgba(0, 0, 0, 0.6) 26%, transparent 60%);
+}
+.pf-hero-rays::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform-origin: var(--origin);
+}
+/* conic 0deg points up; the fans sit inside the card's quarter, clear of
+   both edges, so the sway never shows a fan's border. */
+.pf-hero-source--teal .pf-hero-rays {
+  background: conic-gradient(
+    from 180deg at 100% 0%,
+    transparent 10deg,
+    var(--ray) 14deg,
+    transparent 19deg,
+    transparent 27deg,
+    color-mix(in srgb, var(--ray) 60%, transparent) 30deg,
+    transparent 33deg,
+    transparent 40deg,
+    var(--ray) 45deg,
+    transparent 52deg,
+    transparent 60deg,
+    color-mix(in srgb, var(--ray) 70%, transparent) 63deg,
+    transparent 67deg
+  );
+}
+.pf-hero-source--teal .pf-hero-rays::after {
+  background: conic-gradient(
+    from 180deg at 100% 0%,
+    transparent 20deg,
+    color-mix(in srgb, var(--ray) 55%, transparent) 23deg,
+    transparent 26deg,
+    transparent 47deg,
+    color-mix(in srgb, var(--ray) 75%, transparent) 53deg,
+    transparent 58deg,
+    transparent 70deg,
+    color-mix(in srgb, var(--ray) 45%, transparent) 74deg,
+    transparent 78deg
+  );
+}
+.pf-hero-source--indigo .pf-hero-rays {
+  background: conic-gradient(
+    from 0deg at 0% 100%,
+    transparent 14deg,
+    color-mix(in srgb, var(--ray) 70%, transparent) 18deg,
+    transparent 22deg,
+    transparent 31deg,
+    var(--ray) 37deg,
+    transparent 44deg,
+    transparent 55deg,
+    color-mix(in srgb, var(--ray) 60%, transparent) 58deg,
+    transparent 62deg,
+    transparent 68deg,
+    var(--ray) 72deg,
+    transparent 77deg
+  );
+}
+.pf-hero-source--indigo .pf-hero-rays::after {
+  background: conic-gradient(
+    from 0deg at 0% 100%,
+    transparent 24deg,
+    color-mix(in srgb, var(--ray) 50%, transparent) 27deg,
+    transparent 30deg,
+    transparent 46deg,
+    color-mix(in srgb, var(--ray) 70%, transparent) 50deg,
+    transparent 54deg
+  );
+}
+
+.pf-hero-cursor {
+  background: radial-gradient(560px circle at var(--cx, 50%) var(--cy, 50%), var(--pf-hero-cursor), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.9s var(--ease-pf);
+}
+.pf-hero-lights[data-pointer] .pf-hero-cursor {
+  opacity: 1;
+}
+
+.pf-grain {
+  opacity: var(--pf-grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pf-hero-source {
+    animation: pf-hero-ignite 2.6s var(--ease-pf) var(--ignite-delay) backwards;
+  }
+  .pf-hero-source--teal .pf-hero-glow {
+    animation: pf-hero-breathe 11s ease-in-out infinite;
+  }
+  .pf-hero-source--indigo .pf-hero-glow {
+    animation: pf-hero-breathe 14s ease-in-out -5s infinite;
+  }
+  .pf-hero-source--teal .pf-hero-rays {
+    animation:
+      pf-hero-sway 17s ease-in-out infinite,
+      pf-hero-shimmer 7s ease-in-out infinite;
+  }
+  .pf-hero-source--teal .pf-hero-rays::after {
+    animation: pf-hero-sway 23s ease-in-out -9s infinite reverse;
+  }
+  .pf-hero-source--indigo .pf-hero-rays {
+    animation:
+      pf-hero-sway 19s ease-in-out -6s infinite,
+      pf-hero-shimmer 9s ease-in-out -3s infinite;
+  }
+  .pf-hero-source--indigo .pf-hero-rays::after {
+    animation: pf-hero-sway 29s ease-in-out -14s infinite reverse;
+  }
+  .pf-hero-lights[data-paused] *,
+  .pf-hero-lights[data-paused] *::after {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes pf-hero-ignite {
+  from {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+}
+@keyframes pf-hero-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.8;
+  }
+}
+@keyframes pf-hero-sway {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+@keyframes pf-hero-shimmer {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+  35% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.5;
   }
 }
 

@@ -4,6 +4,7 @@ import { PAGE_FRAME } from "@/components/Application/Website/portfolio/Section"
 import { DESIGNER_CONTENT } from "@/lib/content/designer"
 import { focusStep, revealDelay } from "@/lib/motion"
 import DeviceFrame from "./DeviceFrame"
+import HeroLights from "./HeroLights"
 import ProfileScreen from "./ProfileScreen"
 
 const { hero } = DESIGNER_CONTENT
@@ -19,8 +20,10 @@ const { hero } = DESIGNER_CONTENT
 // than the design's 280–330px blur filters, which are expensive to paint;
 // their colours were matched against the Figma export point by point.
 //
-// Intro on first paint (CSS only, no waiting for JS): the glows fade up,
-// then the whole composition racks into focus — it starts oversized and
+// The lighting (glows, rays, band, cursor light, grain) lives in HeroLights.
+//
+// Intro on first paint (CSS only, no waiting for JS): the corner lights
+// ignite, then the whole composition racks into focus — it starts oversized and
 // completely out of focus, as the reference motion does, and resolves into
 // the frame while the headline rises out of its masks. Everything inside
 // stays volatile a beat longer: headline, device, then each block of the
@@ -31,16 +34,7 @@ export default function DesignerHero() {
     return (
         <section id="overview" aria-labelledby="designer-title" className={`${PAGE_FRAME} pt-6 pb-12 sm:pt-12 sm:pb-16 lg:py-[75px]`}>
             <div className="pf-smooth @container relative isolate overflow-hidden rounded-[28px] border border-pf-line bg-pf-canvas sm:rounded-[50px]">
-                <div aria-hidden data-intro="fade" className="absolute inset-0 -z-10">
-                    <div className="pf-glow-indigo absolute inset-0" />
-                    {/* Headline band. In dark mode (#060606 on #000) its edge is
-                        imperceptible, as in the design; on the light page the
-                        grey band on white, tinted by the teal glow, read as a
-                        hard blue line across the card, so there it dissolves
-                        into the canvas instead of stopping. */}
-                    <div className="absolute inset-x-0 top-0 h-[clamp(240px,38.6cqw,456px)] bg-pf-stage pf-light:[mask-image:linear-gradient(to_bottom,#000_45%,transparent)]" />
-                    <div className="pf-glow-teal absolute inset-0" />
-                </div>
+                <HeroLights />
 
                 <div data-intro="focus" className="px-4 pt-12 pb-4 sm:px-[8.47cqw] sm:pt-[7.54cqw] sm:pb-[8.4cqw]">
                     <RevealLines
