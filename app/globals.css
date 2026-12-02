@@ -500,15 +500,8 @@ html[data-pf-header="floating"] .pf-sticky-sub {
   }
 }
 
-/* Photos whose edge fade is baked into the file (to black for a case study's
-   Results picture, to the #121212 card for the next-project art). That suits
-   the dark page, but on the light one it would leave a dark frame round the
-   picture. So in light mode a mask dissolves the picture into whatever sits
-   behind it, and the theme's own canvas or card shows through instead.
-   The Results mask runs over the same band as the baked fade, so light mode
-   shows as much of the photo as dark mode does. Its ramps ease in (alpha
-   ≈ t²): the outer, darkest part of the fade is almost fully transparent,
-   which keeps the half-dark pixels from reading as a grey haze over white. */
+/* Photos whose edge fade is baked into the file. The dark artwork is the
+   reference; light mode masks those same baked pixels away to the canvas. */
 [data-pf-theme="light"] .pf-fade-edges {
   mask-image:
     linear-gradient(
@@ -542,15 +535,16 @@ html[data-pf-header="floating"] .pf-sticky-sub {
   mask-composite: intersect;
 }
 [data-pf-theme="light"] .pf-fade-left {
-  /* The art's baked fade covers its left 300 of 560px (54%), so the ramp
-     starts there. */
+  /* Dark mode is the visual reference: its city artwork becomes distinct at
+     about 40% of the art width. Finish the light-only fade at that same
+     visible boundary, leaving the dark export completely untouched. */
   mask-image: linear-gradient(
     90deg,
-    rgb(0 0 0 / 0) 50%,
-    rgb(0 0 0 / 0.16) 55%,
-    rgb(0 0 0 / 0.5) 61%,
-    rgb(0 0 0 / 0.84) 67%,
-    #000 72%
+    rgb(0 0 0 / 0) 0%,
+    rgb(0 0 0 / 0.16) 10%,
+    rgb(0 0 0 / 0.5) 22%,
+    rgb(0 0 0 / 0.84) 34%,
+    #000 40%
   );
 }
 
@@ -566,10 +560,10 @@ html[data-pf-header="floating"] .pf-sticky-sub {
   width: 213.28125%;
   height: 155.28596%;
   pointer-events: none;
-  background: radial-gradient(50% 50% at 50% 50%, rgb(0 0 0 / 0) 0%, #000 65.48%);
+  background: radial-gradient(50% 50% at 50% 50%, transparent 0%, var(--pf-canvas) 65.48%);
 }
 .pf-results-frame {
-  background: #000;
+  background: var(--pf-canvas);
 }
 .pf-results-source {
   position: absolute;
@@ -577,12 +571,6 @@ html[data-pf-header="floating"] .pf-sticky-sub {
   left: -3.984375%;
   width: 107.890625%;
   height: 141.59445%;
-}
-[data-pf-theme="light"] .pf-results-frame {
-  background: var(--pf-canvas);
-}
-[data-pf-theme="light"] .pf-results-vignette {
-  background: radial-gradient(50% 50% at 50% 50%, rgb(255 255 255 / 0) 0%, var(--pf-canvas) 65.48%);
 }
 
 /* ── Portfolio motion ────────────────────────────────────────────────
@@ -1088,14 +1076,10 @@ html[data-pf-header="floating"] .pf-sticky-sub {
     animation: pf-wall-breathe var(--breathe-duration, 10s) ease-in-out var(--breathe-delay, 0s) infinite alternate;
   }
 }
-/* The design's vignette: clear in the middle, the canvas from 65% out. On
-   the light page a white veil that deep washes the middle tiles out, so it
-   stays clear further in. */
+/* The design's vignette: clear in the middle, the canvas from 65% out. The
+   same geometry is used in either theme; only the canvas colour changes. */
 .pf-wall-vignette {
   background: radial-gradient(50% 50% at 50% 50%, transparent 0%, var(--pf-canvas) 65.48%);
-}
-[data-pf-theme="light"] .pf-wall-vignette {
-  background: radial-gradient(50% 50% at 50% 50%, transparent 0%, transparent 24%, var(--pf-canvas) 65.48%);
 }
 /* The choreography, over the pinned stretch, while the zoom runs
    throughout (1 → 1.45; the photo exports soften past that):
