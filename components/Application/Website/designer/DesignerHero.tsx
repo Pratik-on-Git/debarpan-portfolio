@@ -33,8 +33,12 @@ export default function DesignerHero() {
             <div className="pf-smooth @container relative isolate overflow-hidden rounded-[28px] border border-pf-line bg-pf-canvas sm:rounded-[50px]">
                 <div aria-hidden data-intro="fade" className="absolute inset-0 -z-10">
                     <div className="pf-glow-indigo absolute inset-0" />
-                    {/* Headline band */}
-                    <div className="absolute inset-x-0 top-0 h-[clamp(240px,38.6cqw,456px)] bg-pf-stage" />
+                    {/* Headline band. In dark mode (#060606 on #000) its edge is
+                        imperceptible, as in the design; on the light page the
+                        grey band on white, tinted by the teal glow, read as a
+                        hard blue line across the card, so there it dissolves
+                        into the canvas instead of stopping. */}
+                    <div className="absolute inset-x-0 top-0 h-[clamp(240px,38.6cqw,456px)] bg-pf-stage pf-light:[mask-image:linear-gradient(to_bottom,#000_45%,transparent)]" />
                     <div className="pf-glow-teal absolute inset-0" />
                 </div>
 
