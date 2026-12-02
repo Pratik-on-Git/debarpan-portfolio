@@ -466,9 +466,7 @@ export const PROJECTS: Project[] = [
                 title: "Go Live!",
                 // "{site}" becomes the link to the live website.
                 lead: "Visit the {site} website and give it a look.",
-                // TODO(content): the live Flexworx URL. Until it arrives the
-                // name renders bright but inert, never a dead link.
-                site: { name: "Flexworx", href: "" },
+                site: { name: "Flexworx", href: "https://flexworx.theqa.in" },
                 showcase: {
                     kind: "laptop",
                     image: img(FLEXWORX, "live-site.webp", 1172, 759, "The Flexworx home page: “Every Space Tells a Story.” over a bottle-green workstation"),

@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 // The Flexworx home page hero ("Every Space Tells a Story."), rebuilt in
 // markup for the laptop showcase (Figma "MacBook Air - 2", 1180 × 767) on
 // the clean workstation photo: the dark wash from the top-left corner, the
-// headline, the intro and its "Tell your story" pill, and the carousel
+// headline, the intro and its "Tell your story" button, and the carousel
 // pager.
 //
 // Scale: like the Urban Guest pages, `--spacing` is one design pixel of the
@@ -25,8 +25,8 @@ import { cn } from "@/lib/utils"
 //
 // The photo is the client's upscaled original (public/img/projects/
 // flexworx/hero-workstation.webp, 2360 × 1534, 2× the screen); it fills
-// the frame as in the design (matched against the export to within a few
-// px, so plain `object-cover` is it).
+// the screen as in the design (checked against the export: plain
+// `object-cover` lines up to the pixel).
 
 const CAP = "[text-box:trim-both_cap_alphabetic]"
 const TEXT_SM = "text-[length:--spacing(14.75)] leading-[--spacing(19)]"
@@ -50,12 +50,13 @@ export default function FlexworxHome({ label }: { label: string }) {
                 />
             </div>
 
-            {/* "Rectangle 12114": a black wash, rotated 30°, that darkens the
-                top-left so the cream headline reads on the grey floor. */}
-            <span
-                aria-hidden
-                className="absolute top-[--spacing(-809.12)] left-[--spacing(-819.15)] h-[--spacing(1505.45)] w-[--spacing(1298.17)] rotate-30 bg-[linear-gradient(271.68deg,transparent_7.37%,#000_81.82%)]"
-            />
+            {/* "Rectangle 12114": the black wash that darkens the top-left so
+                the cream headline reads on the grey floor. Figma's CSS for it
+                (a 1298 × 1505 box rotated 30°) doesn't land where Figma draws
+                it under any CSS pivot, so this is the wash measured from the
+                design export against the clean photo: 70% black in the
+                corner, clear by just past the middle, running down-right. */}
+            <span aria-hidden className="absolute inset-0 bg-[linear-gradient(120deg,rgba(0,0,0,0.7)_3%,transparent_56%)]" />
 
             <p
                 data-reveal="up"

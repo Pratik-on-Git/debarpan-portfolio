@@ -68,7 +68,7 @@ export default function ProjectScreens({ screens, projectName }: { screens: Case
             )}
             {showcase.kind === "laptop" && (
                 <div className={cn(PAGE_FRAME, "mt-8 sm:mt-[50px]")}>
-                    <LaptopFrame image={showcase.image}>
+                    <LaptopFrame image={showcase.image} site={screens.site}>
                         {showcase.page === "flexworx-home" && <FlexworxHome label={showcase.image.alt} />}
                     </LaptopFrame>
                 </div>
