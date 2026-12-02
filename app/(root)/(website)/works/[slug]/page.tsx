@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
+import BackLink from "@/components/Application/Website/portfolio/BackLink"
 import LocalNav from "@/components/Application/Website/portfolio/LocalNav"
 import NextProject from "@/components/Application/Website/project/NextProject"
 import ProjectChallenge from "@/components/Application/Website/project/ProjectChallenge"
@@ -71,7 +72,10 @@ async function ProjectCaseStudy({ params }: Pick<PageProps<"/works/[slug]">, "pa
         <>
             <LocalNav
                 label={`${project.name} sections`}
-                title={study.navTitle ?? project.name}
+                // A back control (like the browser's own) takes the title slot:
+                // it returns to whichever page the visitor arrived from, or up
+                // to Works on a direct entry.
+                back={<BackLink />}
                 // Same order as the sections below (the scroll-spy walks this
                 // list in document order), i.e. the designs' local nav.
                 items={[

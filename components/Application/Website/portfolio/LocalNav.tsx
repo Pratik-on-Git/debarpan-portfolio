@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import Link from "next/link"
 import { cn } from "@/lib/utils"
 import { PillLabel, pillClassName } from "./Pill"
@@ -12,6 +12,9 @@ export type LocalNavProps = {
     // Optional page title on the left (Contact); without it the section links
     // sit on the left (Designer).
     title?: string
+    // A back control shown on the left in place of the title (case studies):
+    // the section links and CTA shift to the right, same as with a title.
+    back?: ReactNode
     // `id`s match the sections on the page.
     items: { id: string; label: string }[]
     cta: { label: string; href: string }
@@ -37,7 +40,7 @@ const ACTIVE_LINE = 0.35
 // current section is tracked from scroll position (one rAF-batched read per
 // frame) and exposed as aria-current. The CTA is a plain <a> for mailto: /
 // external links and same-page anchors, a <Link> for site routes.
-export default function LocalNav({ label, title, items, cta, ctaVariant = "primary", filter }: LocalNavProps) {
+export default function LocalNav({ label, title, back, items, cta, ctaVariant = "primary", filter }: LocalNavProps) {
     const [current, setCurrent] = useState<string | undefined>(items[0]?.id)
     const [stuck, setStuck] = useState(false)
     // A zero-height marker where the bar sits in the flow. The bar itself
@@ -121,9 +124,11 @@ export default function LocalNav({ label, title, items, cta, ctaVariant = "prima
                 className="pf-local-nav sticky top-0 z-40 border-b border-pf-line bg-[var(--pf-glass)] backdrop-blur-xl backdrop-saturate-150"
             >
                 <nav aria-label={label} className={cn(PAGE_FRAME, "flex h-14 items-center justify-between gap-4 sm:h-16")}>
-                    {title ? (
+                    {back || title ? (
                         <>
-                            <p className="hidden shrink-0 text-xl leading-[1.45] font-medium tracking-[-0.015em] text-pf-ink sm:block">{title}</p>
+                            {/* The back control stays visible on phones; a plain
+                                title hides there to leave room for the links. */}
+                            {back ?? <p className="hidden shrink-0 text-xl leading-[1.45] font-medium tracking-[-0.015em] text-pf-ink sm:block">{title}</p>}
                             <div className="flex min-w-0 flex-1 items-center justify-between gap-4 sm:flex-none sm:justify-end sm:gap-8">
                                 {links}
                                 {action}
