@@ -18,7 +18,7 @@ import { useEffect, useRef } from "react"
 // and is nudged aside by the cursor. A few larger, softer motes sit "closer"
 // and shift further with the pointer, which gives the glow depth.
 //
-// With a fine pointer over the card both sources lean toward it (each at
+// With a fine pointer over the card the aurora fields lean toward it (each at
 // its own depth), the nearer one brightens, and a faint light follows the
 // cursor. CSS variables and the canvas are written directly, never React
 // state. The loop runs only while the hero is on screen; with reduced

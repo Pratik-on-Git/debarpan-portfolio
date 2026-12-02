@@ -1280,8 +1280,8 @@ html[data-pf-header="floating"] .pf-sticky-sub {
               hue without leaving its corner
      dust     motes drift through the light, only visible where a glow falls
               (canvas, drawn by HeroLights)
-     lean     with a fine pointer over the card both sources drift toward it,
-              teal deeper than indigo, the nearer one brightens, the cursor
+     lean     with a fine pointer over the card the aurora fields drift toward it,
+              teal deeper than indigo, the nearer glow brightens, the cursor
               pushes the dust aside, and a faint light follows the cursor
    The headline band dissolves into the canvas: stopped hard, its edge read
    as a line across the card. Grain dithers the 8-bit banding of large soft
@@ -1308,9 +1308,17 @@ html[data-pf-header="floating"] .pf-sticky-sub {
   mask-image: linear-gradient(to bottom, #000 35%, rgba(0, 0, 0, 0.55) 65%, transparent);
 }
 
+/* The glow stays anchored to its corner: the source box is exactly the
+   card, so moving it would uncover a strip along the opposite edge. Only
+   the aurora leans toward the pointer — its fields fade to nothing at their
+   own edges and aren't clipped by their box, so a shift can never show a
+   border. Ignite and breathe only scale up from the corner, for the same
+   reason. */
 .pf-hero-source {
   transform-origin: var(--origin);
-  translate: calc(var(--hx, 0) * 22px * var(--depth)) calc(var(--hy, 0) * 14px * var(--depth));
+}
+.pf-hero-source .pf-hero-aurora {
+  translate: calc(var(--hx, 0) * 34px * var(--depth)) calc(var(--hy, 0) * 22px * var(--depth));
 }
 .pf-hero-source--teal {
   --origin: 100% 0%;
@@ -1427,10 +1435,12 @@ html[data-pf-header="floating"] .pf-sticky-sub {
   }
 }
 
+/* 0.8, not less: the scaled box must still reach past both glows' ellipses
+   (68% / 62% of the card), or its edge shows through the fading light. */
 @keyframes pf-hero-ignite {
   from {
     opacity: 0;
-    transform: scale(0.55);
+    transform: scale(0.8);
   }
 }
 @keyframes pf-hero-breathe {
