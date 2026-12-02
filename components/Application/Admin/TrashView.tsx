@@ -25,7 +25,7 @@ export default function TrashView() {
         return (
             <div className="flex flex-col gap-6">
                 <PageHeader title="Trash" breadcrumb={crumbs} />
-                <div className="rounded-xl border border-border bg-background">
+                <div className="pf-smooth rounded-xl border border-border bg-background">
                     <AdminEmptyState
                         icon={Trash2Icon}
                         title="Unknown trash section"

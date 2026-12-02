@@ -72,9 +72,8 @@ async function ProjectCaseStudy({ params }: Pick<PageProps<"/works/[slug]">, "pa
         <>
             <LocalNav
                 label={`${project.name} sections`}
-                // A back control (like the browser's own) takes the title slot:
-                // it returns to whichever page the visitor arrived from, or up
-                // to Works on a direct entry.
+                // A back control that takes the title slot and always returns to
+                // the Works page — a case study's natural parent.
                 back={<BackLink />}
                 // Same order as the sections below (the scroll-spy walks this
                 // list in document order), i.e. the designs' local nav.
@@ -85,7 +84,12 @@ async function ProjectCaseStudy({ params }: Pick<PageProps<"/works/[slug]">, "pa
                     { id: "process", label: "Research" },
                     { id: "results", label: "Results" },
                 ]}
-                cta={{ label: "Next project", href: next ? "#next-project" : "#overview" }}
+                // Jump straight to the next project's case study (a route href →
+                // LocalNav renders it as a prefetched <Link>). When the next
+                // project has no study yet (e.g. The QA), there's no page to go
+                // to, so it falls back to the bottom teaser ("coming soon")
+                // rather than a dead link; with no next at all, to the top.
+                cta={{ label: "Next project", href: next?.caseStudy ? WEBSITE_PROJECT(next.slug) : next ? "#next-project" : "#overview" }}
             />
             <ProjectHero project={project} />
             <ProjectOverview overview={study.overview} palette={study.palette} />

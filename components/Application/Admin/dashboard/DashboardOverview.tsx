@@ -24,17 +24,17 @@ export default function DashboardOverview() {
             <div className="flex flex-col gap-6">
                 <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
                     {Array.from({ length: 4 }, (_, index) => (
-                        <Skeleton key={index} className="h-28 rounded-xl" />
+                        <Skeleton key={index} className="h-28 pf-smooth rounded-xl" />
                     ))}
                 </div>
-                <Skeleton className="h-72 rounded-xl" />
+                <Skeleton className="h-72 pf-smooth rounded-xl" />
             </div>
         )
     }
 
     if (error || !data) {
         return (
-            <div className="rounded-xl border border-border bg-background">
+            <div className="pf-smooth rounded-xl border border-border bg-background">
                 <AdminEmptyState
                     icon={TriangleAlertIcon}
                     tone="danger"
@@ -58,7 +58,7 @@ export default function DashboardOverview() {
             </div>
 
             <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
-                <section className="rounded-xl border border-border bg-background" aria-labelledby="latest-heading">
+                <section className="pf-smooth rounded-xl border border-border bg-background" aria-labelledby="latest-heading">
                     <div className="flex items-center justify-between border-b border-border px-5 py-4">
                         <h2 id="latest-heading" className="text-sm font-semibold">
                             Latest leads
@@ -127,7 +127,7 @@ function StatCard({ label, value, note, href, emphasis }: { label: string; value
             {note && <p className="mt-1 text-xs text-muted-foreground">{note}</p>}
         </>
     )
-    const className = "rounded-xl border border-border bg-background p-5"
+    const className = "pf-smooth rounded-xl border border-border bg-background p-5"
     return href ? (
         <Link href={href} className={cn(className, "transition-colors hover:bg-muted/40")}>
             {body}
@@ -139,7 +139,7 @@ function StatCard({ label, value, note, href, emphasis }: { label: string; value
 
 function Breakdown({ title, total, rows }: { title: string; total: number; rows: { label: string; count: number; href: string }[] }) {
     return (
-        <section className="rounded-xl border border-border bg-background p-5" aria-label={title}>
+        <section className="pf-smooth rounded-xl border border-border bg-background p-5" aria-label={title}>
             <h2 className="mb-4 text-sm font-semibold">{title}</h2>
             <ul className="flex flex-col gap-3">
                 {rows.map((row) => {

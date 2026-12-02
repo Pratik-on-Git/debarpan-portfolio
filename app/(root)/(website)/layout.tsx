@@ -1,10 +1,8 @@
 import type { Viewport } from "next"
-import { Suspense } from "react"
 import FocusController from "@/components/Application/Website/FocusController"
 import Footer from "@/components/Application/Website/Footer"
 import Header from "@/components/Application/Website/Header"
 import RevealController from "@/components/Application/Website/RevealController"
-import RouteHistoryTracker from "@/components/Application/Website/RouteHistoryTracker"
 
 export const viewport: Viewport = {
     // The public site has both themes, so the browser chrome follows the
@@ -37,11 +35,6 @@ export default function WebsiteLayout({ children }: LayoutProps<"/">) {
             <RevealController />
             {/* Scroll-linked rack focus (data-focus), GSAP ScrollTrigger. */}
             <FocusController />
-            {/* Records each visit so a case study's back control can return to
-                wherever the visitor came from. usePathname → Suspense. */}
-            <Suspense fallback={null}>
-                <RouteHistoryTracker />
-            </Suspense>
         </div>
     )
 }

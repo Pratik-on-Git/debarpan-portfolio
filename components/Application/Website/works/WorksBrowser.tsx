@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react"
 import Link from "next/link"
 import { useLenis } from "lenis/react"
 import ContentPending from "@/components/Application/Website/portfolio/ContentPending"
+import LiveDot from "@/components/Application/Website/portfolio/LiveDot"
 import LocalNav from "@/components/Application/Website/portfolio/LocalNav"
 import { PillLabel } from "@/components/Application/Website/portfolio/Pill"
 import { PAGE_FRAME } from "@/components/Application/Website/portfolio/Section"
@@ -13,8 +14,17 @@ import { revealDelay, STAGGER_MS } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 import { WEBSITE_CONTACT_FOR } from "@/routes/WebsiteRoute"
 
-// What a row needs — plain data, so the server page can hand it over.
-export type WorkRow = { slug: string; name: string; blurb: string; categories: WorkCategory[]; href: string }
+// What a row needs — plain data, so the server page can hand it over. `category`
+// is the project's primary category label (the first pill); `status` is its
+// Status fact (the second pill) with the tone that colours it.
+export type WorkRow = {
+    slug: string
+    name: string
+    category: string
+    status?: { value: string; tone?: "live" | "hold" }
+    categories: WorkCategory[]
+    href: string
+}
 
 const LIST_ID = "works-list"
 
@@ -82,22 +92,43 @@ export default function WorksBrowser({ hero, rows }: { hero: ReactNode; rows: Wo
     )
 }
 
-// One project (Figma "Experience" rows): name and blurb on the left, a
-// 12px-radius ghost button on the right, 75px above and below, between
-// full-bleed hairlines. On phones the button drops under the copy.
+// One project (Figma "Experience" rows): the name with a row of tag pills
+// (category · status) 28px below it on the left, a 12px-radius ghost button on
+// the right, 75px above and below, between full-bleed hairlines. On phones the
+// button drops under the copy.
 function Row({ row, index }: { row: WorkRow; index: number }) {
     return (
         <li className="border-b border-pf-line first:border-t">
             <div data-reveal="up" style={revealDelay(index * STAGGER_MS)} className={cn(PAGE_FRAME, "flex flex-col items-start gap-8 py-12 sm:py-16 lg:flex-row lg:items-center lg:justify-between lg:gap-[50px] lg:py-[75px]")}>
-                <div className="max-w-[750px]">
+                <div className="flex max-w-[750px] flex-col items-start gap-5 sm:gap-7">
                     <h2 className="text-2xl leading-[1.08] tracking-[-0.03em] text-pf-ink">{row.name}</h2>
-                    <p className="mt-4 text-base leading-[21px] tracking-[-0.015em] text-pretty text-pf-subtle">{row.blurb}</p>
+                    {/* Figma "Frame 1410189558": the tag pills, 16px apart (#292929 →
+                        pf-pill, the tag token). The status pill borrows the facts'
+                        tone — green with the breathing dot when live, red on hold. */}
+                    <ul aria-label="Project details" className="flex flex-wrap items-center gap-4">
+                        <li className="inline-flex items-center rounded-[15px] bg-pf-pill px-4 py-1.5 text-xs leading-4 text-pf-strong">
+                            {row.category}
+                        </li>
+                        {row.status && (
+                            <li
+                                className={cn(
+                                    "inline-flex items-center gap-1.5 rounded-[15px] bg-pf-pill px-4 py-1.5 text-xs leading-4",
+                                    row.status.tone === "live" && "text-pf-live",
+                                    row.status.tone === "hold" && "text-pf-alert",
+                                    !row.status.tone && "text-pf-strong"
+                                )}
+                            >
+                                {row.status.value}
+                                {row.status.tone === "live" && <LiveDot className="size-[5px]" />}
+                            </li>
+                        )}
+                    </ul>
                 </div>
                 <Link
                     href={row.href}
                     aria-label={`${WORKS_CONTENT.row.cta}: ${row.name}`}
                     className={cn(
-                        "group inline-flex h-14 w-full shrink-0 items-center justify-center gap-2 rounded-[12px] border border-pf-edge bg-[var(--pf-ghost-fill)] px-10 text-base whitespace-nowrap text-pf-ink sm:w-auto",
+                        "pf-smooth group inline-flex h-14 w-full shrink-0 items-center justify-center gap-2 rounded-[12px] border border-pf-edge bg-[var(--pf-ghost-fill)] px-10 text-base whitespace-nowrap text-pf-ink sm:w-auto",
                         "transition-[background-color,border-color,scale] duration-300 ease-(--ease-pf) hover:border-pf-dim hover:bg-[var(--pf-ghost-hover)] active:scale-[0.98]",
                         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pf-lilac"
                     )}

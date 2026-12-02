@@ -30,7 +30,7 @@ const { hero } = DESIGNER_CONTENT
 export default function DesignerHero() {
     return (
         <section id="overview" aria-labelledby="designer-title" className={`${PAGE_FRAME} pt-6 pb-12 sm:pt-12 sm:pb-16 lg:py-[75px]`}>
-            <div className="@container relative isolate overflow-hidden rounded-[28px] border border-pf-line bg-pf-canvas sm:rounded-[50px]">
+            <div className="pf-smooth @container relative isolate overflow-hidden rounded-[28px] border border-pf-line bg-pf-canvas sm:rounded-[50px]">
                 <div aria-hidden data-intro="fade" className="absolute inset-0 -z-10">
                     <div className="pf-glow-indigo absolute inset-0" />
                     {/* Headline band */}

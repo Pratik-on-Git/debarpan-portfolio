@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Lead" }
 // a Suspense boundary (client side, via useParams).
 export default function LeadDetailsPage() {
     return (
-        <Suspense fallback={<Skeleton className="h-96 rounded-xl" />}>
+        <Suspense fallback={<Skeleton className="pf-smooth h-96 rounded-xl" />}>
             <LeadDetailsRoute />
         </Suspense>
     )

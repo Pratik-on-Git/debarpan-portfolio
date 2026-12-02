@@ -215,7 +215,7 @@ export default function LeadsTable({ view }: { view: View }) {
         <div className="flex flex-col gap-4">
             {/* Toolbar: search + filters, or the selection bar */}
             {selected.size > 0 ? (
-                <div className="flex min-h-11 flex-wrap items-center gap-2 rounded-xl border border-border bg-background px-3 py-2">
+                <div className="flex min-h-11 flex-wrap items-center gap-2 pf-smooth rounded-xl border border-border bg-background px-3 py-2">
                     <span className="mr-auto text-sm font-medium">{selected.size} selected</span>
                     {view === "inbox" ? (
                         <>
@@ -306,7 +306,7 @@ export default function LeadsTable({ view }: { view: View }) {
                 </div>
             )}
 
-            <div className="relative overflow-hidden rounded-xl border border-border bg-background">
+            <div className="relative overflow-hidden pf-smooth rounded-xl border border-border bg-background">
                 {/* Thin progress bar while a page/filter change loads. */}
                 {isFetching && !isPending && <div className="absolute inset-x-0 top-0 h-0.5 animate-pulse bg-foreground/60" aria-hidden />}
 

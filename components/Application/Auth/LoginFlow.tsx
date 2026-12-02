@@ -34,7 +34,7 @@ const LoginFlow = () => {
 
     return (
         <div className="w-full max-w-sm">
-            <div className="rounded-2xl border border-border bg-background p-6 shadow-sm sm:p-8">
+            <div className="pf-smooth rounded-2xl border border-border bg-background p-6 shadow-sm sm:p-8">
                 {challenge ? (
                     <CodeStep
                         challenge={challenge}
@@ -116,7 +116,7 @@ function PasswordStep({ notice, onChallenge }: { notice: string | null; onChalle
             </div>
 
             {notice && (
-                <p role="status" className="mb-4 rounded-lg bg-muted px-3 py-2 text-sm">
+                <p role="status" className="mb-4 pf-smooth rounded-lg bg-muted px-3 py-2 text-sm">
                     {notice}
                 </p>
             )}
@@ -152,7 +152,7 @@ function PasswordStep({ notice, onChallenge }: { notice: string | null; onChalle
                 </Field>
 
                 {formError && (
-                    <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                    <p role="alert" className="pf-smooth rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
                         {formError}
                     </p>
                 )}
@@ -267,12 +267,12 @@ function CodeStep({ challenge, callback, onRestart }: { challenge: Challenge; ca
             </div>
 
             {error && (
-                <p role="alert" className="mt-4 rounded-lg bg-destructive/10 px-3 py-2 text-center text-sm text-destructive">
+                <p role="alert" className="mt-4 pf-smooth rounded-lg bg-destructive/10 px-3 py-2 text-center text-sm text-destructive">
                     {error}
                 </p>
             )}
             {info && !error && (
-                <p role="status" className="mt-4 rounded-lg bg-muted px-3 py-2 text-center text-sm">
+                <p role="status" className="mt-4 pf-smooth rounded-lg bg-muted px-3 py-2 text-center text-sm">
                     {info}
                 </p>
             )}

@@ -30,7 +30,7 @@ export default function ProjectChallenge({ challenge }: { challenge: CaseStudy["
             <SpotlightGroup as="ol" className="mt-12 grid gap-2 sm:mt-16 md:grid-cols-3">
                 {challenge.problems.map((problem, index) => (
                     <li key={problem.title} data-reveal="up" style={revealDelay(index * STAGGER_MS)} className="flex">
-                        <div data-spotlight="" className="flex w-full flex-col gap-4 rounded-3xl border border-pf-line bg-pf-card px-8 pt-8 pb-10 sm:px-10 sm:pt-10 sm:pb-12">
+                        <div data-spotlight="" className="pf-smooth flex w-full flex-col gap-4 rounded-3xl border border-pf-line bg-pf-card px-8 pt-8 pb-10 sm:px-10 sm:pt-10 sm:pb-12">
                             <span className="text-xl leading-[1.45] font-medium tracking-[-0.015em] text-pf-lilac">{String(index + 1).padStart(2, "0")}</span>
                             <h3 className="pf-text-gradient-rise w-fit text-[clamp(1.5rem,2.2vw,1.75rem)] leading-[1.25] font-medium tracking-[-0.02em]">
                                 {problem.title}
