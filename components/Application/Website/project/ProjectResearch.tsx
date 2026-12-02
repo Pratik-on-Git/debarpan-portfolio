@@ -53,7 +53,7 @@ export default function ProjectResearch({ research }: { research: CaseStudy["res
             {/* The reveal and the spotlight both own `transition`, so they sit on different elements. */}
             <div data-reveal="up" className="mt-12 sm:mt-16">
                 <SpotlightGroup>
-                    <figure data-spotlight="" className="pf-smooth flex flex-col gap-7 rounded-3xl border border-pf-line bg-pf-card p-8 sm:p-12 lg:p-16">
+                    <figure data-spotlight="" className="flex flex-col gap-7 rounded-3xl border border-pf-line bg-pf-card p-8 sm:p-12 lg:p-16">
                         <blockquote className={cn("text-[clamp(1.625rem,3.1vw,2.5rem)] tracking-[-0.025em] text-pretty text-pf-ink", alignEnd ? cn(!quote.lang && "max-w-[1050px]", "leading-[1.3]") : "max-w-[900px] leading-[1.18]")}>
                             <p lang={quote.lang}>
                                 {/* Opening mark hung into the padding, so the text edge stays straight. */}

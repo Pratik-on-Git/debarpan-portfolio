@@ -66,7 +66,7 @@ export default function RapperPage() {
                     <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
                         {content.releases.map((release) => (
                             <li key={`${release.title}-${release.year}`}>
-                                <div className="pf-smooth relative aspect-square overflow-hidden rounded-[24px] border border-pf-line bg-pf-card">
+                                <div className="relative aspect-square overflow-hidden rounded-[24px] border border-pf-line bg-pf-card">
                                     {release.cover && (
                                         <Image src={release.cover.src} alt={release.cover.alt} fill sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
                                     )}

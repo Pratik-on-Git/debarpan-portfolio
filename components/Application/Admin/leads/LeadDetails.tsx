@@ -67,8 +67,8 @@ export default function LeadDetails({ id }: { id: string }) {
             <div className="flex flex-col gap-6">
                 <PageHeader title="Lead" breadcrumb={crumbs} />
                 <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
-                    <Skeleton className="h-96 pf-smooth rounded-xl" />
-                    <Skeleton className="h-72 pf-smooth rounded-xl" />
+                    <Skeleton className="h-96 rounded-xl" />
+                    <Skeleton className="h-72 rounded-xl" />
                 </div>
             </div>
         )
@@ -79,7 +79,7 @@ export default function LeadDetails({ id }: { id: string }) {
         return (
             <div className="flex flex-col gap-6">
                 <PageHeader title="Lead" breadcrumb={crumbs} />
-                <div className="pf-smooth rounded-xl border border-border bg-background">
+                <div className="rounded-xl border border-border bg-background">
                     <AdminEmptyState
                         icon={missing ? FileQuestionIcon : TriangleAlertIcon}
                         tone="danger"
@@ -195,27 +195,27 @@ function LeadView({ lead, crumbs }: { lead: LeadDTO; crumbs: { href?: string; la
             />
 
             {trashed && (
-                <p className="pf-smooth rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm">
+                <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm">
                     This lead is in the trash (since {formatDateTime(lead.deletedAt)}). Restore it to edit its status or notes.
                 </p>
             )}
 
             <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
                 <div className="flex flex-col gap-6">
-                    <section className="pf-smooth rounded-xl border border-border bg-background p-5 sm:p-6" aria-labelledby="message-heading">
+                    <section className="rounded-xl border border-border bg-background p-5 sm:p-6" aria-labelledby="message-heading">
                         <h2 id="message-heading" className="mb-3 text-sm font-semibold">
                             Message
                         </h2>
                         <p className="text-[15px] leading-relaxed break-words whitespace-pre-wrap">{lead.message}</p>
                     </section>
 
-                    <section className="pf-smooth rounded-xl border border-border bg-background p-5 sm:p-6" aria-labelledby="manage-heading">
+                    <section className="rounded-xl border border-border bg-background p-5 sm:p-6" aria-labelledby="manage-heading">
                         <h2 id="manage-heading" className="mb-4 text-sm font-semibold">
                             Status &amp; notes
                         </h2>
 
                         {conflict && (
-                            <div className="mb-4 flex flex-wrap items-center gap-3 pf-smooth rounded-lg bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                            <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg bg-destructive/10 px-4 py-3 text-sm text-destructive">
                                 <span className="flex-1">This lead was changed in another tab or device. Your edits are still here.</span>
                                 <Button size="sm" variant="outline" onClick={reloadLatest}>
                                     Reload latest (discard edits)
@@ -275,7 +275,7 @@ function LeadView({ lead, crumbs }: { lead: LeadDTO; crumbs: { href?: string; la
                 </div>
 
                 <div className="flex flex-col gap-6">
-                    <section className="pf-smooth rounded-xl border border-border bg-background p-5" aria-labelledby="contact-heading">
+                    <section className="rounded-xl border border-border bg-background p-5" aria-labelledby="contact-heading">
                         <div className="mb-4 flex items-center justify-between">
                             <h2 id="contact-heading" className="text-sm font-semibold">
                                 Contact
@@ -315,13 +315,13 @@ function LeadView({ lead, crumbs }: { lead: LeadDTO; crumbs: { href?: string; la
                             )}
                         </div>
                         {lead.notifyError && !lead.notifiedAt && (
-                            <p className="mt-4 pf-smooth rounded-lg bg-amber-500/10 px-3 py-2 text-xs">
+                            <p className="mt-4 rounded-lg bg-amber-500/10 px-3 py-2 text-xs">
                                 The email alert for this lead couldn&apos;t be sent ({lead.notifyError}). Check the mail settings.
                             </p>
                         )}
                     </section>
 
-                    <section className="pf-smooth rounded-xl border border-border bg-background p-5" aria-labelledby="history-heading">
+                    <section className="rounded-xl border border-border bg-background p-5" aria-labelledby="history-heading">
                         <h2 id="history-heading" className="mb-4 text-sm font-semibold">
                             History
                         </h2>

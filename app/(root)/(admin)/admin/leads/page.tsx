@@ -20,7 +20,7 @@ export default function LeadsPage() {
                     { href: ADMIN_LEADS_SHOW, label: "Leads" },
                 ]}
             />
-            <Suspense fallback={<Skeleton className="pf-smooth h-96 rounded-xl" />}>
+            <Suspense fallback={<Skeleton className="h-96 rounded-xl" />}>
                 <LeadsTable view="inbox" />
             </Suspense>
         </div>

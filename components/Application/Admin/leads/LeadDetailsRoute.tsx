@@ -13,7 +13,7 @@ export default function LeadDetailsRoute() {
 
     if (typeof id !== "string" || !/^[a-f0-9]{24}$/i.test(id)) {
         return (
-            <div className="pf-smooth rounded-xl border border-border bg-background">
+            <div className="rounded-xl border border-border bg-background">
                 <AdminEmptyState
                     icon={FileQuestionIcon}
                     tone="danger"

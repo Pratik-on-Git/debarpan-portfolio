@@ -24,7 +24,7 @@ export default function NextProject({ project }: { project: Project }) {
                 <SpotlightGroup>
                     <article
                         data-spotlight=""
-                        className="pf-smooth group @container relative flex flex-col overflow-hidden rounded-[28px] border border-pf-line bg-pf-card sm:rounded-[50px] md:block md:aspect-1180/440"
+                        className="group @container relative flex flex-col overflow-hidden rounded-[28px] border border-pf-line bg-pf-card sm:rounded-[50px] md:block md:aspect-1180/440"
                     >
                         {project.art && (
                             <div aria-hidden className="relative order-last aspect-560/440 overflow-hidden md:absolute md:inset-y-0 md:right-0 md:aspect-auto md:w-[47.46cqw]">

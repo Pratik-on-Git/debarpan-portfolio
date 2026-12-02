@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
 import LenisProvider from "@/components/Application/LenisProvider"
+import SquirclePolyfill from "@/components/Application/SquirclePolyfill"
 import { Toaster } from "@/components/ui/sonner"
 import { SITE } from "@/lib/site"
 import { cn } from "@/lib/utils"
@@ -65,6 +66,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 {/* Smooth scrolling everywhere (portfolio, auth, admin). */}
                 <LenisProvider>{children}</LenisProvider>
                 <Toaster position="top-center" richColors closeButton />
+                {/* Continuous (iOS) corners where corner-shape is unsupported: Safari, Firefox. */}
+                <SquirclePolyfill />
             </body>
         </html>
     )

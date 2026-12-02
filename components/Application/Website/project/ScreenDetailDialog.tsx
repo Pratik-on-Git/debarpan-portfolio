@@ -82,8 +82,10 @@ export default function ScreenDetailDialog({
                         // circle). Fitted to the 2× export, they are a 122px radius with
                         // `corner-shape: superellipse(1.24)` (0.3px rms off the traced
                         // hairline, against 0.65px for a plain 108px circle). Browsers without
-                        // corner-shape keep the plain 108px, the closest round radius.
-                        <div className="@container relative mt-3 flex w-full flex-col gap-4 overflow-clip rounded-[28px] border border-pf-line bg-pf-canvas p-6 sm:p-8 lg:mt-0 lg:block lg:aspect-[1180/767] lg:rounded-[9.153cqw] lg:p-0 lg:supports-[corner-shape:round]:rounded-[10.339cqw] lg:supports-[corner-shape:round]:[corner-shape:superellipse(1.24)]">
+                        // corner-shape (Safari/iOS, Firefox) get the same curve from the
+                        // squircle polyfill, which reads the K and the 108 → 122px radius
+                        // scale (10.339 / 9.153) from the two registered properties.
+                        <div className="@container relative mt-3 flex w-full flex-col gap-4 overflow-clip rounded-[28px] border border-pf-line bg-pf-canvas p-6 sm:p-8 lg:mt-0 lg:block lg:aspect-[1180/767] lg:rounded-[9.153cqw] lg:p-0 lg:supports-[corner-shape:round]:rounded-[10.339cqw] lg:supports-[corner-shape:round]:[corner-shape:superellipse(1.24)] lg:[--pf-corner-k:1.24] lg:[--pf-corner-scale:1.1296]">
                             <Phone image={image} note={notes[1]} className="top-[13.051cqw] left-[68.475cqw]" />
                             {/* Fades the top of the back copy so the text sits on the canvas. It
                                 starts 4px above the design's 154 so the phone's anti-aliased top

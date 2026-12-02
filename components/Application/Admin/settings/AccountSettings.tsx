@@ -25,7 +25,7 @@ export default function AccountSettings() {
 
     return (
         <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
-            <section className="h-fit pf-smooth rounded-xl border border-border bg-background p-5 sm:p-6" aria-labelledby="account-heading">
+            <section className="h-fit rounded-xl border border-border bg-background p-5 sm:p-6" aria-labelledby="account-heading">
                 <h2 id="account-heading" className="mb-4 text-sm font-semibold">
                     Account
                 </h2>
@@ -87,7 +87,7 @@ function ChangePasswordForm() {
     }
 
     return (
-        <section className="pf-smooth rounded-xl border border-border bg-background p-5 sm:p-6" aria-labelledby="password-heading">
+        <section className="rounded-xl border border-border bg-background p-5 sm:p-6" aria-labelledby="password-heading">
             <h2 id="password-heading" className="text-sm font-semibold">
                 Change password
             </h2>
@@ -113,7 +113,7 @@ function ChangePasswordForm() {
                         <FieldError errors={[formState.errors.confirmPassword]} />
                     </Field>
                     {formError && (
-                        <p role="alert" className="pf-smooth rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                        <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
                             {formError}
                         </p>
                     )}
