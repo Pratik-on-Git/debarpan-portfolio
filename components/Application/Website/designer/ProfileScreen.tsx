@@ -48,13 +48,17 @@ export default function ProfileScreen({ variant = "responsive", decorative = fal
                     "@max-2xl/screen:[grid-template-areas:'photo_name'_'bio_bio'_'path_path']"
                 )}
             >
+                {/* Concentric with the device screen it sits in (iOS rule: inner
+                    radius = outer − inset). The screen's corner is 4.105cqw of the
+                    screen and the photo sits 2.526cqw in → 1.579cqw; stacked, the
+                    22px screen with a 16px inset → 6px. */}
                 <Portrait
                     image={profile.portrait}
                     name={profile.name}
                     sizes={portraitSizes}
                     preload={preload}
                     style={focusStep(3)}
-                    className="pf-focus-step aspect-192/206 rounded-[2.524cqw] [grid-area:photo] @max-2xl/screen:rounded-2xl"
+                    className="pf-focus-step aspect-192/206 rounded-[1.579cqw] [grid-area:photo] @max-2xl/screen:rounded-[6px]"
                 />
 
                 <h2 style={focusStep(4)} className="pf-focus-step mt-[0.55cqw] text-[5.433cqw] leading-[1.15] font-normal tracking-[-0.05em] text-pf-strong [grid-area:name] @max-2xl/screen:mt-0 @max-2xl/screen:self-center @max-2xl/screen:text-[32px]">

@@ -408,7 +408,12 @@
 }
 @layer base {
   @supports (corner-shape: superellipse(1)) {
-    :where(*, *::before, *::after) {
+    /* Pseudo-elements can't go inside :where(), so they get their own
+       selector — `:where(*, *::before)` silently drops them, and a glow or
+       overlay layer keeps a round corner inside a squircle card. */
+    :where(*),
+    :where(*)::before,
+    :where(*)::after {
       corner-shape: superellipse(var(--pf-corner-k));
     }
     :where([class*="rounded-full"]) {
@@ -1305,7 +1310,12 @@ html[data-pf-header="floating"] .pf-sticky-sub {
 [data-spotlight]::before {
   content: "";
   position: absolute;
-  inset: 0;
+  /* The card's own border box (every spotlight card has a 1px hairline), so
+     the inherited radius and corner shape are exactly the card's — at
+     `inset: 0` the same radius on a box 1px smaller drew a second, offset
+     curve inside the corner. Under the content, over the hairline, which
+     takes a breath of the glow. */
+  inset: -1px;
   z-index: -1;
   border-radius: inherit;
   pointer-events: none;

@@ -66,10 +66,13 @@ export function squirclePath(width: number, height: number, radii: Radii, k = DE
     )
 }
 
-// The border's ring (outer outline minus the inner one), as an SVG data URI
-// for a CSS mask: what the element's border paints along the curve.
+// The border's ring, as an SVG data URI for a CSS mask: what the element's
+// border paints along the curve. The ring runs out to the box's square edge,
+// not to the outer curve: the element's clip path cuts that curve once, and
+// a second anti-aliased edge there would let whatever is underneath (a
+// picture filling the card) show through as a fringe outside the border.
 export function squircleRingMask(width: number, height: number, radii: Radii, k: number, borderWidth: number) {
-    const d = squirclePath(width, height, radii, k) + squirclePath(width, height, radii, k, borderWidth)
+    const d = `M0 0H${round(width)}V${round(height)}H0Z` + squirclePath(width, height, radii, k, borderWidth)
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${round(width)}" height="${round(height)}" viewBox="0 0 ${round(width)} ${round(height)}"><path fill-rule="evenodd" d="${d}"/></svg>`
     return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
 }
