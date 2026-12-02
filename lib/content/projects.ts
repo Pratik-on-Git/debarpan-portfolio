@@ -21,7 +21,7 @@ import type { ImageAsset } from "./designer"
 // "Close with honesty…") — it's shown as designed until the client writes it.
 
 // `tone` colours a status: "live" is green with the breathing dot
-// ("Live •"), "hold" is the design's red ("On Hold", Urban Guest).
+// ("Live •"), "hold" is the design's red (Urban Guest's "Under development").
 export type ProjectFact = { label: string; value: string; tone?: "live" | "hold" }
 
 export type Problem = { title: string; text: string }
@@ -171,8 +171,7 @@ export type CaseStudy = {
 export const WORK_CATEGORIES = [
     { id: "website", label: "Website Design" },
     { id: "mobile", label: "Mobile Application" },
-    { id: "social", label: "Social Media Designs" },
-    { id: "pitch", label: "Pitch Presentations" },
+    { id: "campaigns", label: "Digital Campaigns" },
 ] as const
 
 export type WorkCategory = (typeof WORK_CATEGORIES)[number]["id"]
@@ -735,7 +734,7 @@ export const PROJECTS: Project[] = [
                 { label: "Timeline", value: "01 month" },
                 { label: "Design Category", value: "Website Design" },
                 { label: "Required For", value: "Website Upgrade" },
-                { label: "Status", value: "On Hold", tone: "hold" },
+                { label: "Status", value: "Under development", tone: "hold" },
             ],
             overview: {
                 eyebrow: "Overview",

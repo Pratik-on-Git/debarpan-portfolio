@@ -35,7 +35,7 @@ export type CollageTile = {
 export const WORKS_CONTENT = {
     meta: {
         title: "Works",
-        description: "Website, mobile, social and pitch work by Debarpan Dey — each project opens into its full case study.",
+        description: "Website, mobile and digital campaign work by Debarpan Dey — each project opens into its full case study.",
     },
 
     localNav: { label: "Work categories", cta: "Hire me" },

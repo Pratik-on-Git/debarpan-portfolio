@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
 // Role · Timeline · Category · Required for · Status — between two
 // hairlines, 75px below. A fact's `tone` colours its value: "live"
 // (Flexworx, Tata Tiscon) is green with the breathing dot, "hold" (Urban
-// Guest's "On Hold") is the design's red.
+// Guest's "Under development") is the design's red.
 //
 // The design's 75px gaps are measured to cap height (leading-trim); as CSS
 // padding around the 72px line box they come out at 61px / 59px.
