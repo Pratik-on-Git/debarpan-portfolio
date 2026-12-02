@@ -73,6 +73,14 @@ export type Feature = {
         // service shares the one photo (TODO(content): per-service imagery and
         // the client's own copy).
         | { kind: "services"; image: ImageAsset; glow: ImageAsset; services: Service[] }
+        // The process carousel (Flexworx's "End-to-End Envisioned"): the
+        // design's white step card — a photo bleeding off the left, a "Step
+        // 0X" pill, a title and a blurb — made live, with an orange circular
+        // "next" control that advances (wrapping) through the stages. `image`
+        // is the one site-walk photo, shared by every step for now. Only Step
+        // 01 is the client's copy; the rest are placeholders (TODO(content):
+        // per-step imagery and the client's own copy).
+        | { kind: "process"; image: ImageAsset; steps: ProcessStep[] }
 }
 
 export type Shortcut = { id: string; label: string; icon: ImageAsset; motion: "spin" | "bob" | "turn" }
@@ -80,6 +88,10 @@ export type Shortcut = { id: string; label: string; icon: ImageAsset; motion: "s
 // One service behind a tab of the service toggle: the short `tab` label on
 // the pill, the big `title` laid over the photo, and a one-line `overview`.
 export type Service = { id: string; tab: string; title: string; overview: string }
+
+// One stage of the process carousel. The "Step 0X" number is the position,
+// so it isn't stored — only the orange `title` and the `text` under it.
+export type ProcessStep = { id: string; title: string; text: string }
 
 // One photo of a results wall (ResultsWall.tsx): the Figma square's top-left
 // corner in the 1280 × 577 frame (tiles run off every edge) and its black
@@ -149,7 +161,7 @@ export type CaseStudy = {
     // `wall` (Hibiscus District) rebuilds the results picture as live tiles
     // that zoom with the scroll; `image` then stays as the export it was
     // built from, and its alt text names the wall.
-    results: { eyebrow: string; title: string; image: ImageAsset; wall?: WallTile[] }
+    results: { eyebrow: string; title: string; image: ImageAsset; wall?: WallTile[]; presentation?: "vignette" }
     // "**…** emphasis", one string per paragraph.
     reflection: { eyebrow: string; title: string; paragraphs: string[] }
 }
@@ -535,9 +547,27 @@ export const PROJECTS: Project[] = [
                         ],
                         side: "left",
                         visual: {
-                            kind: "image",
-                            image: img(FLEXWORX, "end-to-end.webp", 578, 558, "The process carousel on its first step, Brief & Site Walk"),
-                            tone: "dark",
+                            kind: "process",
+                            image: img(FLEXWORX, "process-sitewalk.webp", 197, 427, "Two people in hard hats seen through the glass wall of a workspace shell during a site walk"),
+                            steps: [
+                                {
+                                    id: "brief",
+                                    title: "Brief & Site Walk",
+                                    text: "We study your brief, headcount, brand standards and handover date. We walk the shell space with you or your local representative. We flag any building constraints before design begins.",
+                                },
+                                {
+                                    id: "customisation",
+                                    title: "Space Customisation",
+                                    // TODO(content): the client's own copy.
+                                    text: "We lay out the floor around how your team works — zones, meeting rooms and brand finishes — and iterate the design with you until the space feels right.",
+                                },
+                                {
+                                    id: "handover",
+                                    title: "Final Handover",
+                                    // TODO(content): the client's own copy.
+                                    text: "We build, fit out and furnish the space, then hand over a move-in-ready office — with the service and support to keep it running day to day.",
+                                },
+                            ],
                         },
                     },
                 ],
@@ -545,7 +575,8 @@ export const PROJECTS: Project[] = [
             results: {
                 eyebrow: "Results",
                 title: "The experience brought together.",
-                image: img(FLEXWORX, "results.webp", 1280, 577, "A visitor working at a round marble table in a sunlit Flexworx space"),
+                image: img(FLEXWORX, "results-marble-table.png", 1381, 817, "A visitor working at a round marble table in a sunlit Flexworx space"),
+                presentation: "vignette",
             },
             reflection: {
                 eyebrow: "Reflection",

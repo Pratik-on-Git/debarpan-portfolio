@@ -554,6 +554,37 @@ html[data-pf-header="floating"] .pf-sticky-sub {
   );
 }
 
+/* Flexworx Results: the source image is placed larger than its 1280 × 577
+   frame and a 2730 × 896 ellipse is laid over it, matching the Figma artwork.
+   The ellipse dissolves into black in dark mode and into the page canvas in
+   light mode, so it never leaves a dark frame on a white page. */
+.pf-results-vignette {
+  position: absolute;
+  z-index: 1;
+  top: -29.75043%;
+  left: -56.640625%;
+  width: 213.28125%;
+  height: 155.28596%;
+  pointer-events: none;
+  background: radial-gradient(50% 50% at 50% 50%, rgb(0 0 0 / 0) 0%, #000 65.48%);
+}
+.pf-results-frame {
+  background: #000;
+}
+.pf-results-source {
+  position: absolute;
+  top: -23.05026%;
+  left: -3.984375%;
+  width: 107.890625%;
+  height: 141.59445%;
+}
+[data-pf-theme="light"] .pf-results-frame {
+  background: var(--pf-canvas);
+}
+[data-pf-theme="light"] .pf-results-vignette {
+  background: radial-gradient(50% 50% at 50% 50%, rgb(255 255 255 / 0) 0%, var(--pf-canvas) 65.48%);
+}
+
 /* ── Portfolio motion ────────────────────────────────────────────────
    One small vocabulary, used the same way on every section:
 

@@ -11,7 +11,8 @@ import ResultsWall from "./ResultsWall"
 // colour in the middle (ink → amber → ink; Flexworx: ink → sage → ink; Tata
 // Tiscon: ink → molten orange → ink), then
 // a full-bleed picture (1280 × 577) that dissolves into black at its edges,
-// 72px below.
+// 72px below. Flexworx composes that dissolve live over its source image,
+// preserving the Figma crop rather than relying on a flattened export.
 //
 // Motion: the headline rises; the picture fades in and drifts slowly against
 // the scroll (scroll-linked, where supported), so it reads as a place you
@@ -44,6 +45,16 @@ export default function ProjectResults({ results, palette = "amber" }: { results
             {results.wall ? (
                 // Full width, as in its Figma frame, and pinned while it plays.
                 <ResultsWall tiles={results.wall} alt={results.image.alt} className="mt-12 sm:mt-[72px]" />
+            ) : results.presentation === "vignette" ? (
+                <div data-reveal="fade" style={revealDelay(150)} className="pf-results-frame relative mt-12 w-full aspect-1280/577 overflow-hidden sm:mt-[72px]">
+                    {/* Figma: source 1381 × 817 at (-51, -133) inside a
+                        1280 × 577 frame. Percentages retain that crop at every
+                        frame width; the larger ellipse supplies the black falloff. */}
+                    <div className="pf-results-source pf-parallax">
+                        <Image src={results.image.src} alt={results.image.alt} fill quality={90} sizes="(min-width: 1280px) 1280px, 100vw" className="object-cover" />
+                    </div>
+                    <div aria-hidden className="pf-results-vignette" />
+                </div>
             ) : (
                 <div data-reveal="fade" style={revealDelay(150)} className="relative mx-auto mt-12 aspect-1280/577 max-w-[1280px] overflow-hidden sm:mt-[72px]">
                     {/* 16% taller than the frame and contained, so the drift (±5%) never
