@@ -104,7 +104,8 @@ export type RoomBed = { id: string; status: "available" | "occupied"; x: number;
 // The two-tone headings of a study (overview title, results title) take the
 // project's own colour: amber for Hibiscus District, green for Flexworx;
 // ember (Tata Tiscon) keeps amber's overview and glows orange in Results.
-export type StudyPalette = "amber" | "green" | "ember"
+// blue (Gridline Film Festival) runs pale lavender → festival blue.
+export type StudyPalette = "amber" | "green" | "ember" | "blue"
 
 // One page behind a tab of the `tabs` showcase. `image` is null while that
 // page's screenshot is still missing — the panel then says so rather than
@@ -122,8 +123,14 @@ export type ScreenTab = { id: string; label: string; image: ImageAsset | null; p
 // shown in the screenshot's place; the image stays as the record of what it
 // was built from, and its alt labels the coded screen.
 export type LaptopPage = "flexworx-home" | "tata-tiscon-home"
+// `posts` (a social campaign — Gridline Film Festival): the campaign's feed
+// posts in a row, the current one inside a phone showing the account's feed
+// (`account`), its neighbours peeking in on either side. The list order is
+// the carousel's; it opens on `start`.
+export type PostAccount = { name: string; avatar: string; posted: string }
 export type Showcase =
     | { kind: "rail"; items: KeyScreen[] }
+    | { kind: "posts"; account: PostAccount; items: ImageAsset[]; start?: number }
     | { kind: "laptop"; image: ImageAsset; page?: LaptopPage }
     | { kind: "tabs"; tabs: ScreenTab[] }
 
@@ -136,6 +143,9 @@ export type CaseStudy = {
     facts: ProjectFact[]
     // `tracking: "normal"` = paragraphs without the usual −0.02em (Tata Tiscon's design).
     overview: { eyebrow: string; title: string[]; paragraphs: string[]; tracking?: "normal" }
+    // Optional "Campaign Details" table between Overview and Key screens
+    // (Gridline Film Festival): a label on the left, its value on the right.
+    details?: { eyebrow: string; title: string; rows: { label: string; value: string }[] }
     challenge: { eyebrow: string; title: string; lead: string; problems: Problem[] }
     research: {
         eyebrow: string
@@ -227,6 +237,7 @@ const HIBISCUS_WALL: WallTile[] = [
 const FLEXWORX = "flexworx"
 const TATA_TISCON = "tata-tiscon"
 const URBAN_GUEST = "urban-guest"
+const GRIDLINE = "gridline-film-festival"
 
 export const PROJECTS: Project[] = [
     {
@@ -857,6 +868,159 @@ export const PROJECTS: Project[] = [
                 // TODO(content): the design reuses Flexworx's reflection copy
                 // as a placeholder; shown as designed until the client writes
                 // Urban Guest's own.
+                paragraphs: [
+                    "Designing for a workspace brand reinforced the **value of balancing atmosphere with practical clarity**. Large visuals can communicate how a space feels, but visitors also need to understand the services, locations and next steps.",
+                    "I learned to **connect brand expression with useful content and consistent enquiry points**. In future iterations, **I would test service terminology and form completion with business decision-makers earlier.**",
+                ],
+            },
+        },
+    },
+    {
+        slug: GRIDLINE,
+        name: "Gridline Film Festival",
+        tag: "Social · Campaign",
+        category: "campaigns",
+        blurb: "GridLine’s communication brings independent films, filmmakers and audiences together under a shared identity. Festival branding, social creatives and digital promotion introduce the inaugural edition and guide interest towards delegate registration.",
+        // The festival's lit marquee, with the card's 300px fade baked in.
+        art: img(GRIDLINE, "next-art.webp", 560, 440),
+        caseStudy: {
+            palette: "blue",
+            summary:
+                "GridLine’s communication brings independent films, filmmakers and audiences together under a shared identity. The project centres on festival branding, social creatives and digital promotion that introduce the inaugural edition, communicate its programme and guide interest towards delegate registration.",
+            facts: [
+                { label: "Role", value: "Visual Designer" },
+                { label: "Timeline", value: "02 months" },
+                { label: "Design Category", value: "Campaign Creatives" },
+                { label: "Required For", value: "Promotion" },
+                { label: "Status", value: "Completed" },
+            ],
+            overview: {
+                eyebrow: "Overview",
+                // The design sets the two sentences a blank line apart.
+                title: ["Independent", "stories.", " ", "A shared", "spotlight."],
+                // The design keeps all three paragraphs grey — no emphasis.
+                paragraphs: [
+                    "GridLine’s inaugural edition brought a programme of independent features, shorts, documentaries and filmmaker conversations to Sujata Sadan, Kolkata, on 20–21 November 2026.",
+                    "For a first edition, the communication needed to introduce an unfamiliar festival identity while giving audiences clear reasons to explore its programme. Individual films, recognised filmmakers and practical event information all needed space within the same campaign.",
+                    "The central design idea was to create a recognisable festival presence while allowing each story to retain its own voice. Branding, programme communication and registration messaging connect discovery with the decision to attend.",
+                ],
+            },
+            // The design spells these "Campaigns Details" / "Targetted Audience"; corrected here.
+            details: {
+                eyebrow: "Campaign Details",
+                title: "Targeted Audience",
+                rows: [
+                    { label: "Edition", value: "Inaugural Edition" },
+                    { label: "Dates", value: "20–21 November 2026" },
+                    { label: "Venue", value: "Sujata Sadan, Hazra Road, Kolkata" },
+                    { label: "Format", value: "Feature films, Shorts, Documentaries, Filmmaker Panel Discussions" },
+                    { label: "Admission", value: "Registered delegates aged 18+" },
+                ],
+            },
+            challenge: {
+                eyebrow: "The Challenge",
+                title: "What stood in the way.",
+                lead: "A design problem that is quite harder to solve than it actually looks.",
+                problems: [
+                    {
+                        title: "A New Festival Identity",
+                        text: "Establish an identity for an inaugural film festival, communicating its independent spirit and curatorial credibility while creating a consistent presence across promotional materials and audience touchpoints throughout the campaign.",
+                    },
+                    {
+                        title: "Programme Clarity",
+                        text: "All campaign details had to be put into a clear hierarchy, helping audiences understand the programme and identify relevant experiences without feeling overwhelmed by competing event information.",
+                    },
+                    {
+                        title: "Delegate Registration",
+                        text: "Connect festival awareness with delegate registration through clear messaging and visible calls to action, helping interested audiences understand the experience, entry requirements and next steps before committing to their attendance.",
+                    },
+                ],
+            },
+            // TODO(content): the design reuses Urban Guest's figures and quote
+            // as placeholders; shown as designed until the client sends the
+            // festival's own.
+            research: {
+                eyebrow: "Research",
+                title: "What the evidence said.",
+                lead: "Interviews, audits, analytics, competitor reviews.",
+                findings: [
+                    { value: "25", label: "Interviews and usability sessions" },
+                    { value: "80%", label: "Of the professionals face difficulty" },
+                    { value: "02", label: "Competitor products audited" },
+                ],
+                quote: {
+                    text: "As a working professional, my only challenge staying away from home is to find the best place to stay with no brokers or scams involved. Until now, I have had many bad experiences…",
+                    source: "- Aniket Shaw from Patna",
+                    align: "end",
+                },
+            },
+            screens: {
+                eyebrow: "Key Designs",
+                title: "Touchpoints spotted.",
+                showcase: {
+                    kind: "posts",
+                    account: { name: "Gridline Film Festival", avatar: "GLFF", posted: "6 months ago" },
+                    // The campaign's feed posts (708 × 885, 4:5; Dissolving
+                    // Boundaries came at 531 × 664). It opens as the design
+                    // has it: GLFF ’26 · Dissolving Boundaries · Pieces of Self.
+                    start: 1,
+                    items: [
+                        img(GRIDLINE, "posts/glff-26.webp", 708, 885, "GLFF ’26 poster: a man with a vintage film camera for a head, on orange — “Celebrating independent cinema.”"),
+                        img(GRIDLINE, "posts/dissolving-boundaries.webp", 531, 664, "“Dissolving Boundaries” poster: a lime figure leaning into a pale one against a violet ground, 20–21 November 2026 at Sujata Sadan"),
+                        img(GRIDLINE, "posts/pieces-of-self.webp", 708, 885, "“Pieces of Self” poster: two hands holding the torn halves of a blue portrait under red type"),
+                        img(GRIDLINE, "posts/celebrating-cinema.webp", 708, 885, "“Celebrating Independent Cinema” poster: a winged vintage film camera on red"),
+                        img(GRIDLINE, "posts/batt-koch.webp", 708, 885, "“A Story of a Past Waiting to Be Found.” — a family round an old man and his bicycle in a sunlit lane, for the film Batt Koch"),
+                        img(GRIDLINE, "posts/take-your-seats.webp", 708, 885, "“Kolkata, take your seats.” — the opening-day post: thirteen films, two days, passes on Shindigs"),
+                        img(GRIDLINE, "posts/meet-the-team.webp", 708, 885, "“Meet the GLFF’26 Team” over the inside of a Kolkata tram"),
+                        img(GRIDLINE, "posts/thank-you.webp", 708, 885, "“Thank you for being part of GLFF ’26!” under the festival’s lit cinema marquee at night"),
+                    ],
+                },
+                features: [
+                    {
+                        id: "one-festival",
+                        eyebrow: "Feature one",
+                        title: "One Festival. Many Stories.",
+                        paragraphs: [
+                            "Film-focused creatives give each title an individual moment within the campaign.",
+                            "The design rationale is to balance consistency with the variety of the programme. Audiences should recognise GridLine while understanding what makes a particular film worth exploring.",
+                        ],
+                        side: "right",
+                        // 1× crop of the design export (TODO(content): the original collage at 2×).
+                        visual: {
+                            kind: "image",
+                            image: img(GRIDLINE, "feature-programme.webp", 580, 560, "A collage of the programme’s film posters: I, Poppy, Little Fishies, Batt Koch, If on a Winter’s Night and more"),
+                            tone: "light",
+                        },
+                    },
+                    {
+                        id: "discovery-to-delegate",
+                        eyebrow: "Feature two",
+                        title: "From Discovery to Delegate",
+                        paragraphs: [
+                            "Registration-focused creatives connect the festival proposition with practical next steps. Clear dates, venue information and a direct Shindigs call to action help interested audiences understand where to continue.",
+                        ],
+                        side: "left",
+                        // 1× crop of the design export (TODO(content): the original artwork at 2×).
+                        visual: {
+                            kind: "image",
+                            image: img(GRIDLINE, "feature-discovery.webp", 580, 560, "“Celebrating Independent Cinema.” in red over hands in the clouds holding a vintage film camera"),
+                            tone: "dark",
+                        },
+                    },
+                ],
+            },
+            results: {
+                eyebrow: "Results",
+                title: "Absolute Cinema.",
+                // 1× crop of the export with its edge fade baked in (TODO(content): the poster wall at 2×).
+                image: img(GRIDLINE, "results.webp", 1280, 577, "A wall of the festival’s film posters dissolving into the dark"),
+            },
+            reflection: {
+                eyebrow: "Reflection",
+                title: "What I learned.",
+                // TODO(content): the design reuses Flexworx's reflection copy
+                // as a placeholder; shown as designed until the client writes
+                // the festival's own.
                 paragraphs: [
                     "Designing for a workspace brand reinforced the **value of balancing atmosphere with practical clarity**. Large visuals can communicate how a space feels, but visitors also need to understand the services, locations and next steps.",
                     "I learned to **connect brand expression with useful content and consistent enquiry points**. In future iterations, **I would test service terminology and form completion with business decision-makers earlier.**",

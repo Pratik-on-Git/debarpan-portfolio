@@ -173,6 +173,9 @@
   --pf-type-results-green: linear-gradient(90deg, #ffffff 0%, #c2dcb7 52.11%, #ffffff 100%);
   /* Tata Tiscon's results: white through molten orange. */
   --pf-type-results-ember: linear-gradient(90deg, #ffffff 0%, #ff5100 52.11%, #ffffff 100%);
+  /* Gridline Film Festival: pale lavender into festival blue, and a blue glow. */
+  --pf-type-overview-blue: linear-gradient(105.96deg, #f1f3ff 0%, #2345ab 83.43%);
+  --pf-type-results-blue: linear-gradient(90deg, #ffffff 0%, #6088ff 52.11%, #ffffff 100%);
   --pf-type-figure: linear-gradient(97.57deg, #667cff 1.77%, #b5bffc 52.38%);
   --pf-type-hello: linear-gradient(97.65deg, #667cff 1.79%, #b5bffc 64.46%);
 }
@@ -244,6 +247,8 @@
   --pf-type-overview-green: linear-gradient(94.73deg, #1d1d1f 0%, #2e8b4a 97.42%);
   --pf-type-results-green: linear-gradient(90deg, #1d1d1f 0%, #3d7a4a 52.11%, #1d1d1f 100%);
   --pf-type-results-ember: linear-gradient(90deg, #1d1d1f 0%, #d2430a 52.11%, #1d1d1f 100%);
+  --pf-type-overview-blue: linear-gradient(105.96deg, #1d1d1f 0%, #2345ab 83.43%);
+  --pf-type-results-blue: linear-gradient(90deg, #1d1d1f 0%, #3560e0 52.11%, #1d1d1f 100%);
   --pf-type-figure: linear-gradient(97.57deg, #4f5fe8 1.77%, #8b93e8 52.38%);
   --pf-type-hello: linear-gradient(97.65deg, #3f44c9 1.79%, #7f87e2 64.46%);
 }
@@ -461,6 +466,20 @@
 }
 @utility pf-text-gradient-results-ember {
   background-image: var(--pf-type-results-ember);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+@utility pf-text-gradient-overview-blue {
+  background-image: var(--pf-type-overview-blue);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+@utility pf-text-gradient-results-blue {
+  background-image: var(--pf-type-results-blue);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;

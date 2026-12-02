@@ -251,6 +251,19 @@ export const DESIGNER_CONTENT = {
                 },
             },
             {
+                id: "gridline-film-festival",
+                name: "Gridline Film Festival",
+                heading: ["Independent stories.", "A shared spotlight."],
+                description:
+                    "GridLine’s communication brings independent films, filmmakers and audiences together under a shared identity, with festival branding, social creatives and digital promotion for its inaugural edition.",
+                href: caseStudyHref("gridline-film-festival"),
+                // The campaign's winged film camera, fading into the card from the left.
+                visual: {
+                    kind: "art",
+                    art: { motif: "rings", tone: "blue", image: { src: "/img/projects/gridline-film-festival/highlight.webp", alt: "", width: 708, height: 536 } },
+                },
+            },
+            {
                 id: "the-qa",
                 name: "The QA",
                 heading: ["Creativity takes", "centre stage."],

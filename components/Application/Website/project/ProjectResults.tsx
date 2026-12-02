@@ -9,7 +9,7 @@ import ResultsWall from "./ResultsWall"
 
 // "Results": centred eyebrow and a 64px headline that glows in the project's
 // colour in the middle (ink → amber → ink; Flexworx: ink → sage → ink; Tata
-// Tiscon: ink → molten orange → ink), then
+// Tiscon: ink → molten orange → ink; Gridline: ink → festival blue → ink), then
 // a full-bleed picture (1280 × 577) that dissolves into black at its edges,
 // 72px below. Flexworx composes that dissolve live over its source image,
 // preserving the Figma crop rather than relying on a flattened export.
@@ -24,6 +24,7 @@ const TITLE_TINT: Record<StudyPalette, string> = {
     amber: "pf-text-gradient-results",
     green: "pf-text-gradient-results-green",
     ember: "pf-text-gradient-results-ember",
+    blue: "pf-text-gradient-results-blue",
 }
 
 export default function ProjectResults({ results, palette = "amber" }: { results: CaseStudy["results"]; palette?: StudyPalette }) {

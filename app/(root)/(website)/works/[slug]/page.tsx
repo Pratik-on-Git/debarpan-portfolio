@@ -4,6 +4,7 @@ import { Suspense } from "react"
 import BackLink from "@/components/Application/Website/portfolio/BackLink"
 import LocalNav from "@/components/Application/Website/portfolio/LocalNav"
 import NextProject from "@/components/Application/Website/project/NextProject"
+import ProjectDetails from "@/components/Application/Website/project/ProjectDetails"
 import ProjectChallenge from "@/components/Application/Website/project/ProjectChallenge"
 import ProjectHero from "@/components/Application/Website/project/ProjectHero"
 import ProjectOverview from "@/components/Application/Website/project/ProjectOverview"
@@ -37,7 +38,7 @@ export async function generateMetadata({ params }: PageProps<"/works/[slug]">): 
 
 // A project case study, built from the Figma "PROJECT — Case study template"
 // frame, top to bottom:
-//   local nav · name + summary · facts · overview ·
+//   local nav · name + summary · facts · overview · [campaign details] ·
 //   key screens + feature rows · challenge · research · results ·
 //   reflection · next project
 // Static; the rail, the countdown and the cursor glow are small client
@@ -93,6 +94,7 @@ async function ProjectCaseStudy({ params }: Pick<PageProps<"/works/[slug]">, "pa
             />
             <ProjectHero project={project} />
             <ProjectOverview overview={study.overview} palette={study.palette} />
+            {study.details && <ProjectDetails details={study.details} />}
             <ProjectScreens screens={study.screens} projectName={project.name} />
             <ProjectChallenge challenge={study.challenge} />
             <ProjectResearch research={study.research} />

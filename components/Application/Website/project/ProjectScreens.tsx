@@ -14,6 +14,7 @@ import TataTisconHome from "./tata-tiscon/TataTisconHome"
 import LaptopFrame from "./LaptopFrame"
 import RoomView from "./RoomView"
 import AreaView from "./AreaView"
+import PostCarousel from "./PostCarousel"
 import ProcessCarousel from "./ProcessCarousel"
 import ServiceToggle from "./ServiceToggle"
 import ShortcutsView from "./ShortcutsView"
@@ -41,6 +42,9 @@ const HALF = "pf-smooth overflow-clip rounded-[28px] border border-pf-line sm:ro
 //   • tabs (a site walked through page by page — Urban Guest): a pill
 //     switcher over the selected page's full-length screenshot, in the same
 //     cream frame, then the feature rows 20px apart.
+//   • posts (a social campaign — Gridline Film Festival): the campaign's
+//     feed posts in a row, the current one inside a phone with a pager over
+//     the foot of its screen, then the feature rows, every block 50px apart.
 export default function ProjectScreens({ screens, projectName }: { screens: CaseStudy["screens"]; projectName: string }) {
     const { showcase } = screens
     const rail = showcase.kind === "rail"
@@ -75,6 +79,11 @@ export default function ProjectScreens({ screens, projectName }: { screens: Case
                         {showcase.page === "flexworx-home" && <FlexworxHome label={showcase.image.alt} />}
                         {showcase.page === "tata-tiscon-home" && <TataTisconHome label={showcase.image.alt} />}
                     </LaptopFrame>
+                </div>
+            )}
+            {showcase.kind === "posts" && (
+                <div data-reveal="lift" className={cn(PAGE_FRAME, "mt-8 sm:mt-[50px]")}>
+                    <PostCarousel items={showcase.items} account={showcase.account} start={showcase.start} projectName={projectName} />
                 </div>
             )}
             {showcase.kind === "tabs" && (
