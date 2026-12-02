@@ -13,6 +13,7 @@ import FlexworxHome from "./flexworx/FlexworxHome"
 import LaptopFrame from "./LaptopFrame"
 import RoomView from "./RoomView"
 import AreaView from "./AreaView"
+import ServiceToggle from "./ServiceToggle"
 import ShortcutsView from "./ShortcutsView"
 import ScreenRail from "./ScreenRail"
 import ScreenTabs from "./ScreenTabs"
@@ -149,6 +150,8 @@ function FeatureRow({ feature }: { feature: Feature }) {
         <div data-reveal="lift" style={revealDelay(120)} className={cn(HALF, "@container relative aspect-580/560", light ? "bg-[#fefefe]" : "bg-pf-stage")}>
             {visual.kind === "shortcuts" ? (
                 <ShortcutsView visual={visual} />
+            ) : visual.kind === "services" ? (
+                <ServiceToggle visual={visual} />
             ) : visual.kind === "beds" ? (
                 <RoomView visual={visual} />
             ) : visual.kind === "area" ? (

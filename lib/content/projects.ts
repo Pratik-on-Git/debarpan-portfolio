@@ -63,9 +63,23 @@ export type Feature = {
         // the design's three white rows, which run off the card's right edge,
         // made live. `motion` names each icon's own little move.
         | { kind: "shortcuts"; label: string; cta: string; items: Shortcut[] }
+        // The service toggle (Flexworx's "Service Toggle"): the design's
+        // browser mock-up — a warm office photo with a cream pill switcher
+        // over it — made live. Picking a service glides the switcher's dark
+        // capsule and swaps the headline + overview laid over the photo.
+        // `image` is the sharp photo inside the frame, `glow` the pre-blurred
+        // copy that bleeds warm light around it. Only Workspace Leasing's copy
+        // is the client's; the other two overviews are placeholders and every
+        // service shares the one photo (TODO(content): per-service imagery and
+        // the client's own copy).
+        | { kind: "services"; image: ImageAsset; glow: ImageAsset; services: Service[] }
 }
 
 export type Shortcut = { id: string; label: string; icon: ImageAsset; motion: "spin" | "bob" | "turn" }
+
+// One service behind a tab of the service toggle: the short `tab` label on
+// the pill, the big `title` laid over the photo, and a one-line `overview`.
+export type Service = { id: string; tab: string; title: string; overview: string }
 
 // One photo of a results wall (ResultsWall.tsx): the Figma square's top-left
 // corner in the 1280 × 577 frame (tiles run off every edge) and its black
@@ -482,9 +496,34 @@ export const PROJECTS: Project[] = [
                         ],
                         side: "right",
                         visual: {
-                            kind: "image",
-                            image: img(FLEXWORX, "service-toggle.webp", 578, 558, "The services section with the Workspace Leasing toggle selected"),
-                            tone: "dark",
+                            kind: "services",
+                            image: img(FLEXWORX, "service-office.webp", 809, 705, "A warm rust-toned office desk with a green stapler, an open notebook and a glowing lamp"),
+                            glow: img(FLEXWORX, "service-glow.webp", 870, 840),
+                            services: [
+                                {
+                                    id: "leasing",
+                                    tab: "Workspace Leasing",
+                                    title: "Workspace Leasing",
+                                    overview:
+                                        "From fast-growing start-ups to global enterprises, we deliver flexible office spaces with the infrastructure, service, and scalability modern teams require.",
+                                },
+                                {
+                                    id: "custom",
+                                    tab: "Custom Office Designs",
+                                    title: "Custom Office Designs",
+                                    // TODO(content): the client's own copy.
+                                    overview:
+                                        "Spaces shaped around how your team actually works — layouts, finishes and brand details designed, built and handed over ready to move into.",
+                                },
+                                {
+                                    id: "amenities",
+                                    tab: "Office Amenities",
+                                    title: "Office Amenities",
+                                    // TODO(content): the client's own copy.
+                                    overview:
+                                        "Meeting rooms, high-speed connectivity, cafés and concierge support, all maintained day to day so your team can focus on the work, not the building.",
+                                },
+                            ],
                         },
                     },
                     {
