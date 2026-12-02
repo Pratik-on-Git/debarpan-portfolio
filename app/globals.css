@@ -147,11 +147,16 @@
   --pf-glow-page: radial-gradient(70% 60% at 0% 100%, rgba(64, 52, 214, 0.45) 0%, transparent 70%), radial-gradient(40% 70% at 95% 0%, rgba(5, 120, 205, 0.35) 0%, transparent 75%);
   --pf-glow-slide: radial-gradient(60% 95% at 100% 75%, rgba(70, 96, 230, 0.5) 0%, rgba(55, 70, 170, 0.22) 45%, transparent 78%);
   --pf-glow-footer: radial-gradient(48% 95% at 46% 0%, rgba(40, 58, 130, 0.32) 0%, rgba(24, 34, 84, 0.18) 45%, transparent 100%);
-  /* Hero lights (designer/HeroLights): ray tints, how they meet the page,
-     the cursor light and the grain that dithers the glows' banding. */
-  --pf-ray-teal: rgba(120, 205, 245, 0.13);
-  --pf-ray-indigo: rgba(150, 140, 255, 0.12);
-  --pf-ray-blend: screen;
+  /* Hero lights (designer/HeroLights): aurora fields, dust motes ("r, g, b"),
+     how they meet the page, the cursor light and the grain that dithers the glows' banding. */
+  --pf-light-blend: screen;
+  --pf-aurora-teal-a: rgba(40, 170, 225, 0.22);
+  --pf-aurora-teal-b: rgba(55, 95, 235, 0.17);
+  --pf-aurora-indigo-a: rgba(125, 95, 255, 0.2);
+  --pf-aurora-indigo-b: rgba(45, 115, 235, 0.15);
+  --pf-mote-teal: 175, 230, 255;
+  --pf-mote-indigo: 200, 195, 255;
+  --pf-mote-alpha: 0.7;
   --pf-hero-cursor: rgba(140, 170, 255, 0.075);
   --pf-grain-opacity: 0.05;
 
@@ -216,9 +221,14 @@
   --pf-glow-page: radial-gradient(70% 60% at 0% 100%, rgba(102, 124, 255, 0.24) 0%, transparent 70%), radial-gradient(40% 70% at 95% 0%, rgba(5, 150, 220, 0.18) 0%, transparent 75%);
   --pf-glow-slide: radial-gradient(60% 95% at 100% 75%, rgba(70, 96, 230, 0.34) 0%, rgba(99, 116, 220, 0.14) 45%, transparent 78%);
   /* On white, light can't be added, so the rays are tints laid over it. */
-  --pf-ray-teal: rgba(56, 165, 220, 0.1);
-  --pf-ray-indigo: rgba(102, 110, 255, 0.085);
-  --pf-ray-blend: normal;
+  --pf-light-blend: normal;
+  --pf-aurora-teal-a: rgba(60, 170, 225, 0.11);
+  --pf-aurora-teal-b: rgba(95, 125, 240, 0.08);
+  --pf-aurora-indigo-a: rgba(130, 100, 255, 0.1);
+  --pf-aurora-indigo-b: rgba(70, 140, 240, 0.08);
+  --pf-mote-teal: 30, 125, 180;
+  --pf-mote-indigo: 85, 85, 215;
+  --pf-mote-alpha: 0.5;
   --pf-hero-cursor: rgba(102, 124, 255, 0.07);
   --pf-grain-opacity: 0.025;
   --pf-glow-footer: radial-gradient(48% 95% at 46% 0%, rgba(99, 102, 241, 0.16) 0%, rgba(99, 102, 241, 0.07) 45%, transparent 100%);
@@ -1261,30 +1271,29 @@ html[data-pf-header="floating"] .pf-sticky-sub {
   }
 }
 
-/* Hero lights (designer/HeroLights). The design's corner glows as light
-   sources: teal from the top right, indigo from the bottom left, each a glow
-   plus a fan of soft rays from its corner (two fans per corner, swaying
-   against each other, so the light interferes instead of looping visibly).
+/* Hero lights (designer/HeroLights). The design's corner glows as living
+   light: teal from the top right, indigo from the bottom left.
      ignite   on first paint each source swells out of its corner, teal first
      breathe  the glow slowly swells and dims (11s / 14s)
-     sway     the fans rock a few degrees about the corner (17–23s), and
-     shimmer  pulse (7s / 9s) — no two periods share a factor, so the
-              composition doesn't repeat for minutes
+     aurora   two soft colour fields orbit inside each glow (19–31s, periods
+              with no common factor), so the light keeps changing shape and
+              hue without leaving its corner
+     dust     motes drift through the light, only visible where a glow falls
+              (canvas, drawn by HeroLights)
      lean     with a fine pointer over the card both sources drift toward it,
-              teal deeper than indigo, and the one nearer the cursor
-              brightens; a faint light follows the cursor itself
+              teal deeper than indigo, the nearer one brightens, the cursor
+              pushes the dust aside, and a faint light follows the cursor
    The headline band dissolves into the canvas: stopped hard, its edge read
-   as a line across the card (#F2F2F5 on white plainly, #060606 on black
-   against the glows). Grain dithers the 8-bit banding of large soft
-   gradients on near-black. Transform and opacity only; the loops pause
-   while the hero is off screen (`data-paused`), and with reduced motion
-   nothing moves at all. */
+   as a line across the card. Grain dithers the 8-bit banding of large soft
+   gradients on near-black. The layer does not clip itself: the card clips
+   it, with the card's own smoothed corner (`pf-smooth`) — a plain
+   `border-radius: inherit` clip here left unlit slivers in the corners.
+   Transform and opacity only; the loops pause while the hero is off screen
+   (`data-paused`), and with reduced motion nothing moves at all. */
 .pf-hero-lights {
   position: absolute;
   inset: 0;
   z-index: -10;
-  overflow: clip;
-  border-radius: inherit;
   pointer-events: none;
 }
 .pf-hero-lights > * {
@@ -1306,14 +1315,20 @@ html[data-pf-header="floating"] .pf-sticky-sub {
 .pf-hero-source--teal {
   --origin: 100% 0%;
   --depth: 1.35;
-  --ray: var(--pf-ray-teal);
+  --fx: 1;
+  --fy: 1;
+  --aurora-a: var(--pf-aurora-teal-a);
+  --aurora-b: var(--pf-aurora-teal-b);
   --ignite-delay: 120ms;
   opacity: calc(0.9 + (var(--hx, 0) - var(--hy, 0)) * 0.05);
 }
 .pf-hero-source--indigo {
   --origin: 0% 100%;
   --depth: 0.9;
-  --ray: var(--pf-ray-indigo);
+  --fx: -1;
+  --fy: -1;
+  --aurora-a: var(--pf-aurora-indigo-a);
+  --aurora-b: var(--pf-aurora-indigo-b);
   --ignite-delay: 420ms;
   opacity: calc(0.9 + (var(--hy, 0) - var(--hx, 0)) * 0.05);
 }
@@ -1323,76 +1338,49 @@ html[data-pf-header="floating"] .pf-sticky-sub {
   transform-origin: var(--origin);
 }
 
-.pf-hero-rays {
-  mix-blend-mode: var(--pf-ray-blend);
-  mask-image: radial-gradient(circle at var(--origin), #000 0%, rgba(0, 0, 0, 0.6) 26%, transparent 60%);
+/* Each field is a soft ellipse centred near the corner (`translate` centres
+   it; the orbit animates `transform`). */
+.pf-hero-aurora {
+  mix-blend-mode: var(--pf-light-blend);
 }
-.pf-hero-rays::after {
+.pf-hero-aurora::before,
+.pf-hero-aurora::after {
   content: "";
   position: absolute;
-  inset: 0;
-  transform-origin: var(--origin);
+  translate: -50% -50%;
+  border-radius: 50%;
 }
-/* conic 0deg points up; the fans sit inside the card's quarter, clear of
-   both edges, so the sway never shows a fan's border. */
-.pf-hero-source--teal .pf-hero-rays {
-  background: conic-gradient(
-    from 180deg at 100% 0%,
-    transparent 10deg,
-    var(--ray) 14deg,
-    transparent 19deg,
-    transparent 27deg,
-    color-mix(in srgb, var(--ray) 60%, transparent) 30deg,
-    transparent 33deg,
-    transparent 40deg,
-    var(--ray) 45deg,
-    transparent 52deg,
-    transparent 60deg,
-    color-mix(in srgb, var(--ray) 70%, transparent) 63deg,
-    transparent 67deg
-  );
+.pf-hero-aurora::before {
+  width: 44%;
+  height: 62%;
+  background: radial-gradient(closest-side, var(--aurora-a), transparent);
 }
-.pf-hero-source--teal .pf-hero-rays::after {
-  background: conic-gradient(
-    from 180deg at 100% 0%,
-    transparent 20deg,
-    color-mix(in srgb, var(--ray) 55%, transparent) 23deg,
-    transparent 26deg,
-    transparent 47deg,
-    color-mix(in srgb, var(--ray) 75%, transparent) 53deg,
-    transparent 58deg,
-    transparent 70deg,
-    color-mix(in srgb, var(--ray) 45%, transparent) 74deg,
-    transparent 78deg
-  );
+.pf-hero-aurora::after {
+  width: 36%;
+  height: 54%;
+  background: radial-gradient(closest-side, var(--aurora-b), transparent);
 }
-.pf-hero-source--indigo .pf-hero-rays {
-  background: conic-gradient(
-    from 0deg at 0% 100%,
-    transparent 14deg,
-    color-mix(in srgb, var(--ray) 70%, transparent) 18deg,
-    transparent 22deg,
-    transparent 31deg,
-    var(--ray) 37deg,
-    transparent 44deg,
-    transparent 55deg,
-    color-mix(in srgb, var(--ray) 60%, transparent) 58deg,
-    transparent 62deg,
-    transparent 68deg,
-    var(--ray) 72deg,
-    transparent 77deg
-  );
+.pf-hero-source--teal .pf-hero-aurora::before {
+  left: 90%;
+  top: 12%;
 }
-.pf-hero-source--indigo .pf-hero-rays::after {
-  background: conic-gradient(
-    from 0deg at 0% 100%,
-    transparent 24deg,
-    color-mix(in srgb, var(--ray) 50%, transparent) 27deg,
-    transparent 30deg,
-    transparent 46deg,
-    color-mix(in srgb, var(--ray) 70%, transparent) 50deg,
-    transparent 54deg
-  );
+.pf-hero-source--teal .pf-hero-aurora::after {
+  left: 76%;
+  top: 30%;
+}
+.pf-hero-source--indigo .pf-hero-aurora::before {
+  left: 12%;
+  top: 86%;
+}
+.pf-hero-source--indigo .pf-hero-aurora::after {
+  left: 28%;
+  top: 72%;
+}
+
+.pf-hero-dust {
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: var(--pf-light-blend);
 }
 
 .pf-hero-cursor {
@@ -1420,23 +1408,20 @@ html[data-pf-header="floating"] .pf-sticky-sub {
   .pf-hero-source--indigo .pf-hero-glow {
     animation: pf-hero-breathe 14s ease-in-out -5s infinite;
   }
-  .pf-hero-source--teal .pf-hero-rays {
-    animation:
-      pf-hero-sway 17s ease-in-out infinite,
-      pf-hero-shimmer 7s ease-in-out infinite;
+  .pf-hero-source--teal .pf-hero-aurora::before {
+    animation: pf-aurora-a 19s ease-in-out infinite;
   }
-  .pf-hero-source--teal .pf-hero-rays::after {
-    animation: pf-hero-sway 23s ease-in-out -9s infinite reverse;
+  .pf-hero-source--teal .pf-hero-aurora::after {
+    animation: pf-aurora-b 23s ease-in-out -8s infinite;
   }
-  .pf-hero-source--indigo .pf-hero-rays {
-    animation:
-      pf-hero-sway 19s ease-in-out -6s infinite,
-      pf-hero-shimmer 9s ease-in-out -3s infinite;
+  .pf-hero-source--indigo .pf-hero-aurora::before {
+    animation: pf-aurora-a 29s ease-in-out -11s infinite;
   }
-  .pf-hero-source--indigo .pf-hero-rays::after {
-    animation: pf-hero-sway 29s ease-in-out -14s infinite reverse;
+  .pf-hero-source--indigo .pf-hero-aurora::after {
+    animation: pf-aurora-b 31s ease-in-out -4s infinite;
   }
   .pf-hero-lights[data-paused] *,
+  .pf-hero-lights[data-paused] *::before,
   .pf-hero-lights[data-paused] *::after {
     animation-play-state: paused;
   }
@@ -1459,25 +1444,32 @@ html[data-pf-header="floating"] .pf-sticky-sub {
     opacity: 0.8;
   }
 }
-@keyframes pf-hero-sway {
+/* --fx / --fy flip the orbit for the bottom-left source, so both fields
+   always wander into the card, never out of their corner. */
+@keyframes pf-aurora-a {
   0%,
   100% {
-    transform: rotate(-2.5deg);
-  }
-  50% {
-    transform: rotate(2.5deg);
-  }
-}
-@keyframes pf-hero-shimmer {
-  0%,
-  100% {
-    opacity: 0.7;
-  }
-  35% {
+    transform: translate(0, 0) scale(1);
     opacity: 1;
   }
-  70% {
-    opacity: 0.5;
+  33% {
+    transform: translate(calc(-16% * var(--fx)), calc(12% * var(--fy))) scale(1.18);
+    opacity: 0.75;
+  }
+  66% {
+    transform: translate(calc(6% * var(--fx)), calc(20% * var(--fy))) scale(0.88);
+    opacity: 1;
+  }
+}
+@keyframes pf-aurora-b {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1.05);
+    opacity: 0.8;
+  }
+  50% {
+    transform: translate(calc(18% * var(--fx)), calc(-14% * var(--fy))) scale(0.85);
+    opacity: 1;
   }
 }
 
