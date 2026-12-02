@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils"
 import UrbanGuestAirBedInfo from "./urban-guest/UrbanGuestAirBedInfo"
 import UrbanGuestAirBeds from "./urban-guest/UrbanGuestAirBeds"
 import UrbanGuestHome from "./urban-guest/UrbanGuestHome"
+import { markProgrammaticScroll } from "@/lib/scrollIntent"
 
 // The design's page switcher (Urban Guest): a 552 × 58 pill track holding
 // one pill per page — the selected one on the raised surface in cream, the
@@ -89,7 +90,9 @@ export default function ScreenTabs({ tabs, projectName }: { tabs: ScreenTab[]; p
     // it the global scroll-margin, which Lenis honours).
     const toSectionStart = () => {
         const root = rootRef.current
-        if (root && root.getBoundingClientRect().top < 0) lenis?.scrollTo(root)
+        if (!root || root.getBoundingClientRect().top >= 0) return
+        markProgrammaticScroll()
+        lenis?.scrollTo(root)
     }
     const select = (id: string) => {
         setCurrent(id)

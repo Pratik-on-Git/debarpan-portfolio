@@ -8,6 +8,7 @@ import type { KeyScreen } from "@/lib/content/projects"
 import { revealDelay } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 import ScreenDetailDialog from "./ScreenDetailDialog"
+import { markProgrammaticScroll } from "@/lib/scrollIntent"
 
 // The design's horizontal strip of key screens: 280px phones 24px apart
 // (220px / 16px on phones), each captioned underneath, running off the right
@@ -99,6 +100,7 @@ export default function ScreenRail({ items, projectName }: { items: KeyScreen[];
         const stickyTop = parseFloat(getComputedStyle(stage).top) || 0
         const start = window.scrollY + track.getBoundingClientRect().top - stickyTop
         const target = start + Math.min(distance, Math.max(0, index * step))
+        markProgrammaticScroll()
         if (lenis) lenis.scrollTo(target)
         else window.scrollTo(0, target)
     }

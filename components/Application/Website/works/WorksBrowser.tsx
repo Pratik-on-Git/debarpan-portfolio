@@ -13,6 +13,7 @@ import { WORKS_CONTENT } from "@/lib/content/works"
 import { revealDelay, STAGGER_MS } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 import { WEBSITE_CONTACT_FOR } from "@/routes/WebsiteRoute"
+import { markProgrammaticScroll } from "@/lib/scrollIntent"
 
 // What a row needs — plain data, so the server page can hand it over. `category`
 // is the project's primary category label (the first pill); `status` is its
@@ -58,6 +59,7 @@ export default function WorksBrowser({ hero, rows }: { hero: ReactNode; rows: Wo
         if (!glide.current || !list.current || !lenis) return
         glide.current = false
         lenis.resize()
+        markProgrammaticScroll()
         lenis.scrollTo(list.current, { offset: -HEADER_CLEARANCE })
     }, [category, lenis])
 
