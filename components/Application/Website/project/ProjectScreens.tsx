@@ -9,6 +9,7 @@ import type { CaseStudy, Feature } from "@/lib/content/projects"
 import { revealDelay } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 import CountdownWidget from "./CountdownWidget"
+import FlexworxHome from "./flexworx/FlexworxHome"
 import LaptopFrame from "./LaptopFrame"
 import RoomView from "./RoomView"
 import AreaView from "./AreaView"
@@ -67,7 +68,9 @@ export default function ProjectScreens({ screens, projectName }: { screens: Case
             )}
             {showcase.kind === "laptop" && (
                 <div className={cn(PAGE_FRAME, "mt-8 sm:mt-[50px]")}>
-                    <LaptopFrame image={showcase.image} />
+                    <LaptopFrame image={showcase.image}>
+                        {showcase.page === "flexworx-home" && <FlexworxHome label={showcase.image.alt} />}
+                    </LaptopFrame>
                 </div>
             )}
             {showcase.kind === "tabs" && (

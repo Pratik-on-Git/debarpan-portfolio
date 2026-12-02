@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import Image from "next/image"
 import type { ImageAsset } from "@/lib/content/designer"
 import { revealDelay } from "@/lib/motion"
@@ -10,15 +11,20 @@ import { revealDelay } from "@/lib/motion"
 // device frames, so it stays cream on the light page (with a hairline so
 // the edge still reads on white).
 //
+// `children` replaces the screenshot with a page rebuilt in markup
+// (FlexworxHome), filling the screen under the notch.
+//
 // Motion: the laptop lifts in with the scroll reveal and the screenshot
 // settles from 108% into the screen.
-export default function LaptopFrame({ image }: { image: ImageAsset }) {
+export default function LaptopFrame({ image, children }: { image: ImageAsset; children?: ReactNode }) {
     return (
         <div data-reveal="lift" style={revealDelay(120)} className="@container">
             <div className="relative aspect-1180/767 overflow-hidden rounded-[4.24cqw] border-[max(2px,0.34cqw)] border-pf-accent-ink bg-black pf-light:ring-1 pf-light:ring-(--pf-ring)">
-                <div className="pf-settle absolute inset-0">
-                    <Image src={image.src} alt={image.alt} fill sizes="(min-width: 1280px) 1172px, calc(100vw - 32px)" className="object-cover" />
-                </div>
+                {children ?? (
+                    <div className="pf-settle absolute inset-0">
+                        <Image src={image.src} alt={image.alt} fill sizes="(min-width: 1280px) 1172px, calc(100vw - 32px)" className="object-cover" />
+                    </div>
+                )}
                 <span aria-hidden className="absolute top-0 left-1/2 z-10 h-[3.05cqw] w-[14.92cqw] -translate-x-1/2 rounded-b-[1.36cqw] bg-pf-accent-ink" />
             </div>
         </div>

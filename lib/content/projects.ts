@@ -92,9 +92,13 @@ export type ScreenTab = { id: string; label: string; image: ImageAsset | null; p
 // (an app), one laptop holding the live website (a site), or a row of pill
 // tabs over a full-page screenshot (Urban Guest, whose design walks through
 // three pages of the same site).
+// `page` on a laptop names a page rebuilt in markup (project/flexworx/*),
+// shown in the screenshot's place; the image stays as the record of what it
+// was built from, and its alt labels the coded screen.
+export type LaptopPage = "flexworx-home"
 export type Showcase =
     | { kind: "rail"; items: KeyScreen[] }
-    | { kind: "laptop"; image: ImageAsset }
+    | { kind: "laptop"; image: ImageAsset; page?: LaptopPage }
     | { kind: "tabs"; tabs: ScreenTab[] }
 
 export type CaseStudy = {
@@ -468,6 +472,7 @@ export const PROJECTS: Project[] = [
                 showcase: {
                     kind: "laptop",
                     image: img(FLEXWORX, "live-site.webp", 1172, 759, "The Flexworx home page: “Every Space Tells a Story.” over a bottle-green workstation"),
+                    page: "flexworx-home",
                 },
                 features: [
                     {
