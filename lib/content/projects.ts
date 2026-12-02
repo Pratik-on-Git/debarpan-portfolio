@@ -492,7 +492,7 @@ export const PROJECTS: Project[] = [
                 title: "Go Live!",
                 // "{site}" becomes the link to the live website.
                 lead: "Visit the {site} website and give it a look.",
-                site: { name: "Flexworx", href: "https://flexworx.theqa.in" },
+                site: { name: "Flexworx", href: "https://myflexworx.com/" },
                 showcase: {
                     kind: "laptop",
                     image: img(FLEXWORX, "live-site.webp", 1172, 759, "The Flexworx home page: “Every Space Tells a Story.” over a bottle-green workstation"),
