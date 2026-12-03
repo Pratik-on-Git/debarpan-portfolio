@@ -1,5 +1,5 @@
 import Image from "next/image"
-import type { ReactNode } from "react"
+import type { CSSProperties, ReactNode } from "react"
 import type { Art, ArtMotif, ArtTone } from "@/lib/content/designer"
 import { cn } from "@/lib/utils"
 import ParticleGraphic from "../particles/ParticleGraphic"
@@ -47,11 +47,33 @@ export default function Artwork({ art, id, sizes, grain = 4, className }: Artwor
 // The artwork as a still picture: the client's image, or the drawn motif.
 function Still({ art, id, sizes, grain = 4, className }: ArtworkProps) {
     if (art.image) {
-        return (
-            <div className={cn("relative overflow-hidden", className)}>
-                <Image src={art.image.src} alt="" fill sizes={sizes} className="object-cover" />
-            </div>
+        const hasCrop = art.scale !== undefined || art.offsetX !== undefined
+        const pct = `${(art.scale ?? 1) * 100}%`
+        const cropStyle: CSSProperties | undefined = hasCrop
+            ? {
+                  position: "absolute",
+                  width: pct,
+                  height: pct,
+                  left: art.offsetX !== undefined ? `${50 + art.offsetX}%` : "50%",
+                  top: "50%",
+                  transform: "translate(-50%, -50%)",
+              }
+            : undefined
+        const imgStyle: CSSProperties | undefined = art.blur !== undefined ? { filter: `blur(${art.blur}px)` } : undefined
+        const img = (
+            <Image
+                src={art.image.src}
+                alt=""
+                fill
+                draggable={false}
+                unoptimized={art.unoptimized}
+                quality={art.unoptimized ? 100 : 90}
+                sizes={sizes}
+                style={imgStyle}
+                className={cn("object-cover", art.rotate === 180 && "rotate-180")}
+            />
         )
+        return <div className={cn("relative overflow-hidden", className)}>{cropStyle ? <div style={cropStyle}>{img}</div> : img}</div>
     }
 
     const tone = TONES[art.tone]

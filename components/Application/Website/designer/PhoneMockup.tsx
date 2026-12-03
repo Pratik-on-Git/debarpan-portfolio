@@ -28,7 +28,7 @@ export default function PhoneMockup({ screen, label, sizes, variant = "front", c
             )}
         >
             <div className="relative h-full w-full overflow-hidden rounded-[13%/6%] bg-[#0c0d10]">
-                {screen ? <Image src={screen.src} alt={screen.alt} fill sizes={sizes} className="object-cover object-top" /> : <DrawnFeed label={label} variant={variant} />}
+                {screen ? <Image src={screen.src} alt={screen.alt} fill draggable={false} sizes={sizes} className="object-cover object-top" /> : <DrawnFeed label={label} variant={variant} />}
                 {/* Dynamic island */}
                 <span aria-hidden className="absolute top-[2.2%] left-1/2 h-[3.4%] w-[30%] -translate-x-1/2 rounded-full bg-black" />
             </div>

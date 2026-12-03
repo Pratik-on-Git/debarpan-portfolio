@@ -57,7 +57,7 @@ const nextConfig: NextConfig = {
     // already carry a baked fade, so a second q75 pass shows as mush on wood
     // grain and fabric. Next 16 only serves qualities listed here.
     images: {
-        qualities: [75, 90],
+        qualities: [75, 90, 100],
     },
     turbopack: {
         rules: {

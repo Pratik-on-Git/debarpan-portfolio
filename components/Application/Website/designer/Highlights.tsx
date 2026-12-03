@@ -1,8 +1,9 @@
 "use client"
 
-import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react"
+import { useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 import Image from "next/image"
+import Emphasis from "@/components/Application/Website/portfolio/Emphasis"
 import { ChevronLink, ProjectButton } from "@/components/Application/Website/portfolio/Pill"
 import RevealLines from "@/components/Application/Website/portfolio/RevealLines"
 import { CARD, PAGE_FRAME, SECTION_BAND } from "@/components/Application/Website/portfolio/Section"
@@ -45,7 +46,13 @@ const SEE_ALL_HREF = WEBSITE_WORKS
 export default function Highlights() {
     const slides = highlights.slides
     const [index, setIndex] = useState(0)
-    const pointerStart = useRef<{ x: number; y: number } | null>(null)
+    // Live-follow drag: `x`/`y` is the pointer's start, `dx` the current
+    // horizontal offset once the gesture has committed to the row (`axis`),
+    // applied on top of the index's own translateX so the card tracks the
+    // pointer 1:1 until release, instead of only reacting to the final delta.
+    const [drag, setDrag] = useState<{ x: number; y: number; dx: number; axis: "x" | "y" | null } | null>(null)
+    const trackRef = useRef<HTMLDivElement>(null)
+    const draggedRef = useRef(false)
     // Hands the gallery to FocusController from this component's own effect,
     // so its tweens only ever write to DOM React has already hydrated.
     const focusRef = useFocusSection()
@@ -62,15 +69,42 @@ export default function Highlights() {
     }
 
     const onPointerDown = (event: PointerEvent) => {
-        pointerStart.current = { x: event.clientX, y: event.clientY }
+        if (!many) return
+        event.currentTarget.setPointerCapture(event.pointerId)
+        setDrag({ x: event.clientX, y: event.clientY, dx: 0, axis: null })
     }
-    const onPointerUp = (event: PointerEvent) => {
-        const start = pointerStart.current
-        pointerStart.current = null
-        if (!start || !many) return
-        const dx = event.clientX - start.x
-        // Mostly-horizontal drags only, so vertical page scrolling never flips slides.
-        if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(event.clientY - start.y) * 1.5) go(current + (dx < 0 ? 1 : -1))
+    const onPointerMove = (event: PointerEvent) => {
+        if (!drag) return
+        const dx = event.clientX - drag.x
+        const dy = event.clientY - drag.y
+        // Decide the gesture's axis once it has moved enough to tell —
+        // mostly-horizontal commits to the row, so vertical page scrolling
+        // (on touch, handled natively by touch-pan-y) is never hijacked.
+        let axis = drag.axis
+        if (!axis && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) axis = Math.abs(dx) > Math.abs(dy) * 1.5 ? "x" : "y"
+        if (axis === "x") {
+            event.preventDefault()
+            draggedRef.current = true
+        }
+        // Rubber-band past either end instead of dragging past empty space.
+        const overshoot = (current === 0 && dx > 0) || (current === slides.length - 1 && dx < 0)
+        setDrag({ ...drag, dx: axis === "x" ? (overshoot ? dx * 0.35 : dx) : 0, axis })
+    }
+    const endDrag = (event: PointerEvent) => {
+        if (!drag) return
+        event.currentTarget.releasePointerCapture(event.pointerId)
+        const width = trackRef.current?.offsetWidth || 0
+        const threshold = Math.min(160, width * 0.18) || SWIPE_PX
+        if (drag.axis === "x" && Math.abs(drag.dx) > threshold) go(current + (drag.dx < 0 ? 1 : -1))
+        setDrag(null)
+    }
+    // A drag that moved the row shouldn't also fire the card's own link/button
+    // underneath the pointer once it's released.
+    const onClickCapture = (event: MouseEvent) => {
+        if (!draggedRef.current) return
+        draggedRef.current = false
+        event.preventDefault()
+        event.stopPropagation()
     }
 
     return (
@@ -92,11 +126,18 @@ export default function Highlights() {
                     className="@container mt-8 sm:mt-[50px]"
                 >
                     <div
-                        className="flex gap-5 transition-transform duration-[900ms] ease-(--ease-pf) touch-pan-y"
-                        style={{ transform: `translateX(calc(${-current} * (100% + 1.25rem)))` }}
+                        ref={trackRef}
+                        className={cn(
+                            "flex gap-5 touch-pan-y ease-(--ease-pf)",
+                            drag ? "transition-none" : "transition-transform duration-[900ms]",
+                            many && (drag ? "cursor-grabbing select-none" : "cursor-grab")
+                        )}
+                        style={{ transform: `translateX(calc(${-current} * (100% + 1.25rem) + ${drag?.axis === "x" ? drag.dx : 0}px))` }}
                         onPointerDown={onPointerDown}
-                        onPointerUp={onPointerUp}
-                        onPointerCancel={() => (pointerStart.current = null)}
+                        onPointerMove={onPointerMove}
+                        onPointerUp={endDrag}
+                        onPointerCancel={endDrag}
+                        onClickCapture={onClickCapture}
                     >
                         {slides.map((slide, slideIndex) => (
                             <HighlightCard key={slide.id} slide={slide} active={slideIndex === current} position={`${slideIndex + 1} of ${slides.length}`} many={many} />
@@ -182,14 +223,14 @@ function HighlightCard({ slide, active, position, many }: { slide: HighlightSlid
                 )}
                 <p
                     aria-live={active ? "polite" : undefined}
-                    style={focusStep(3)}
+                    style={{ ...focusStep(3), ["--desc-w" as string]: `${slide.descriptionWidth ?? 37.3}cqw` } as CSSProperties}
                     className={cn(
                         ENTER,
-                        "pf-focus-step mt-6 max-w-[440px] text-base leading-[1.3] tracking-[-0.015em] text-pf-subtle delay-300 md:mt-[2.29cqw] md:max-w-[37.3cqw] md:text-[clamp(0.95rem,1.7cqw,1.25rem)]"
+                        "pf-focus-step mt-6 max-w-[440px] whitespace-pre-line text-base leading-[1.3] tracking-[-0.015em] text-pf-subtle delay-300 md:mt-[2.29cqw] md:max-w-(--desc-w) md:text-[clamp(0.95rem,1.7cqw,1.25rem)]"
                     )}
                 >
                     <span className="sr-only">{slide.name}: </span>
-                    {slide.description}
+                    <Emphasis text={slide.description} />
                 </p>
             </div>
 
@@ -203,14 +244,31 @@ function HighlightCard({ slide, active, position, many }: { slide: HighlightSlid
 function CardVisual({ slide }: { slide: HighlightSlide }) {
     const { visual } = slide
     if (visual.kind === "art") {
-        // The design's card 2: a full-height image on the right 75% of the
-        // card, fading into black from the left (black until 30%).
+        // The design's card 2: a full-height image fading into black from the
+        // left (black until 30%) — on the right 75% of the card, or, with
+        // `fit: "full"` (a source photo sized to the whole card), edge to edge.
+        const full = visual.fit === "full"
+        const fade = visual.fade ?? 78.42
         return (
             <div aria-hidden className="relative order-last mt-8 aspect-square md:absolute md:inset-0 md:mt-0 md:aspect-auto">
-                <div className="absolute inset-0 transition-[scale] duration-[1400ms] ease-(--ease-pf) group-data-[active=false]/card:scale-105 md:left-auto md:w-[74.96cqw]">
-                    <Artwork art={visual.art} id={`highlight-${slide.id}`} sizes="(min-width: 768px) 75vw, 100vw" grain={1.6} className="absolute inset-0 h-full w-full" />
+                <div
+                    className={cn(
+                        "absolute inset-0 transition-[scale] duration-[1400ms] ease-(--ease-pf) group-data-[active=false]/card:scale-105",
+                        !full && "md:left-auto md:w-[74.96cqw]"
+                    )}
+                >
+                    <Artwork
+                        art={visual.art}
+                        id={`highlight-${slide.id}`}
+                        sizes={full ? "(min-width: 768px) 100vw, 100vw" : "(min-width: 768px) 75vw, 100vw"}
+                        grain={1.6}
+                        className="absolute inset-0 h-full w-full"
+                    />
                 </div>
-                <div className="absolute inset-0 bg-[linear-gradient(180deg,var(--color-pf-card)_0%,transparent_55%)] md:right-auto md:w-[78.42cqw] md:bg-[linear-gradient(90deg,var(--color-pf-card)_30.43%,transparent_100%)]" />
+                <div
+                    className="absolute inset-0 bg-[linear-gradient(180deg,var(--color-pf-card)_0%,transparent_55%)] md:right-auto md:w-(--fade) md:bg-[linear-gradient(90deg,var(--color-pf-card)_30.43%,transparent_100%)]"
+                    style={{ ["--fade" as string]: `${fade}cqw` } as CSSProperties}
+                />
             </div>
         )
     }

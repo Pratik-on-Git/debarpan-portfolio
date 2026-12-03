@@ -33,7 +33,12 @@ export type ParticleStyle = "scan" | "pinwheel" | "drive" | "breathe"
 // `particles` brings the artwork to life: `src` is a two-tone trace of the image
 // (scripts/trace-process-art.mts) that a WebGL canvas draws as moving particles.
 export type ParticleArt = { src: string; style: ParticleStyle }
-export type Art = { motif: ArtMotif; tone: ArtTone; image?: ImageAsset | null; particles?: ParticleArt | null }
+// `rotate` turns the image 180° in place (object-cover still centres and
+// crops it to the box) — a source photo the design flips for the card, like
+// Tata Tiscon's upside-down chamber. `scale`, `offsetX` (% of frame) and `blur`
+// apply Figma's crop zoom, pan and subtle softening to full-bleed photos;
+// `unoptimized` serves the original 100% source file without Next.js re-encoding.
+export type Art = { motif: ArtMotif; tone: ArtTone; image?: ImageAsset | null; rotate?: 180; scale?: number; offsetX?: number; blur?: number; unoptimized?: boolean; particles?: ParticleArt | null }
 
 // What fills the right side of a highlight card: two phones (back, cropped
 // by the top edge, and front) on a periwinkle glow, or a full-bleed image that
@@ -44,7 +49,13 @@ export type Art = { motif: ArtMotif; tone: ArtTone; image?: ImageAsset | null; p
 export type PhoneRenders = { back: ImageAsset; front: ImageAsset }
 export type ProjectVisual =
     | { kind: "phones"; back: ImageAsset | null; front: ImageAsset | null; renders?: PhoneRenders }
-    | { kind: "art"; art: Art }
+    // `fit: "full"` spans the whole card (a 2× 1180×670 export) instead of the
+    // usual right ~75% crop — for a source photo sized to the whole card.
+    // `fade` is the black-to-transparent gradient's own width, in cqw — the
+    // design's default is 78.42 (the right-75% crop's own convention); a
+    // full-bleed photo can ask for a wider, more gradual fade (Tata Tiscon's
+    // is ~100, so it never fully clears on the right).
+    | { kind: "art"; art: Art; fit?: "full"; fade?: number }
 
 export type Experience = {
     id: string
@@ -64,6 +75,8 @@ export type HighlightSlide = {
     // Optional gradient line under the headline ("Beautifully.").
     accent?: string
     description: string
+    // Optional desktop max-width of the description in cqw (defaults to 37.3).
+    descriptionWidth?: number
     href?: string // case study; without one the button reads "coming soon"
     visual: ProjectVisual
 }
@@ -226,28 +239,67 @@ export const DESIGNER_CONTENT = {
             {
                 id: "flexworx",
                 name: "Flexworx",
-                heading: ["Every space", "tells a story."],
+                heading: ["Every space tells", "a Story."],
                 description:
-                    "Flexworx’s website brings managed workspaces, fit-out and facilities support into one cohesive experience, with immersive imagery, clear service pathways and consistent enquiry touchpoints.",
+                    "**Flexworx** website brings managed workspaces, fit-out services and facilities support into a cohesive digital experience.\nImmersive imagery, clear service pathways and consistent enquiry touchpoints communicate the brand’s approach while helping businesses explore their workspace requirements.",
+                descriptionWidth: 43,
                 href: caseStudyHref("flexworx"),
-                // The live site's workstation, fading into the card from the left.
+                // Full-bleed warm office workstation, zoomed (~1423×801 in the
+                // 1180×670 frame) and softly blurred as in the Figma card.
                 visual: {
                     kind: "art",
-                    art: { motif: "chevron", tone: "teal", image: { src: "/img/projects/flexworx/highlight.webp", alt: "", width: 626, height: 474 } },
+                    fit: "full",
+                    fade: 100,
+                    art: {
+                        motif: "chevron",
+                        tone: "teal",
+                        scale: 1.206,
+                        unoptimized: true,
+                        image: { src: "/img/projects/flexworx/Warm rust-toned office with MacBook 1 (2).png", alt: "", width: 1770, height: 1005 },
+                    },
                 },
             },
             {
                 id: "tata-tiscon",
                 name: "Tata Tiscon",
-                heading: ["Rebars.", "Reformed."],
-                accent: "Digitally.",
+                heading: ["When the Rebars", "sets the bar."],
                 description:
-                    "Tata Tiscon’s website brings product education, brand credibility and purchase pathways into one experience, connecting the promise of stronger homes with the decisions involved in building them.",
+                    "The **Tata Tiscon** website brings product education, brand credibility and purchase pathways into one experience. Clear content hierarchy and practical service touchpoints connect the promise of stronger homes with the decisions involved in building them.",
                 href: caseStudyHref("tata-tiscon"),
-                // The live site's steel plant at night, fading into the card from the left.
+                // The Results section's own Central Vista chamber photo
+                // (clean, un-vignetted — see ProjectResults' "wide"
+                // presentation), flipped 180° and full-bleed, as the design
+                // has it here; its own wider, more gradual fade never fully
+                // clears on the right.
                 visual: {
                     kind: "art",
-                    art: { motif: "rings", tone: "amber", image: { src: "/img/projects/tata-tiscon/highlight.webp", alt: "", width: 596, height: 451 } },
+                    fit: "full",
+                    fade: 100,
+                    art: { motif: "rings", tone: "amber", rotate: 180, unoptimized: true, image: { src: "/img/projects/tata-tiscon/results-chamber.png", alt: "", width: 2760, height: 1406 } },
+                },
+            },
+            {
+                id: "urban-guest",
+                name: "Urban Guest",
+                heading: ["Home afar."],
+                description:
+                    "**Urban Guest** brings accommodation discovery and bed selection into a clear visual experience. Consistent property cards, practical browsing categories and a graphical room view help visitors explore monthly stays and understand their choices before proceeding towards a reservation.",
+                descriptionWidth: 43,
+                href: caseStudyHref("urban-guest"),
+                // Full-bleed sunlit twin bedroom, zoomed (~1347×758, +84px X in
+                // the 1180×670 frame) and softly blurred as in the Figma card.
+                visual: {
+                    kind: "art",
+                    fit: "full",
+                    fade: 100,
+                    art: {
+                        motif: "loop",
+                        tone: "amber",
+                        scale: 1.145,
+                        offsetX: 7.12,
+                        unoptimized: true,
+                        image: { src: "/img/projects/urban-guest/Warm rust-toned office with MacBook 1 (3).png", alt: "", width: 1770, height: 1005 },
+                    },
                 },
             },
             {
@@ -268,9 +320,16 @@ export const DESIGNER_CONTENT = {
                 name: "The QA",
                 heading: ["Creativity takes", "centre stage."],
                 description:
-                    "The QA's website delights design lovers with thoughtful UI/UX, effortless navigation and playful micro-interactions. Each page brings its own character, making every scroll a fresh, engaging discovery.",
+                    "Quatred Arts website delights design lovers with thoughtful UI/UX, effortless navigation and playful micro-interactions. Each page brings its own character, making every scroll a fresh, engaging discovery.",
                 href: caseStudyHref("the-qa"),
-                visual: { kind: "art", art: { motif: "pinwheel", tone: "pink" } },
+                // The client's own 2× export of the whole card (2360×1340):
+                // spans the card edge to edge, so `fit: "full"` skips the
+                // usual right ~75% crop other art slides use.
+                visual: {
+                    kind: "art",
+                    fit: "full",
+                    art: { motif: "pinwheel", tone: "pink", unoptimized: true, image: { src: "/img/projects/the-qa/highlight.webp", alt: "", width: 2360, height: 1340 } },
+                },
             },
         ] as HighlightSlide[],
     },
