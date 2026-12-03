@@ -265,7 +265,7 @@ function PagerButton({ label, disabled, onClick, children }: { label: string; di
             onClick={onClick}
             disabled={disabled}
             aria-label={label}
-            className="group flex size-[54px] items-center justify-center rounded-[28px] bg-pf-strong text-pf-canvas backdrop-blur-[2px] transition-[background-color,color,scale] duration-300 ease-(--ease-pf) hover:bg-pf-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pf-lilac active:scale-95 disabled:cursor-default disabled:bg-pf-chip disabled:text-pf-chip-dim disabled:hover:bg-pf-chip disabled:active:scale-100"
+            className="group flex size-[54px] items-center justify-center rounded-full bg-pf-strong text-pf-canvas backdrop-blur-[2px] transition-[background-color,color,scale] duration-300 ease-(--ease-pf) hover:bg-pf-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pf-lilac active:scale-95 disabled:cursor-default disabled:bg-pf-chip disabled:text-pf-chip-dim disabled:hover:bg-pf-chip disabled:active:scale-100"
         >
             {children}
         </button>
