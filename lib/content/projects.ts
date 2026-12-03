@@ -32,9 +32,40 @@ export type Finding = { value: string; label: string }
 // detail panel (Figma "HOME"): the whole screen, `detail.title` and `text`,
 // and two more copies of the screen, each with one note laid over the part
 // it explains. Notes are in design px of the 322.33 × 667 phone render;
-// `label` takes "\n" line breaks.
+// `label` takes "\n" line breaks. `detail.image` lets a screen open another
+// screen's image in its popup (both Home screens open the Home detail frame).
 export type ScreenNote = { label: string; x: number; y: number; width: number; height: number }
-export type ScreenDetail = { title: string; text: string; notes?: ScreenNote[] }
+export type ClanAccount = { name: string; subtitle: string; avatar: ImageAsset; selected?: boolean }
+export type ClanSheetAnnotation = { caption: string; accounts: ClanAccount[]; footerLabel: string }
+export type HatchedAreaAnnotation = {
+    label: string
+    x: number
+    y: number
+    width: number
+    height: number
+    radius: number
+    labelTop: number
+}
+export type PostCardAnnotation = {
+    author: string
+    time: string
+    avatar: ImageAsset
+    caption: string
+    hashtags: string[]
+    image: ImageAsset
+    stats: { stars: string; dislikes: string; comments: string; shares: string }
+}
+export type ScreenDetail = {
+    title: string
+    text: string
+    image?: ImageAsset
+    notes?: ScreenNote[]
+    clanSheet?: ClanSheetAnnotation
+    middleImage?: ImageAsset
+    connector?: boolean
+    areaOverlay?: HatchedAreaAnnotation
+    postCard?: PostCardAnnotation
+}
 export type KeyScreen = { title: string; image: ImageAsset | null; detail?: ScreenDetail }
 
 // One feature row: a copy card beside a visual card. `side` says where the
@@ -211,6 +242,60 @@ const img = (slug: string, file: string, width: number, height: number, alt = ""
 
 const HIBISCUS = "hibiscus-district"
 
+const HIBISCUS_HOME_IMAGE = img(HIBISCUS, "screen-home.webp", 421, 871, "Hibiscus District home screen with moments and contributions")
+
+// From the Figma "HOME" detail frame; shared by both Home screens on the rail.
+const HIBISCUS_HOME_DETAIL: ScreenDetail = {
+    title: "Home",
+    text: "The home screen combines Moments, notifications, a contribution prompt and a visual feed. Ghost icons identify archived members, while countdown badges show when active accounts are approaching archival.",
+    image: HIBISCUS_HOME_IMAGE,
+    notes: [
+        { label: "Post your ‘Moments’ here", x: 13, y: 101, width: 297, height: 106 },
+        { label: "Your posts appear here,\non the feed.", x: 13, y: 279, width: 297, height: 354 },
+    ],
+}
+
+const HIBISCUS_LOOP_IMAGE = img(HIBISCUS, "screen-loop.webp", 281, 587, "A full-screen loop of a phone grip, with reactions and a follow button")
+const HIBISCUS_COMMENTS_IMAGE = img(HIBISCUS, "screen-comments.webp", 281, 580, "A loop expanded to its description and comments")
+
+// From the Figma "LOOPS" detail frame; shared by Loops and Loop Expand on the rail.
+const HIBISCUS_LOOPS_DETAIL: ScreenDetail = {
+    title: "Loops — Short-Form Content",
+    text: "Loops prioritises an expanded media area, supported by compact creator information, horizontal response controls and a floating navigation dock. Users can follow creators, respond to content and access other destinations from the viewing screen.",
+    image: HIBISCUS_LOOP_IMAGE,
+    middleImage: HIBISCUS_COMMENTS_IMAGE,
+    connector: true,
+    areaOverlay: {
+        label: "More space for\nlovely content.",
+        x: 13,
+        y: 69.23,
+        width: 296,
+        height: 458.52,
+        radius: 6.52,
+        labelTop: 188.77,
+    },
+}
+
+const HIBISCUS_GROVE_IMAGE = img(HIBISCUS, "screen-grove.webp", 281, 581, "The Grove: featured clans and the member's own clans")
+const HIBISCUS_CLAN_IMAGE = img(HIBISCUS, "screen-clan.webp", 281, 587, "A clan's home feed with posts from its members")
+
+// From the Figma "GROVE" detail frame; shared by Clan Home and Grove/Channels on the rail.
+const HIBISCUS_GROVE_DETAIL: ScreenDetail = {
+    title: "Grove — Clan Discovery",
+    text: "Grove separates featured communities from existing memberships through visual clan cards and clearly labelled sections. Membership rows pair identities with clan handles, while search, “See all” and “Join another clan” support exploration.",
+    image: HIBISCUS_GROVE_IMAGE,
+    middleImage: HIBISCUS_CLAN_IMAGE,
+    postCard: {
+        author: "palma_aaa",
+        time: "9h",
+        avatar: img(HIBISCUS, "grove-avatar-palma.webp", 78, 79),
+        caption: "Chasing the horizon like gravity forgot my name.",
+        hashtags: ["#digitalart", "#artistsociety", "#passion"],
+        image: img(HIBISCUS, "grove-post-meadow.webp", 273, 154),
+        stats: { stars: "16", dislikes: "0", comments: "3,675", shares: "204" },
+    },
+}
+
 // The Results wall's photos, cropped out of their exported tiles (~1.55×,
 // TODO(content): originals), in the Figma's positions, row by row. The
 // exports had the tile's rounded corners baked in (black); the `-full` files
@@ -317,66 +402,65 @@ export const PROJECTS: Project[] = [
                         // 2× copies would match the others.
                         {
                             title: "Home - Moments & Contri",
-                            image: img(HIBISCUS, "screen-home.webp", 421, 871, "Hibiscus District home screen with moments and contributions"),
-                            // From the Figma "HOME" detail frame.
-                            detail: {
-                                title: "Home",
-                                text: "The home screen combines Moments, notifications, a contribution prompt and a visual feed. Ghost icons identify archived members, while countdown badges show when active accounts are approaching archival.",
-                                notes: [
-                                    { label: "Post your ‘Moments’ here", x: 13, y: 101, width: 297, height: 106 },
-                                    { label: "Your posts appear here,\non the feed.", x: 13, y: 279, width: 297, height: 354 },
-                                ],
-                            },
+                            image: HIBISCUS_HOME_IMAGE,
+                            detail: HIBISCUS_HOME_DETAIL,
                         },
-                        // TODO(content): the details below are drafts written from the screens
-                        // (only Home's is designed) — the client's copy and notes go here.
                         {
                             title: "Home - Post Preview",
                             image: img(HIBISCUS, "screen-post.webp", 421, 870, "A post preview on the Hibiscus District home feed"),
-                            detail: {
-                                title: "Post Preview",
-                                text: "A post opens on its photo carousel, followed by who liked it, the caption and one row of reactions — star, comment, share and dislike — with the next contribution waiting just below.",
-                            },
+                            detail: HIBISCUS_HOME_DETAIL,
                         },
                         {
                             title: "Clan Home",
-                            image: img(HIBISCUS, "screen-clan.webp", 281, 587, "A clan's home feed with posts from its members"),
-                            detail: {
-                                title: "Clan Home",
-                                text: "A clan's own feed: its members' posts on one thread, hashtags in the clan's amber and reactions counted under every picture, with search and the menu kept in the header.",
-                            },
+                            image: HIBISCUS_CLAN_IMAGE,
+                            detail: HIBISCUS_GROVE_DETAIL,
                         },
                         {
                             title: "Profile/Space",
                             image: img(HIBISCUS, "screen-space.webp", 421, 871, "A member's Space: badges, stats, life span and contributions"),
+                            // From the Figma "SPACE" detail frame.
                             detail: {
                                 title: "Space",
-                                text: "A member's Space gathers their portrait, earned badges, followers, contributions and housing level. The Life Span bar counts the years they have on the platform before their account is archived.",
+                                text: "Space brings together the member’s identity, badges, clan affiliation, contributions and Housing Level. The membership timeline visualises their time within the District, while content tabs and a gallery organise their creative presence.",
+                                notes: [{ label: "Shows your\ntime left in the app", x: 13, y: 368, width: 297, height: 86 }],
+                                clanSheet: {
+                                    caption: "Switch between Creator & Clan Mode.",
+                                    accounts: [
+                                        {
+                                            name: "Debarpan Dey",
+                                            subtitle: "Digital Creator",
+                                            avatar: img(HIBISCUS, "space-avatar-creator.webp", 27, 27),
+                                        },
+                                        {
+                                            name: "the_road_runna",
+                                            subtitle: "@the_artisan",
+                                            avatar: img(HIBISCUS, "space-avatar-creator.webp", 27, 27),
+                                            selected: true,
+                                        },
+                                        {
+                                            name: "de.barpan_dey",
+                                            subtitle: "@musicians’_hideout",
+                                            avatar: img(HIBISCUS, "space-avatar-music.webp", 27, 27),
+                                        },
+                                    ],
+                                    footerLabel: "Manage Account Settings",
+                                },
                             },
                         },
                         {
                             title: "Grove/Channels",
-                            image: img(HIBISCUS, "screen-grove.webp", 281, 581, "The Grove: featured clans and the member's own clans"),
-                            detail: {
-                                title: "Grove",
-                                text: "The Grove is where clans are found: featured clans to browse, the clans a member already belongs to, and a shortcut to join another.",
-                            },
+                            image: HIBISCUS_GROVE_IMAGE,
+                            detail: HIBISCUS_GROVE_DETAIL,
                         },
                         {
                             title: "Loops/Reel",
-                            image: img(HIBISCUS, "screen-loop.webp", 281, 587, "A full-screen loop of a phone grip, with reactions and a follow button"),
-                            detail: {
-                                title: "Loops",
-                                text: "Loops are full-screen short videos. The creator, a follow button and the reactions sit over the foot of the frame, just above the tab bar's own loop tab.",
-                            },
+                            image: HIBISCUS_LOOP_IMAGE,
+                            detail: HIBISCUS_LOOPS_DETAIL,
                         },
                         {
                             title: "Comments & Description - Loop Expand",
-                            image: img(HIBISCUS, "screen-comments.webp", 281, 580, "A loop expanded to its description and comments"),
-                            detail: {
-                                title: "Loop Expand",
-                                text: "Expanding a loop slides its description and comments up over the video. Reactions from the author are tagged on each comment, with replies and stars one tap away.",
-                            },
+                            image: HIBISCUS_COMMENTS_IMAGE,
+                            detail: HIBISCUS_LOOPS_DETAIL,
                         },
                     ],
                 },

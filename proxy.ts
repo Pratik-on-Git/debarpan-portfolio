@@ -13,6 +13,10 @@ const VALID_CASE_STUDIES = new Set<string>(CASE_STUDY_SLUGS)
 export async function proxy(request: NextRequest) {
     const { pathname, search } = request.nextUrl
 
+    if (pathname === "/works") {
+        return NextResponse.next()
+    }
+
     if (pathname.startsWith("/works/")) {
         const rest = pathname.slice("/works/".length).replace(/\/+$/, "")
         if (!rest || rest.includes("/") || !VALID_CASE_STUDIES.has(rest)) {
@@ -33,19 +37,21 @@ export async function proxy(request: NextRequest) {
     }
 
     // /admin/* — signed out (or token expired/tampered) → sign in, then return.
-    if (!session) {
-        const loginUrl = new URL("/auth/login", request.url)
-        loginUrl.searchParams.set("callback", safeAdminCallback(pathname + search))
-        const res = NextResponse.redirect(loginUrl)
-        // Drop a stale/invalid cookie so it isn't re-sent on every request.
-        // (__Host- cookies are only cleared with the same Secure/Path attributes.)
-        if (request.cookies.has(SESSION_COOKIE)) res.cookies.set(SESSION_COOKIE, "", { ...sessionCookieOptions, maxAge: 0 })
-        return res
+    if (pathname.startsWith("/admin")) {
+        if (!session) {
+            const loginUrl = new URL("/auth/login", request.url)
+            loginUrl.searchParams.set("callback", safeAdminCallback(pathname + search))
+            const res = NextResponse.redirect(loginUrl)
+            // Drop a stale/invalid cookie so it isn't re-sent on every request.
+            // (__Host- cookies are only cleared with the same Secure/Path attributes.)
+            if (request.cookies.has(SESSION_COOKIE)) res.cookies.set(SESSION_COOKIE, "", { ...sessionCookieOptions, maxAge: 0 })
+            return res
+        }
     }
 
     return NextResponse.next()
 }
 
 export const config = {
-    matcher: ["/admin/:path*", "/auth/:path*", "/works/:path*"],
+    matcher: ["/admin/:path*", "/auth/:path*", "/works/:path+"],
 }

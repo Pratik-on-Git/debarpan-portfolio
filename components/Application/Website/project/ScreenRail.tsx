@@ -119,6 +119,8 @@ export default function ScreenRail({ items, projectName }: { items: KeyScreen[];
     // The open screen's index; kept while the dialog animates closed.
     const [selected, setSelected] = useState<number | null>(null)
     const [open, setOpen] = useState(false)
+    const activeScreen = selected === null ? null : items[selected]
+    const dialogScreen = activeScreen?.detail?.image ? { ...activeScreen, image: activeScreen.detail.image } : activeScreen
 
     return (
         <div ref={trackRef} className="relative">
@@ -207,7 +209,7 @@ export default function ScreenRail({ items, projectName }: { items: KeyScreen[];
                     })}
                 </div>
             </div>
-            <ScreenDetailDialog screen={selected === null ? null : items[selected]} open={open} onOpenChange={setOpen} />
+            <ScreenDetailDialog screen={dialogScreen} open={open} onOpenChange={setOpen} />
         </div>
     )
 }
