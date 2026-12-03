@@ -35,7 +35,7 @@ const readDraft = (): Draft | null => {
 
 // Inputs from the design: 56px tall, #1A1A1A, hairline, radius 16.
 const INPUT =
-    "w-full rounded-2xl border border-pf-line bg-pf-panel px-5 text-base leading-[1.45] text-pf-ink outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-pf-subtle hover:border-pf-edge focus-visible:border-pf-lilac focus-visible:ring-3 focus-visible:ring-pf-lilac/20 aria-invalid:border-destructive aria-invalid:ring-destructive/20"
+    "pf-smooth w-full rounded-2xl border border-pf-line bg-pf-panel px-5 text-base leading-[1.45] text-pf-ink outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-pf-subtle hover:border-pf-edge focus-visible:border-pf-lilac focus-visible:ring-3 focus-visible:ring-pf-lilac/20 aria-invalid:border-destructive aria-invalid:ring-destructive/20"
 const LABEL = "text-sm leading-[1.45] text-pf-muted"
 
 // The "Start a project" card on /contact. Same pipeline as before: Zod on
@@ -160,7 +160,7 @@ const ContactForm = () => {
                     <h2 className="text-[clamp(2rem,3.2vw,2.5rem)] leading-[1.08] font-medium tracking-[-0.03em] text-pf-ink">Message received.</h2>
                     <p className="mt-3 text-lg leading-[1.45] tracking-[-0.015em] text-pf-muted">Thanks for reaching out — you&apos;ll hear back by email soon.</p>
                 </div>
-                <div className="flex items-center gap-2 rounded-2xl border border-pf-line bg-pf-panel py-2 pr-2 pl-4">
+                <div className="pf-smooth flex items-center gap-2 rounded-2xl border border-pf-line bg-pf-panel py-2 pr-2 pl-4">
                     <span className="text-sm text-pf-muted">Reference</span>
                     <span className="font-mono text-sm font-semibold text-pf-ink">{ticketId}</span>
                     <button
@@ -299,7 +299,7 @@ const ContactForm = () => {
 
                 <div className="flex flex-col items-start gap-5">
                     {formError && (
-                        <p role="alert" className="w-full rounded-2xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                        <p role="alert" className="pf-smooth w-full rounded-2xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
                             {formError}
                         </p>
                     )}

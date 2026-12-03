@@ -215,7 +215,7 @@ const HIBISCUS = "hibiscus-district"
 // The Results wall's photos, cropped out of their exported tiles (~1.55×,
 // TODO(content): originals), in the Figma's positions, row by row. The
 // exports had the tile's rounded corners baked in (black); the `-full` files
-// have them repainted from the photo, so the squircle clip decides the shape.
+// have them repainted from the photo, so the tile's corner radius decides the shape.
 const wallTile = (file: string, width: number, height: number, x: number, y: number, border = 5.04): WallTile => ({
     image: img(HIBISCUS, `wall/${file}-full.webp`, width, height),
     x,

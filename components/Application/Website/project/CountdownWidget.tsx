@@ -90,10 +90,7 @@ export default function CountdownWidget({ days, avatar, label }: CountdownWidget
             style={{ ...revealDelay(260), left: c(218), top: c(303.48), width: c(463.44), height: c(209.15), padding: c(23.43), borderRadius: c(45.11) }}
         >
             <div aria-hidden className="relative" style={{ width: c(416.58), height: c(162.29) }}>
-                {/* The avatar's corner is concentric with the panel's: its radius
-                    less the padding and hairline (the design's 13px left a fat
-                    gap at the corner). */}
-                <div className="absolute top-0 left-0 overflow-hidden bg-pf-photo" style={{ width: c(69), height: c(69), borderRadius: c(45.11 - 23.43 - 0.75) }}>
+                <div className="absolute top-0 left-0 overflow-hidden bg-pf-photo" style={{ width: c(69), height: c(69), borderRadius: c(13.02) }}>
                     <Image src={avatar.src} alt="" fill sizes="(min-width: 1280px) 69px, 12vw" className="object-cover" />
                 </div>
                 <p className="absolute leading-none text-white tabular-nums" style={{ left: c(84.62), top: c(14.5), fontSize: c(18.8) }}>

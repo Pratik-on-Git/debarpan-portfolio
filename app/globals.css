@@ -372,80 +372,30 @@
 }
 
 /* ── Portfolio utilities ──────────────────────────────────────────── */
-/* Continuous corners — the iOS "squircle" the design uses on every rounded
-   box: Figma's corner radius with 60% corner smoothing. Figma's slider keeps
-   a shape's radius and swaps the circular arc for a flatter superellipse;
-   the CSS equivalent of 60% is `corner-shape: superellipse(1.78)` at the
-   element's own radius (smoothing s → superellipse K, s = 0.6 → K ≈ 1.78).
-   The authored radius is kept rather than grown ~1.6× the way an exact Figma
-   re-render would, so none of the pixel-matched layouts shift — corners only
-   gain the continuous curve.
+/* Corner smoothing — the "squircle"/continuous corner the design uses, applied
+   as Figma's 60% corner smoothing. Figma's slider keeps a shape's radius and
+   swaps the circular arc for a flatter superellipse; the CSS equivalent of 60%
+   is `corner-shape: superellipse(1.78)` at the element's own radius (see the
+   smooth-corners conversion: smoothing s → superellipse exponent, s = 0.6 → K
+   ≈ 1.78). We keep the authored radius rather than growing it ~1.6× the way an
+   exact Figma re-render would, so none of the pixel-matched Figma layouts
+   shift — the corners only gain the continuous curve.
 
-   Global: any element with a border radius gets it (`:where()`, so zero
-   specificity — an element's own `corner-shape` wins, as ScreenDetailDialog's
-   co-measured 1.24 does). Circles and pills (`rounded-full`) stay round: a
-   superellipse would square off a semicircular end.
+   Opt-in on purpose: add it to genuine rounded *rectangles* (cards, panels,
+   tiles, dialogs, inputs, sizeable buttons), never to stadium pills, circles,
+   dots or avatars — a superellipse deforms a semicircular end — and never to
+   the device/screen/mock-up "materials", which stay concentric with real
+   renders. An element left without it simply keeps its circular corner.
 
-   Chrome/Edge draw it natively. Safari — every browser on iOS — and Firefox
-   don't support `corner-shape`, so components/Application/SquirclePolyfill.tsx
-   draws the same curve there with a clip path (see `[data-pf-sq]` below).
-   Both read `--pf-corner-k` (the K) and the polyfill `--pf-corner-scale`
-   (radius multiplier); registered, not inherited, so tuning one box never
-   leaks into what's inside it.
-
-   Nested corners: a box inside a rounded box, inset by `d`, takes radius
-   `R − d` (written as `rounded-[calc(…)]` where the radius is responsive),
-   so the curves run parallel — the iOS rule. */
-@property --pf-corner-k {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 1.78;
-}
-@property --pf-corner-scale {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 1;
-}
-@layer base {
+   Nested @supports so the declaration is only emitted where the browser knows
+   corner-shape (Chrome/Edge 139+); everywhere else the plain border-radius is
+   the fallback, exactly as before. Same pattern as ScreenDetailDialog's
+   `supports-[corner-shape:round]:[corner-shape:…]`, which keeps its own value
+   (it is fitted to a 2× Figma export, radius and exponent co-measured). */
+@utility pf-smooth {
   @supports (corner-shape: superellipse(1)) {
-    /* Pseudo-elements can't go inside :where(), so they get their own
-       selector — `:where(*, *::before)` silently drops them, and a glow or
-       overlay layer keeps a round corner inside a squircle card. */
-    :where(*),
-    :where(*)::before,
-    :where(*)::after {
-      corner-shape: superellipse(var(--pf-corner-k));
-    }
-    :where([class*="rounded-full"]) {
-      corner-shape: round;
-    }
+    corner-shape: superellipse(1.78);
   }
-}
-/* The polyfill's half (Safari/iOS, Firefox). `data-pf-sq` = "clip [pos] [ring]",
-   `--pf-sq-*` set per element at its own size. The square radius lets the
-   clip alone shape the corner (a round overflow clip would leave wedges of
-   background inside the curve); `ring` repaints the border along the curve
-   in the element's own border colour. Focus brings the real radius back so
-   the outline isn't clipped. */
-[data-pf-sq]:not(:focus-visible) {
-  border-radius: 0 !important;
-  clip-path: var(--pf-sq-clip) !important;
-}
-[data-pf-sq~="pos"] {
-  position: relative;
-}
-[data-pf-sq~="ring"]:not(:focus-visible)::after {
-  content: "";
-  position: absolute;
-  inset: calc(-1 * var(--pf-sq-bw));
-  box-sizing: border-box;
-  border-style: inherit;
-  border-color: inherit;
-  border-width: var(--pf-sq-bh) var(--pf-sq-bv);
-  border-radius: 0;
-  pointer-events: none;
-  -webkit-mask: var(--pf-sq-ring) 0 0 / 100% 100% no-repeat;
-  mask: var(--pf-sq-ring) 0 0 / 100% 100% no-repeat;
 }
 /* Primary pill ("View Project", "Hire me", "Start a project"). */
 @utility pf-button-gradient {
@@ -1310,12 +1260,7 @@ html[data-pf-header="floating"] .pf-sticky-sub {
 [data-spotlight]::before {
   content: "";
   position: absolute;
-  /* The card's own border box (every spotlight card has a 1px hairline), so
-     the inherited radius and corner shape are exactly the card's — at
-     `inset: 0` the same radius on a box 1px smaller drew a second, offset
-     curve inside the corner. Under the content, over the hairline, which
-     takes a breath of the glow. */
-  inset: -1px;
+  inset: 0;
   z-index: -1;
   border-radius: inherit;
   pointer-events: none;
@@ -1363,7 +1308,7 @@ html[data-pf-header="floating"] .pf-sticky-sub {
    The headline band dissolves into the canvas: stopped hard, its edge read
    as a line across the card. Grain dithers the 8-bit banding of large soft
    gradients on near-black. The layer does not clip itself: the card clips
-   it, with the card's own continuous corner (global, see "Continuous corners") — a plain
+   it, with the card's own smoothed corner (`pf-smooth`) — a plain
    `border-radius: inherit` clip here left unlit slivers in the corners.
    Transform and opacity only; the loops pause while the hero is off screen
    (`data-paused`), and with reduced motion nothing moves at all. */

@@ -143,7 +143,7 @@ export default function ScreenTabs({ tabs, projectName }: { tabs: ScreenTab[]; p
                                         event.preventDefault()
                                     }}
                                     className={cn(
-                                        "shrink-0 rounded-[24px] px-6 py-3 text-base leading-[1.31] whitespace-nowrap transition-colors duration-300 ease-(--ease-pf) sm:px-[50px]",
+                                        "shrink-0 rounded-3xl px-6 py-3 text-base leading-[1.31] whitespace-nowrap transition-colors duration-300 ease-(--ease-pf) sm:px-[50px]",
                                         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pf-lilac",
                                         selected ? "bg-pf-raised font-medium text-pf-cream" : "text-pf-dim hover:text-pf-ink"
                                     )}

@@ -73,7 +73,7 @@ export default function PostCarousel({ items, account, start = 0, projectName }:
             onKeyDown={onKeyDown}
             onPointerDown={onPointerDown}
             onPointerUp={onPointerUp}
-            className="@container relative aspect-460/910 touch-pan-y overflow-clip rounded-[28px] bg-pf-canvas select-none sm:rounded-[50px] md:aspect-1180/910"
+            className="pf-smooth @container relative aspect-460/910 touch-pan-y overflow-clip rounded-[28px] bg-pf-canvas select-none sm:rounded-[50px] md:aspect-1180/910"
         >
             <p aria-live="polite" className="sr-only">
                 Post {index + 1} of {items.length}

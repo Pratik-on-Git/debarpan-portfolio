@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Trash" }
 // new entities register in TrashView's TRASH_CONFIG.
 export default function TrashPage() {
     return (
-        <Suspense fallback={<Skeleton className="h-96 rounded-xl" />}>
+        <Suspense fallback={<Skeleton className="pf-smooth h-96 rounded-xl" />}>
             <TrashView />
         </Suspense>
     )
