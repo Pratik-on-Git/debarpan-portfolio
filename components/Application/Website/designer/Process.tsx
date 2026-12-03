@@ -51,7 +51,7 @@ export default function Process() {
                     {process.steps.map((step, index) => (
                         <li key={step.id} data-reveal="up" style={revealDelay(index * STAGGER_MS)}>
                             <div className="group flex flex-col">
-                                <div className="pf-smooth aspect-square w-full overflow-hidden rounded-[15px]">
+                                <div className="aspect-square w-full overflow-hidden rounded-[15px]">
                                     <Artwork
                                         art={step.art}
                                         id={`process-${step.id}`}

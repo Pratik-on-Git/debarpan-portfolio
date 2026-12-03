@@ -135,7 +135,7 @@ function Row({ row, index }: { row: WorkRow; index: number }) {
                     href={row.href}
                     aria-label={`${WORKS_CONTENT.row.cta}: ${row.name}`}
                     className={cn(
-                        "pf-smooth group inline-flex h-14 w-full shrink-0 items-center justify-center gap-2 rounded-[12px] border border-pf-edge bg-[var(--pf-ghost-fill)] px-10 text-base leading-[1.45] whitespace-nowrap text-pf-cream sm:w-auto",
+                        "group inline-flex h-14 w-full shrink-0 items-center justify-center gap-2 rounded-[12px] border border-pf-edge bg-[var(--pf-ghost-fill)] px-10 text-base leading-[1.45] whitespace-nowrap text-pf-cream sm:w-auto",
                         "transition-[background-color,border-color,scale] duration-300 ease-(--ease-pf) hover:border-pf-dim hover:bg-[var(--pf-ghost-hover)] active:scale-[0.98]",
                         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pf-lilac"
                     )}

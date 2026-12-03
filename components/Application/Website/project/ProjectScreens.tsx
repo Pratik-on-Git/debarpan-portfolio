@@ -26,7 +26,7 @@ import ScreenTabs from "./ScreenTabs"
 // `hidden`: the countdown widget runs off the card's edge as designed, and a
 // hidden-overflow box can still be scrolled sideways by scrollIntoView or
 // find-in-page, which would slide the photo out of place.
-const HALF = "pf-smooth overflow-clip rounded-[28px] border border-pf-line sm:rounded-[50px] md:aspect-580/560"
+const HALF = "overflow-clip rounded-[28px] border border-pf-line sm:rounded-[50px] md:aspect-580/560"
 
 // "Key screens" (local nav: Design): the header, then the project's
 // showcase and one row per feature — a copy card beside a visual card,

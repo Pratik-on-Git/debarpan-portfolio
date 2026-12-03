@@ -78,12 +78,7 @@ export default function ScreenDetailDialog({
                         // From lg: the design's canvas, everything absolutely placed in cqw.
                         // Paint order follows the design: back copy, its fade, the text,
                         // then the front copy and the whole screen.
-                        // Corners: the design's are smoothed (Figma corner smoothing, not a
-                        // circle). Fitted to the 2× export, they are a 122px radius with
-                        // `corner-shape: superellipse(1.24)` (0.3px rms off the traced
-                        // hairline, against 0.65px for a plain 108px circle). Browsers without
-                        // corner-shape keep the plain 108px, the closest round radius.
-                        <div className="@container relative mt-3 flex w-full flex-col gap-4 overflow-clip rounded-[28px] border border-pf-line bg-pf-canvas p-6 sm:p-8 lg:mt-0 lg:block lg:aspect-[1180/767] lg:rounded-[9.153cqw] lg:p-0 lg:supports-[corner-shape:round]:rounded-[10.339cqw] lg:supports-[corner-shape:round]:[corner-shape:superellipse(1.24)]">
+                        <div className="@container relative mt-3 flex w-full flex-col gap-4 overflow-clip rounded-[28px] border border-pf-line bg-pf-canvas p-6 sm:p-8 lg:mt-0 lg:block lg:aspect-[1180/767] lg:rounded-[9.153cqw] lg:p-0">
                             <Phone image={image} note={notes[1]} className="top-[13.051cqw] left-[68.475cqw]" />
                             {/* Fades the top of the back copy so the text sits on the canvas. It
                                 starts 4px above the design's 154 so the phone's anti-aliased top

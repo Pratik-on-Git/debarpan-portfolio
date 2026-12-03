@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 }
 
 // Detail and form cards: #121212, hairline, radius 24.
-const PANEL = "pf-smooth rounded-3xl border border-pf-line bg-pf-card p-6"
+const PANEL = "rounded-3xl border border-pf-line bg-pf-card p-6"
 const PANEL_LABEL = "text-base leading-[1.45] font-medium text-pf-lilac"
 const PANEL_VALUE = "text-[clamp(1.625rem,2.5vw,2rem)] leading-[1.25] font-medium tracking-[-0.02em] text-pf-ink"
 const PANEL_TEXT = "text-lg leading-[1.45] tracking-[-0.015em] text-pf-muted"
@@ -111,7 +111,7 @@ export default function ContactPage() {
 
                     <div data-reveal="up" style={revealDelay(STAGGER_MS)}>
                         <div id="enquiry" className={PANEL}>
-                            <Suspense fallback={<Skeleton className="pf-smooth h-[45rem] w-full rounded-2xl bg-pf-panel" />}>
+                            <Suspense fallback={<Skeleton className="h-[45rem] w-full rounded-2xl bg-pf-panel" />}>
                                 <ContactForm />
                             </Suspense>
                         </div>
@@ -184,7 +184,7 @@ function OptionCard({ option }: { option: WorkingOption }) {
         <div
             data-spotlight=""
             className={cn(
-                "pf-smooth flex w-full flex-col gap-4 rounded-3xl border px-8 pt-8 pb-10 sm:px-10 sm:pt-10 sm:pb-12",
+                "flex w-full flex-col gap-4 rounded-3xl border px-8 pt-8 pb-10 sm:px-10 sm:pt-10 sm:pb-12",
                 option.featured ? "border-pf-line bg-pf-blue" : "border-pf-line bg-pf-card"
             )}
         >

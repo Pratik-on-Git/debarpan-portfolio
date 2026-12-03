@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 // the single owner account is managed with `npm run admin` (see CLAUDE.md).
 export default function LoginPage() {
     return (
-        <Suspense fallback={<Skeleton className="pf-smooth h-[26rem] w-full max-w-sm rounded-2xl" />}>
+        <Suspense fallback={<Skeleton className="h-[26rem] w-full max-w-sm rounded-2xl" />}>
             <LoginFlow />
         </Suspense>
     )

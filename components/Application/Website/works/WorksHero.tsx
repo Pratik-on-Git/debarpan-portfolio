@@ -39,7 +39,7 @@ const GLOW: CSSProperties = {
 export default function WorksHero() {
     return (
         <section aria-labelledby="works-title" className={cn(PAGE_FRAME, SECTION_BAND)}>
-            <div data-intro="lift" className="pf-smooth @container relative overflow-hidden rounded-[28px] bg-[#000d08] sm:rounded-[50px] lg:aspect-[1180/670]">
+            <div data-intro="lift" className="@container relative overflow-hidden rounded-[28px] bg-[#000d08] sm:rounded-[50px] lg:aspect-[1180/670]">
                 <div aria-hidden className="absolute inset-0" style={GLOW} />
 
                 <div className="relative px-7 pt-10 pb-8 sm:px-12 sm:pt-14 sm:pb-10 lg:absolute lg:top-[7.458cqw] lg:left-[8.475cqw] lg:w-[37.3cqw] lg:p-0">
@@ -90,7 +90,7 @@ function Tile({ tile, delay }: { tile: CollageTile; delay: number }) {
             data-intro="fade"
             style={place}
             className={cn(
-                "pf-smooth relative aspect-[4/5] overflow-hidden rounded-[20px] sm:rounded-[28px] lg:absolute lg:top-(--y) lg:left-(--x) lg:aspect-auto lg:h-(--h) lg:w-(--w)",
+                "relative aspect-[4/5] overflow-hidden rounded-[20px] sm:rounded-[28px] lg:absolute lg:top-(--y) lg:left-(--x) lg:aspect-auto lg:h-(--h) lg:w-(--w)",
                 ROUND[tile.round],
                 "bg-[#0a1a16]",
                 tile.phone === false && "hidden lg:block"
