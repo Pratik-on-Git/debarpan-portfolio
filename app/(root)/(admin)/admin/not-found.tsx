@@ -8,6 +8,7 @@ export default function AdminNotFound() {
         <div className="rounded-xl border border-border bg-background">
             <AdminEmptyState
                 icon={FileQuestionIcon}
+                statusCode={404}
                 tone="danger"
                 title="Page not found"
                 description="This admin page doesn't exist or may have moved."

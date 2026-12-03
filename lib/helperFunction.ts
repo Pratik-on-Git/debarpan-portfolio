@@ -36,6 +36,13 @@ export function validationError(error: ZodError) {
 
 type MongoLikeError = { code?: number; keyPattern?: Record<string, unknown>; message?: string; name?: string }
 
+const SERVICE_UNAVAILABLE_ERRORS = new Set([
+    "MongoServerSelectionError",
+    "MongoNetworkError",
+    "MongoNetworkTimeoutError",
+    "MongoWaitQueueTimeoutError",
+])
+
 // Last-resort handler. Raw errors (stack traces, connection strings, query
 // shapes) are only returned in development.
 export function catchError(error: unknown, customMessage?: string) {
@@ -51,6 +58,24 @@ export function catchError(error: unknown, customMessage?: string) {
     }
 
     const isDev = process.env.NODE_ENV === "development"
+
+    if (
+        (err.name && SERVICE_UNAVAILABLE_ERRORS.has(err.name)) ||
+        (typeof err.message === "string" && err.message.includes("MONGODB_URI is not set"))
+    ) {
+        return response(
+            false,
+            503,
+            isDev ? (err.message ?? String(error)) : "Service is temporarily unavailable. Please try again shortly.",
+            {},
+            { headers: { "Retry-After": "30" } }
+        )
+    }
+
+    if (err.name === "ValidationError" || err.name === "CastError") {
+        return response(false, 400, isDev ? (err.message ?? String(error)) : "Invalid request parameters.")
+    }
+
     return response(false, 500, isDev ? (err.message ?? String(error)) : customMessage || "Something went wrong. Please try again.")
 }
 
@@ -63,5 +88,39 @@ export async function readJson(request: Request): Promise<unknown> {
         return await request.json()
     } catch {
         return null
+    }
+}
+
+export type JsonBodyResult =
+    | { ok: true; data: unknown }
+    | { ok: false; res: ReturnType<typeof response> }
+
+// Strict JSON body reader with byte-limit enforcement (guards chunked requests
+// without a Content-Length header) and distinct 400/413 responses.
+export async function readJsonBody(request: Request, maxBytes = 64 * 1024): Promise<JsonBodyResult> {
+    const contentLength = Number(request.headers.get("content-length") || 0)
+    if (Number.isFinite(contentLength) && contentLength > maxBytes) {
+        return { ok: false, res: response(false, 413, "Request payload is too large.") }
+    }
+
+    let raw: string
+    try {
+        raw = await request.text()
+    } catch {
+        return { ok: false, res: response(false, 400, "Could not read request body.") }
+    }
+
+    if (Buffer.byteLength(raw, "utf8") > maxBytes) {
+        return { ok: false, res: response(false, 413, "Request payload is too large.") }
+    }
+
+    if (!raw.trim()) {
+        return { ok: false, res: response(false, 400, "Request body is required.") }
+    }
+
+    try {
+        return { ok: true, data: JSON.parse(raw) as unknown }
+    } catch {
+        return { ok: false, res: response(false, 400, "Malformed JSON in request body.") }
     }
 }

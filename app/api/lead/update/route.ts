@@ -1,6 +1,6 @@
 import { requireAdmin } from "@/lib/authentication"
 import { connectDB } from "@/lib/databaseConnection"
-import { catchError, readJson, response, validationError } from "@/lib/helperFunction"
+import { catchError, readJsonBody, response, validationError } from "@/lib/helperFunction"
 import { serializeLead } from "@/lib/services/leadService"
 import { leadUpdateSchema } from "@/lib/zodSchema"
 import LeadModel, { type Lead } from "@/models/Lead.model"
@@ -13,7 +13,9 @@ export async function PUT(request: Request) {
         const guard = await requireAdmin(request)
         if (!guard.ok) return guard.res
 
-        const parsed = leadUpdateSchema.safeParse(await readJson(request))
+        const body = await readJsonBody(request)
+        if (!body.ok) return body.res
+        const parsed = leadUpdateSchema.safeParse(body.data)
         if (!parsed.success) return validationError(parsed.error)
         const { _id, status, adminNotes, updatedAt } = parsed.data
 

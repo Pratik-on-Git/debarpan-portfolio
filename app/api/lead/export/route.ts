@@ -18,11 +18,17 @@ export async function GET(request: Request) {
         const params = parseLeadListParams(searchParams)
         const { filter, sort } = buildLeadQuery(params)
 
-        const ids = (searchParams.get("ids") ?? "")
-            .split(",")
-            .filter((id) => objectIdSchema.safeParse(id).success)
-            .slice(0, LEAD_LIMITS.exportMax)
-        if (ids.length) Object.assign(filter, { _id: { $in: ids } })
+        const rawIds = searchParams.get("ids")?.trim() ?? ""
+        if (rawIds) {
+            const ids = rawIds
+                .split(",")
+                .filter((id) => objectIdSchema.safeParse(id).success)
+                .slice(0, LEAD_LIMITS.exportMax)
+            if (!ids.length) {
+                return response(false, 400, "Invalid lead id filter.")
+            }
+            Object.assign(filter, { _id: { $in: ids } })
+        }
 
         await connectDB()
         const total = await LeadModel.countDocuments(filter)

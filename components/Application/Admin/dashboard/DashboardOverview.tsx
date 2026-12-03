@@ -37,6 +37,7 @@ export default function DashboardOverview() {
             <div className="rounded-xl border border-border bg-background">
                 <AdminEmptyState
                     icon={TriangleAlertIcon}
+                    statusCode={error instanceof ApiError && error.status >= 400 ? error.status : 500}
                     tone="danger"
                     title="Couldn't load the dashboard"
                     description={error instanceof ApiError ? error.message : "Please try again."}

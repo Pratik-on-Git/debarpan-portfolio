@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs"
 import { requireAdmin } from "@/lib/authentication"
-import { catchError, readJson, response, validationError } from "@/lib/helperFunction"
+import { catchError, readJsonBody, response, validationError } from "@/lib/helperFunction"
 import { BCRYPT_ROUNDS } from "@/lib/passwordPolicy"
 import { rateLimit } from "@/lib/rateLimit"
 import { clientIp } from "@/lib/request"
@@ -19,9 +19,15 @@ export async function PUT(request: Request) {
         if (!guard.ok) return guard.res
 
         const limit = rateLimit(`change-password:${clientIp(request)}`, 5, 15 * 60 * 1000)
-        if (!limit.ok) return response(false, 429, "Too many attempts. Please wait and try again.")
+        if (!limit.ok) {
+            return response(false, 429, "Too many attempts. Please wait and try again.", {
+                retryAfter: limit.retryAfterSeconds,
+            }, { headers: { "Retry-After": String(limit.retryAfterSeconds) } })
+        }
 
-        const parsed = changePasswordSchema.safeParse(await readJson(request))
+        const body = await readJsonBody(request, 16 * 1024)
+        if (!body.ok) return body.res
+        const parsed = changePasswordSchema.safeParse(body.data)
         if (!parsed.success) return validationError(parsed.error)
 
         const admin = await AdminModel.findById(guard.admin.id).select("+passwordHash sessionVersion email")

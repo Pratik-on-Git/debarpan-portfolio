@@ -1,6 +1,6 @@
 import { configuredAdminEmail } from "@/lib/authentication"
 import { connectDB } from "@/lib/databaseConnection"
-import { catchError, readJson, response, validationError } from "@/lib/helperFunction"
+import { catchError, readJsonBody, response, validationError } from "@/lib/helperFunction"
 import { rateLimit } from "@/lib/rateLimit"
 import { clientIp, isSameOrigin } from "@/lib/request"
 import { CHALLENGE_TTL_SECONDS } from "@/lib/session"
@@ -21,7 +21,9 @@ export async function POST(request: Request) {
             })
         }
 
-        const parsed = loginSchema.safeParse(await readJson(request))
+        const body = await readJsonBody(request, 16 * 1024)
+        if (!body.ok) return body.res
+        const parsed = loginSchema.safeParse(body.data)
         if (!parsed.success) return validationError(parsed.error)
         const { email, password } = parsed.data
 
@@ -44,7 +46,7 @@ export async function POST(request: Request) {
             const minutes = Math.ceil((admin.lockedUntil.getTime() - Date.now()) / 60_000)
             return response(false, 429, `Too many sign-in attempts. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`, {
                 retryAfter: minutes * 60,
-            })
+            }, { headers: { "Retry-After": String(minutes * 60) } })
         }
 
         // Always runs bcrypt (dummy hash for unknown emails) so timing is equal.

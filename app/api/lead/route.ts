@@ -2,7 +2,7 @@ import { after } from "next/server"
 import { requireAdmin } from "@/lib/authentication"
 import { connectDB } from "@/lib/databaseConnection"
 import { generateTicketId } from "@/lib/generateTicketId"
-import { catchError, readJson, response, validationError } from "@/lib/helperFunction"
+import { catchError, readJsonBody, response, validationError } from "@/lib/helperFunction"
 import { LEAD_TICKET_PREFIX, MIN_FILL_MS } from "@/lib/leadConfig"
 import { rateLimit } from "@/lib/rateLimit"
 import { clientIp, hashIp, isSameOrigin } from "@/lib/request"
@@ -37,9 +37,6 @@ export async function POST(request: Request) {
     try {
         if (!isSameOrigin(request)) return response(false, 403, "Request blocked.")
 
-        const length = Number(request.headers.get("content-length") || 0)
-        if (length > MAX_BODY_BYTES) return response(false, 413, "That message is too long.")
-
         const ip = clientIp(request)
         const limit = rateLimit(`lead:${ip}`, PER_IP.limit, PER_IP.windowMs)
         if (!limit.ok) {
@@ -48,7 +45,9 @@ export async function POST(request: Request) {
             }, { headers: { "Retry-After": String(limit.retryAfterSeconds) } })
         }
 
-        const parsed = leadSubmitSchema.safeParse(await readJson(request))
+        const body = await readJsonBody(request, MAX_BODY_BYTES)
+        if (!body.ok) return body.res
+        const parsed = leadSubmitSchema.safeParse(body.data)
         if (!parsed.success) return validationError(parsed.error)
         const { website, elapsedMs, source, ...form } = parsed.data
 

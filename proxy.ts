@@ -1,15 +1,26 @@
 import { NextResponse, type NextRequest } from "next/server"
+import { CASE_STUDY_SLUGS } from "@/lib/content/projects"
 import { safeAdminCallback } from "@/lib/safeRedirect"
 import { SESSION_COOKIE, sessionCookieOptions, verifySession } from "@/lib/session"
 
-// Next 16 renamed middleware → proxy (Node runtime). This is the OPTIMISTIC
-// check: it only verifies the session token's signature and expiry so signed-
-// out visitors are redirected before any admin UI renders. It deliberately
-// doesn't touch the database (it runs on prefetches too). The authoritative
-// check — revocation, account state, ADMIN_EMAIL — is requireAdmin() in
-// lib/authentication.ts, called by every admin API route.
+const VALID_CASE_STUDIES = new Set<string>(CASE_STUDY_SLUGS)
+
+// Next 16 renamed middleware → proxy (Node runtime).
+//   - /admin/* & /auth/*: optimistic, signature-only session check before UI
+//     renders (authoritative DB check is requireAdmin() in lib/authentication.ts).
+//   - /works/*: validates known case-study slugs before streaming starts so
+//     unknown slugs return a real HTTP 404 instead of streaming a 200 shell.
 export async function proxy(request: NextRequest) {
     const { pathname, search } = request.nextUrl
+
+    if (pathname.startsWith("/works/")) {
+        const rest = pathname.slice("/works/".length).replace(/\/+$/, "")
+        if (!rest || rest.includes("/") || !VALID_CASE_STUDIES.has(rest)) {
+            return NextResponse.rewrite(new URL("/__not_found__", request.url))
+        }
+        return NextResponse.next()
+    }
+
     const session = await verifySession(request.cookies.get(SESSION_COOKIE)?.value).catch(() => null)
 
     // /auth/* — already signed in? Go straight to the portal.
@@ -36,5 +47,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-    matcher: ["/admin/:path*", "/auth/:path*"],
+    matcher: ["/admin/:path*", "/auth/:path*", "/works/:path*"],
 }

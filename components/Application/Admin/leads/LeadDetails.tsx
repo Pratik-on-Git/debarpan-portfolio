@@ -82,6 +82,7 @@ export default function LeadDetails({ id }: { id: string }) {
                 <div className="rounded-xl border border-border bg-background">
                     <AdminEmptyState
                         icon={missing ? FileQuestionIcon : TriangleAlertIcon}
+                        statusCode={error instanceof ApiError && error.status >= 400 ? error.status : missing ? 404 : 500}
                         tone="danger"
                         title={missing ? "Lead not found" : "Couldn't load this lead"}
                         description={missing ? "It may have been deleted permanently." : error instanceof ApiError ? error.message : "Please try again."}

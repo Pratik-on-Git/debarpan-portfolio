@@ -1,7 +1,7 @@
 import { cookies } from "next/headers"
 import { configuredAdminEmail } from "@/lib/authentication"
 import { connectDB } from "@/lib/databaseConnection"
-import { catchError, readJson, response, validationError } from "@/lib/helperFunction"
+import { catchError, readJsonBody, response, validationError } from "@/lib/helperFunction"
 import { rateLimit } from "@/lib/rateLimit"
 import { clientIp, hashIp, isSameOrigin } from "@/lib/request"
 import { CHALLENGE_COOKIE, verifyChallenge } from "@/lib/session"
@@ -25,12 +25,18 @@ export async function POST(request: Request) {
 
         const ip = clientIp(request)
         const limit = rateLimit(`verify:${ip}`, AUTH_POLICY.verifyPerIp.limit, AUTH_POLICY.verifyPerIp.windowMs)
-        if (!limit.ok) return response(false, 429, "Too many attempts. Please wait and try again.", { retryAfter: limit.retryAfterSeconds })
+        if (!limit.ok) {
+            return response(false, 429, "Too many attempts. Please wait and try again.", {
+                retryAfter: limit.retryAfterSeconds,
+            }, { headers: { "Retry-After": String(limit.retryAfterSeconds) } })
+        }
 
         const claims = await verifyChallenge((await cookies()).get(CHALLENGE_COOKIE)?.value)
         if (!claims) return expired()
 
-        const parsed = otpSchema.safeParse(await readJson(request))
+        const body = await readJsonBody(request, 8 * 1024)
+        if (!body.ok) return body.res
+        const parsed = otpSchema.safeParse(body.data)
         if (!parsed.success) return validationError(parsed.error)
 
         await connectDB()

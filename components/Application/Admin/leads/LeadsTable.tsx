@@ -32,6 +32,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import useDebounce from "@/hooks/useDebounce"
 import { QUERY_KEYS, fetchLeads, type LeadDTO } from "@/lib/adminQueries"
 import { ApiError, adminFetch } from "@/lib/apiClient"
+import { defaultStatusMessage } from "@/lib/httpStatus"
 import { formatDateTime, formatRelative } from "@/lib/format"
 import { INQUIRY_TYPES, LEAD_LIMITS, LEAD_SORTS, LEAD_STATUSES, inquiryLabel } from "@/lib/leadConfig"
 import { cn } from "@/lib/utils"
@@ -185,7 +186,7 @@ export default function LeadsTable({ view }: { view: View }) {
             }
             if (!res.ok) {
                 const body = await res.json().catch(() => null)
-                throw new Error(body?.message ?? "Export failed.")
+                throw new Error(body?.message ?? defaultStatusMessage(res.status))
             }
             const blob = await res.blob()
             const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? "leads.csv"
@@ -324,6 +325,7 @@ export default function LeadsTable({ view }: { view: View }) {
                 ) : isError && !data ? (
                     <AdminEmptyState
                         icon={TriangleAlertIcon}
+                        statusCode={error instanceof ApiError && error.status >= 400 ? error.status : 500}
                         tone="danger"
                         title="Couldn't load leads"
                         description={error instanceof ApiError ? error.message : "Please try again."}

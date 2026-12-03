@@ -25,7 +25,11 @@ export async function POST(request: Request) {
         if (!isSameOrigin(request)) return response(false, 403, "Request blocked.")
 
         const limit = rateLimit(`resend:${clientIp(request)}`, AUTH_POLICY.resendPerIp.limit, AUTH_POLICY.resendPerIp.windowMs)
-        if (!limit.ok) return response(false, 429, "Too many codes requested. Please wait and try again.", { retryAfter: limit.retryAfterSeconds })
+        if (!limit.ok) {
+            return response(false, 429, "Too many codes requested. Please wait and try again.", {
+                retryAfter: limit.retryAfterSeconds,
+            }, { headers: { "Retry-After": String(limit.retryAfterSeconds) } })
+        }
 
         const claims = await verifyChallenge((await cookies()).get(CHALLENGE_COOKIE)?.value)
         const restart = (message: string) => {
@@ -42,7 +46,9 @@ export async function POST(request: Request) {
         const sinceLast = (Date.now() - otp.lastSentAt.getTime()) / 1000
         if (sinceLast < AUTH_POLICY.resendCooldownSeconds) {
             const wait = Math.ceil(AUTH_POLICY.resendCooldownSeconds - sinceLast)
-            return response(false, 429, `Please wait ${wait}s before requesting another code.`, { retryAfter: wait })
+            return response(false, 429, `Please wait ${wait}s before requesting another code.`, {
+                retryAfter: wait,
+            }, { headers: { "Retry-After": String(wait) } })
         }
         if (otp.resendCount >= AUTH_POLICY.otpMaxResends) {
             await AdminOtpModel.deleteOne({ _id: otp._id })

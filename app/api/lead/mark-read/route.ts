@@ -1,7 +1,7 @@
 import { z } from "zod"
 import { requireAdmin } from "@/lib/authentication"
 import { connectDB } from "@/lib/databaseConnection"
-import { catchError, readJson, response, validationError } from "@/lib/helperFunction"
+import { catchError, readJsonBody, response, validationError } from "@/lib/helperFunction"
 import { idListSchema } from "@/lib/zodSchema"
 import LeadModel from "@/models/Lead.model"
 
@@ -14,7 +14,9 @@ export async function PUT(request: Request) {
         const guard = await requireAdmin(request)
         if (!guard.ok) return guard.res
 
-        const parsed = schema.safeParse(await readJson(request))
+        const body = await readJsonBody(request)
+        if (!body.ok) return body.res
+        const parsed = schema.safeParse(body.data)
         if (!parsed.success) return validationError(parsed.error)
         const { ids, isRead } = parsed.data
 

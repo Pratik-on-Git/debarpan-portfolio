@@ -1,3 +1,5 @@
+import { defaultStatusMessage } from "@/lib/httpStatus"
+
 // Browser-side fetch for our own API's { success, statusCode, message, data }
 // envelope. Normalises every failure mode into an ApiError with a message that
 // is safe to show: offline, timeouts, HTML error pages from a proxy (502),
@@ -54,9 +56,7 @@ export async function apiFetch<T = unknown>(url: string, { method = "GET", body,
     }
 
     if (!res.ok || !payload?.success) {
-        const message =
-            payload?.message ||
-            (res.status >= 500 ? "Something went wrong on our side. Please try again." : `Request failed (${res.status}).`)
+        const message = payload?.message || defaultStatusMessage(res.status)
         throw new ApiError(message, res.status, (payload?.data as Record<string, unknown>) ?? {})
     }
 

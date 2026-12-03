@@ -16,6 +16,7 @@ export default function LeadDetailsRoute() {
             <div className="rounded-xl border border-border bg-background">
                 <AdminEmptyState
                     icon={FileQuestionIcon}
+                    statusCode={404}
                     tone="danger"
                     title="Lead not found"
                     description="This link doesn't point to a lead."

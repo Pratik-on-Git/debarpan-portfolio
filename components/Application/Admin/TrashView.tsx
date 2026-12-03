@@ -28,6 +28,7 @@ export default function TrashView() {
                 <div className="rounded-xl border border-border bg-background">
                     <AdminEmptyState
                         icon={Trash2Icon}
+                        statusCode={400}
                         title="Unknown trash section"
                         description="Choose a section to review deleted items."
                         action={{ href: ADMIN_TRASH_OF("leads"), label: "Open lead trash" }}

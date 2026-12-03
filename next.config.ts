@@ -46,6 +46,7 @@ const nextConfig: NextConfig = {
     // Let the Next.js upgrade agent keep this app on security patches.
     experimental: {
         agentUpgrade: "security",
+        authInterrupts: true,
     },
     cacheComponents: true,
     partialPrefetching: true,
