@@ -41,13 +41,23 @@ export const PillLabel = ({ children }: { children: string }) => (
     </span>
 )
 
-// A project's call to action. Case studies aren't online yet for most
+// A project's call to action. Case studies aren't online yet for some
 // projects, so without an href it renders the same pill, dimmed and inert,
-// saying so — never a dead link.
+// saying so ("Still Cooking" by default) — never a dead link.
 //
 // Site routes ("/works/…") navigate in place with <Link>; anything
 // else (an external case study) opens in a new tab.
-export function ProjectButton({ href, label, className }: { href?: string; label: string; className?: string }) {
+export function ProjectButton({
+    href,
+    label,
+    pendingLabel = "Still Cooking",
+    className,
+}: {
+    href?: string
+    label: string
+    pendingLabel?: string
+    className?: string
+}) {
     if (href?.startsWith("/")) {
         return (
             <Link href={href} className={pillClassName({ className })}>
@@ -64,8 +74,7 @@ export function ProjectButton({ href, label, className }: { href?: string; label
     }
     return (
         <span aria-disabled="true" title="Case study coming soon" className={pillClassName({ className: cn("cursor-default opacity-80 hover:brightness-100 active:scale-100", className) })}>
-            {label}
-            <span className="sr-only"> (coming soon)</span>
+            {pendingLabel}
         </span>
     )
 }

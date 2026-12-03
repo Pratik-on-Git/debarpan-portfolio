@@ -16,22 +16,19 @@ export const metadata: Metadata = {
 
 const CATEGORY_LABEL = new Map(WORK_CATEGORIES.map((category) => [category.id, category.label]))
 
-// Every project with a case study and a blurb, in PROJECTS order — so a new
-// study is still only a content entry in lib/content/projects.ts. The row's
-// pills come from the project's primary category and its Status fact.
-const ROWS: WorkRow[] = PROJECTS.flatMap((project) => {
-    if (!(project.caseStudy && project.blurb)) return []
-    const status = project.caseStudy.facts.find((fact) => fact.label === "Status")
-    return [
-        {
-            slug: project.slug,
-            name: project.name,
-            category: CATEGORY_LABEL.get(project.category) ?? "",
-            status: status && { value: status.value, tone: status.tone },
-            categories: [project.category, ...(project.alsoIn ?? [])],
-            href: WEBSITE_PROJECT(project.slug),
-        },
-    ]
+// Every project in PROJECTS order — so a new project shows up here without
+// touching layout. Rows with a caseStudy link to it; rows without one render
+// an inert "Case study is still cooking" pill.
+const ROWS: WorkRow[] = PROJECTS.map((project) => {
+    const status = project.caseStudy?.facts.find((fact) => fact.label === "Status")
+    return {
+        slug: project.slug,
+        name: project.name,
+        category: CATEGORY_LABEL.get(project.category) ?? "",
+        status: status && { value: status.value, tone: status.tone },
+        categories: [project.category, ...(project.alsoIn ?? [])],
+        href: project.caseStudy ? WEBSITE_PROJECT(project.slug) : undefined,
+    }
 })
 
 // The Works index, built from the Figma "WORK" frame, top to bottom:

@@ -24,7 +24,7 @@ export type WorkRow = {
     category: string
     status?: { value: string; tone?: "live" | "hold" }
     categories: WorkCategory[]
-    href: string
+    href?: string
 }
 
 const LIST_ID = "works-list"
@@ -100,6 +100,9 @@ export default function WorksBrowser({ hero, rows }: { hero: ReactNode; rows: Wo
     )
 }
 
+const ROW_BUTTON_BASE =
+    "inline-flex h-14 w-full shrink-0 items-center justify-center rounded-[12px] border border-pf-edge bg-[var(--pf-ghost-fill)] px-10 text-base leading-[1.45] whitespace-nowrap text-pf-cream sm:w-auto"
+
 // One project (Figma "Experience" rows, 1280 × 131): the name with a row of tag
 // pills (category · status) 28px below it on the left, a 56px, 12px-radius
 // ghost button on the right, 24px above and below, between full-bleed
@@ -131,20 +134,26 @@ function Row({ row, index }: { row: WorkRow; index: number }) {
                         )}
                     </ul>
                 </div>
-                <Link
-                    href={row.href}
-                    aria-label={`${WORKS_CONTENT.row.cta}: ${row.name}`}
-                    className={cn(
-                        "group inline-flex h-14 w-full shrink-0 items-center justify-center gap-2 rounded-[12px] border border-pf-edge bg-[var(--pf-ghost-fill)] px-10 text-base leading-[1.45] whitespace-nowrap text-pf-cream sm:w-auto",
-                        "transition-[background-color,border-color,scale] duration-300 ease-(--ease-pf) hover:border-pf-dim hover:bg-[var(--pf-ghost-hover)] active:scale-[0.98]",
-                        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pf-lilac"
-                    )}
-                >
-                    <PillLabel>{WORKS_CONTENT.row.cta}</PillLabel>
-                    <svg aria-hidden viewBox="0 0 12 12" className="size-3 transition-transform duration-300 ease-(--ease-pf) group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-                        <path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                </Link>
+                {row.href ? (
+                    <Link
+                        href={row.href}
+                        aria-label={`${WORKS_CONTENT.row.cta}: ${row.name}`}
+                        className={cn(
+                            ROW_BUTTON_BASE,
+                            "group gap-2 transition-[background-color,border-color,scale] duration-300 ease-(--ease-pf) hover:border-pf-dim hover:bg-[var(--pf-ghost-hover)] active:scale-[0.98]",
+                            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pf-lilac"
+                        )}
+                    >
+                        <PillLabel>{WORKS_CONTENT.row.cta}</PillLabel>
+                        <svg aria-hidden viewBox="0 0 12 12" className="size-3 transition-transform duration-300 ease-(--ease-pf) group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                            <path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                    </Link>
+                ) : (
+                    <span aria-disabled="true" title={WORKS_CONTENT.row.pendingCta} className={cn(ROW_BUTTON_BASE, "cursor-default opacity-70")}>
+                        {WORKS_CONTENT.row.pendingCta}
+                    </span>
+                )}
             </div>
         </li>
     )

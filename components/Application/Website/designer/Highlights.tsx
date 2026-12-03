@@ -3,8 +3,9 @@
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 import Image from "next/image"
+import Link from "next/link"
 import Emphasis from "@/components/Application/Website/portfolio/Emphasis"
-import { ChevronLink, ProjectButton } from "@/components/Application/Website/portfolio/Pill"
+import { ChevronLink, PillLabel, ProjectButton, pillClassName } from "@/components/Application/Website/portfolio/Pill"
 import RevealLines from "@/components/Application/Website/portfolio/RevealLines"
 import { CARD, PAGE_FRAME, SECTION_BAND } from "@/components/Application/Website/portfolio/Section"
 import { SECTION_TITLE } from "@/components/Application/Website/portfolio/SectionHeader"
@@ -235,8 +236,13 @@ function HighlightCard({ slide, active, position, many }: { slide: HighlightSlid
                 </p>
             </div>
 
-            <div style={focusStep(4)} className={cn(ENTER, "pf-focus-step relative z-10 mx-6 mt-8 self-start delay-[400ms] md:absolute md:top-[47.8cqw] md:left-[4.24cqw] md:m-0")}>
-                <ProjectButton href={slide.href} label={highlights.cta} />
+            <div style={focusStep(4)} className={cn(ENTER, "pf-focus-step relative z-10 mx-6 mt-8 flex flex-wrap items-center gap-3 self-start delay-[400ms] sm:gap-4 md:absolute md:top-[47.8cqw] md:left-[4.24cqw] md:m-0")}>
+                <ProjectButton href={slide.href} label={highlights.cta} pendingLabel={highlights.pendingCta} />
+                {!slide.href && (
+                    <Link href={SEE_ALL_HREF} className={pillClassName({ variant: "ghost" })}>
+                        <PillLabel>{highlights.allWorks}</PillLabel>
+                    </Link>
+                )}
             </div>
         </div>
     )

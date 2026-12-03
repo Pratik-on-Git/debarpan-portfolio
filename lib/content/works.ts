@@ -52,7 +52,7 @@ export const WORKS_CONTENT = {
         ] satisfies CollageTile[],
     },
 
-    row: { cta: "View Full Case Study" },
+    row: { cta: "View Full Case Study", pendingCta: "Case study is still cooking" },
 
     // What an empty category says until its first project lands.
     pending: "Projects for this category are on their way.",

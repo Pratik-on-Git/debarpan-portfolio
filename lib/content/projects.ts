@@ -196,7 +196,6 @@ export type Project = {
     category: WorkCategory
     alsoIn?: WorkCategory[]
     // One paragraph for its row on the Works page (Figma "WORK" frame).
-    // Only projects with a case study are listed there.
     blurb?: string
     // Artwork for the next-project card (fades in from the left).
     art: ImageAsset | null
@@ -1029,6 +1028,13 @@ export const PROJECTS: Project[] = [
                 ],
             },
         },
+    },
+    {
+        slug: "emf-tiles",
+        name: "EMF Tiles",
+        tag: "Web · Website",
+        category: "website",
+        art: img("emf-tiles", "Hero.png", 1770, 1005),
     },
     {
         slug: "the-qa",

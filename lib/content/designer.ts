@@ -216,6 +216,8 @@ export const DESIGNER_CONTENT = {
         title: "Get the highlights.",
         seeAll: "See all work",
         cta: "View Project",
+        pendingCta: "Still Cooking",
+        allWorks: "All Works",
         slides: [
             {
                 id: "hibiscus-district",
