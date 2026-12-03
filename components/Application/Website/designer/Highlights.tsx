@@ -69,7 +69,7 @@ export default function Highlights() {
     }
 
     const onPointerDown = (event: PointerEvent) => {
-        if (!many) return
+        if (!many || (event.pointerType === "mouse" && event.button !== 0)) return
         event.currentTarget.setPointerCapture(event.pointerId)
         setDrag({ x: event.clientX, y: event.clientY, dx: 0, axis: null })
     }
@@ -92,7 +92,7 @@ export default function Highlights() {
     }
     const endDrag = (event: PointerEvent) => {
         if (!drag) return
-        event.currentTarget.releasePointerCapture(event.pointerId)
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
         const width = trackRef.current?.offsetWidth || 0
         const threshold = Math.min(160, width * 0.18) || SWIPE_PX
         if (drag.axis === "x" && Math.abs(drag.dx) > threshold) go(current + (drag.dx < 0 ? 1 : -1))
@@ -137,6 +137,7 @@ export default function Highlights() {
                         onPointerMove={onPointerMove}
                         onPointerUp={endDrag}
                         onPointerCancel={endDrag}
+                        onDragStart={(event) => event.preventDefault()}
                         onClickCapture={onClickCapture}
                     >
                         {slides.map((slide, slideIndex) => (
@@ -266,7 +267,10 @@ function CardVisual({ slide }: { slide: HighlightSlide }) {
                     />
                 </div>
                 <div
-                    className="absolute inset-0 bg-[linear-gradient(180deg,var(--color-pf-card)_0%,transparent_55%)] md:right-auto md:w-(--fade) md:bg-[linear-gradient(90deg,var(--color-pf-card)_30.43%,transparent_100%)]"
+                    className={cn(
+                        "absolute inset-0 bg-[linear-gradient(180deg,var(--fade-color)_0%,transparent_55%)] md:right-auto md:w-(--fade) md:bg-[linear-gradient(90deg,var(--fade-color)_30.43%,transparent_100%)]",
+                        full ? "[--fade-color:var(--color-pf-canvas)] pf-light:[--fade-color:var(--color-pf-card)]" : "[--fade-color:var(--color-pf-card)]"
+                    )}
                     style={{ ["--fade" as string]: `${fade}cqw` } as CSSProperties}
                 />
             </div>
@@ -302,10 +306,10 @@ function PhoneRenderVisual({ renders }: { renders: PhoneRenders }) {
             <div className="pf-glow-slide absolute inset-0" />
             <div className={RENDER_BOX}>
                 <div className="absolute top-0 left-[0.17%] w-[89.28%] transition-[opacity,translate] duration-[1100ms] ease-(--ease-pf) group-data-[active=false]/card:-translate-y-8 group-data-[active=false]/card:opacity-0">
-                    <Image src={renders.back.src} alt="" width={renders.back.width} height={renders.back.height} sizes="(min-width: 768px) 42vw, 90vw" className="h-auto w-full" />
+                    <Image src={renders.back.src} alt="" width={renders.back.width} height={renders.back.height} draggable={false} sizes="(min-width: 768px) 42vw, 90vw" className="h-auto w-full" />
                 </div>
                 <div className="absolute top-[34.93%] left-[28.99%] w-[70.95%] transition-[opacity,translate] delay-150 duration-[1100ms] ease-(--ease-pf) group-data-[active=false]/card:translate-x-12 group-data-[active=false]/card:translate-y-10 group-data-[active=false]/card:opacity-0 group-data-[active=false]/card:delay-0">
-                    <Image src={renders.front.src} alt="" width={renders.front.width} height={renders.front.height} sizes="(min-width: 768px) 34vw, 71vw" className="h-auto w-full" />
+                    <Image src={renders.front.src} alt="" width={renders.front.width} height={renders.front.height} draggable={false} sizes="(min-width: 768px) 34vw, 71vw" className="h-auto w-full" />
                 </div>
             </div>
         </div>

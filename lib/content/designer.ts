@@ -35,10 +35,11 @@ export type ParticleStyle = "scan" | "pinwheel" | "drive" | "breathe"
 export type ParticleArt = { src: string; style: ParticleStyle }
 // `rotate` turns the image 180° in place (object-cover still centres and
 // crops it to the box) — a source photo the design flips for the card, like
-// Tata Tiscon's upside-down chamber. `scale`, `offsetX` (% of frame) and `blur`
-// apply Figma's crop zoom, pan and subtle softening to full-bleed photos;
-// `unoptimized` serves the original 100% source file without Next.js re-encoding.
-export type Art = { motif: ArtMotif; tone: ArtTone; image?: ImageAsset | null; rotate?: 180; scale?: number; offsetX?: number; blur?: number; unoptimized?: boolean; particles?: ParticleArt | null }
+// Tata Tiscon's upside-down chamber. `scale`, `offsetX`/`offsetY` (% of frame)
+// and `blur` apply Figma's crop zoom, pan and subtle softening to full-bleed
+// photos; `unoptimized` serves the original 100% source file without Next.js
+// re-encoding.
+export type Art = { motif: ArtMotif; tone: ArtTone; image?: ImageAsset | null; rotate?: 180; scale?: number; offsetX?: number; offsetY?: number; blur?: number; unoptimized?: boolean; particles?: ParticleArt | null }
 
 // What fills the right side of a highlight card: two phones (back, cropped
 // by the top edge, and front) on a periwinkle glow, or a full-bleed image that
@@ -305,14 +306,45 @@ export const DESIGNER_CONTENT = {
             {
                 id: "gridline-film-festival",
                 name: "Gridline Film Festival",
-                heading: ["Independent stories.", "A shared spotlight."],
+                heading: ["Where Indie films", "come Home."],
                 description:
-                    "GridLine’s communication brings independent films, filmmakers and audiences together under a shared identity, with festival branding, social creatives and digital promotion for its inaugural edition.",
+                    "**GridLine Film Festival** brings independent films, film makers and audiences together under a shared identity. The project centres on festival branding, social creatives and digital promotion that introduce the inaugural edition, communicate its programme and guide interest towards delegate registration.",
+                descriptionWidth: 43,
                 href: caseStudyHref("gridline-film-festival"),
-                // The campaign's winged film camera, fading into the card from the left.
+                // Full-bleed golden cinema seats (`1770×1005` at 1.5× density;
+                // rendered unzoomed so the sharp foreground seats stay crisp).
                 visual: {
                     kind: "art",
-                    art: { motif: "rings", tone: "blue", image: { src: "/img/projects/gridline-film-festival/highlight.webp", alt: "", width: 708, height: 536 } },
+                    fit: "full",
+                    fade: 100,
+                    art: {
+                        motif: "rings",
+                        tone: "blue",
+                        unoptimized: true,
+                        image: { src: "/img/projects/gridline-film-festival/ChatGPT Image Sep 14, 2026 at 06_33_11 PM 4.png", alt: "", width: 1770, height: 1005 },
+                    },
+                },
+            },
+            {
+                id: "emf-tiles",
+                name: "EMF Tiles",
+                heading: ["Marbles that", "gives your home", "‘the character’."],
+                description:
+                    "**EMF Tiles** brings marble, granite, tiles and surface services into a refined digital catalogue. Material imagery, clear product information and visible enquiry routes connect the brand’s craftsmanship narrative with the practical decisions involved in choosing a surface.",
+                descriptionWidth: 43,
+                href: caseStudyHref("emf-tiles"),
+                // Full-bleed travertine kitchen island (`1770×1005` unoptimized
+                // PNG rendered 1:1 without scaling so fine marble grain stays crisp).
+                visual: {
+                    kind: "art",
+                    fit: "full",
+                    fade: 100,
+                    art: {
+                        motif: "chevron",
+                        tone: "amber",
+                        unoptimized: true,
+                        image: { src: "/img/projects/emf-tiles/Hero.png", alt: "", width: 1770, height: 1005 },
+                    },
                 },
             },
             {

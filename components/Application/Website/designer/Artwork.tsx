@@ -47,16 +47,16 @@ export default function Artwork({ art, id, sizes, grain = 4, className }: Artwor
 // The artwork as a still picture: the client's image, or the drawn motif.
 function Still({ art, id, sizes, grain = 4, className }: ArtworkProps) {
     if (art.image) {
-        const hasCrop = art.scale !== undefined || art.offsetX !== undefined
-        const pct = `${(art.scale ?? 1) * 100}%`
+        const hasCrop = art.scale !== undefined || art.offsetX !== undefined || art.offsetY !== undefined
+        const scale = art.scale ?? 1
+        const pct = `${scale * 100}%`
         const cropStyle: CSSProperties | undefined = hasCrop
             ? {
                   position: "absolute",
                   width: pct,
                   height: pct,
-                  left: art.offsetX !== undefined ? `${50 + art.offsetX}%` : "50%",
-                  top: "50%",
-                  transform: "translate(-50%, -50%)",
+                  left: `${50 + (art.offsetX ?? 0) - scale * 50}%`,
+                  top: `${50 + (art.offsetY ?? 0) - scale * 50}%`,
               }
             : undefined
         const imgStyle: CSSProperties | undefined = art.blur !== undefined ? { filter: `blur(${art.blur}px)` } : undefined
