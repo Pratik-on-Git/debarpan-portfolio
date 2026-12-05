@@ -1743,6 +1743,46 @@ html[data-pf-header="floating"] .pf-sticky-sub {
   }
 }
 
+/* Nav text rolls letter by letter on hover. Each `.pf-letter` is a fixed
+   one-letter window (the mask never moves); inside it the letter and an
+   identical copy stacked directly below it (`::after`) slide up together by
+   one line, so the letter leaves through the top and the same letter arrives
+   from the bottom. Each letter starts 22ms after the one before, so the word
+   turns over as a wave; leaving the link rolls it back the same way.
+   `white-space: pre` keeps the spaces between the split-up letters. Only with
+   a hover-capable pointer and no reduced-motion preference — everyone else
+   just sees the text. */
+.pf-letters {
+  display: inline-block;
+  white-space: pre;
+}
+.pf-letter {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: top;
+}
+.pf-letter > span {
+  position: relative;
+  display: inline-block;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .pf-letter > span {
+    transition: transform 0.5s var(--ease-pf);
+    transition-delay: calc(var(--i, 0) * 22ms);
+  }
+  .pf-letter > span::after {
+    content: attr(data-char);
+    content: attr(data-char) / "";
+    position: absolute;
+    top: 100%;
+    left: 0;
+  }
+  :is(a, button):hover > .pf-letters .pf-letter > span,
+  :is(a, button):focus-visible > .pf-letters .pf-letter > span {
+    transform: translate3d(0, -100%, 0);
+  }
+}
+
 /* The public site paints the page root too, so overscroll / rubber-banding
    and native scrollbars match its canvas, while the admin portal and
    sign-in keep the light theme whatever the visitor picked here. */

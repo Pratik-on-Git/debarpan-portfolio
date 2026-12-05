@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import RollText from "@/components/Application/Website/portfolio/RollText"
 import { cn } from "@/lib/utils"
 import { WEBSITE_CONTACT, WEBSITE_HOME, WEBSITE_WORKS } from "@/routes/WebsiteRoute"
 
@@ -53,7 +54,7 @@ function NavPill({ pathname }: { pathname: string | null }) {
                                     active ? "bg-pf-raised font-medium text-pf-cream" : "text-pf-dim hover:text-pf-cream"
                                 )}
                             >
-                                {item.label}
+                                <RollText>{item.label}</RollText>
                             </Link>
                         </li>
                     )

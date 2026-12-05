@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react"
 import Link from "next/link"
 import { cn } from "@/lib/utils"
 import { PillLabel, pillClassName } from "./Pill"
+import RollText from "./RollText"
 import { PAGE_FRAME } from "./Section"
 
 export type LocalNavProps = {
@@ -91,11 +92,11 @@ export default function LocalNav({ label, title, back, items, cta, ctaVariant = 
                     <li key={item.id} className="shrink-0">
                         {filter ? (
                             <button type="button" aria-pressed={active} aria-controls={filter.controls} onClick={() => filter.onSelect(item.id)} className={className}>
-                                {item.label}
+                                <RollText>{item.label}</RollText>
                             </button>
                         ) : (
                             <a href={`#${item.id}`} aria-current={active ? "location" : undefined} className={className}>
-                                {item.label}
+                                <RollText>{item.label}</RollText>
                             </a>
                         )}
                     </li>
