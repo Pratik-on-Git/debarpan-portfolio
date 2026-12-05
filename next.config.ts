@@ -68,6 +68,25 @@ const privatePageHeaders = ["/admin/:path*", "/auth/:path*"].map((source) => ({
     ],
 }))
 
+// Everything under /public is served by Next with `public, max-age=0`, so all
+// 26 MB of design assets were revalidated on every visit — including the
+// ~630 KB of artwork the home page's Process section pulls in (four webp tiles
+// plus the four traced SVGs the particle engine fetches at runtime), none of
+// which goes through next/image and so none of which got the optimizer's
+// caching either.
+//
+// Safe to make immutable because of a convention the project already relies
+// on and documents: a replaced photo always gets a NEW filename, since the
+// image optimizer caches by URL and reusing one would keep serving the old
+// picture. If that convention is ever broken, a stale asset would be pinned
+// for a year — so it is the one thing to remember when swapping artwork.
+const staticAssetHeaders = [
+    {
+        source: "/img/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+    },
+]
+
 const nextConfig: NextConfig = {
     // Let the Next.js upgrade agent keep this app on security patches.
     experimental: {
@@ -85,6 +104,15 @@ const nextConfig: NextConfig = {
     // grain and fabric. Next 16 only serves qualities listed here.
     images: {
         qualities: [75, 90, 100],
+        // The optimizer's own derivatives were served with
+        // `max-age=14400, must-revalidate` (Next's default), so every four
+        // hours it paid to re-encode bytes that cannot have changed: a
+        // derivative is keyed by source URL, width, quality and format, and
+        // the project's convention is that a replaced photo always gets a NEW
+        // filename (the optimizer caches by URL, so reusing one would keep
+        // serving the old picture). That convention is what makes a long TTL
+        // safe here.
+        minimumCacheTTL: 31536000,
     },
     turbopack: {
         rules: {
@@ -98,6 +126,7 @@ const nextConfig: NextConfig = {
         return [
             { source: "/:path*", headers: securityHeaders },
             ...privatePageHeaders,
+            ...staticAssetHeaders,
         ]
     },
     async redirects() {
