@@ -14,6 +14,14 @@ import LeadModel from "@/models/Lead.model"
 
 const MAX_BODY_BYTES = 16 * 1024
 const PER_IP = { limit: 5, windowMs: 10 * 60 * 1000 }
+// A ceiling across all senders as well as per sender. The per-IP bucket is
+// the right first line of defence, but a distributed flood presents real,
+// distinct addresses, and every accepted lead costs a database write and an
+// email from the owner's SMTP quota — the same quota their sign-in codes come
+// out of. Sized far above any plausible human volume for a one-person
+// portfolio, so a legitimate burst (a post doing the rounds) still gets
+// through while a flood is capped.
+const GLOBAL = { limit: 60, windowMs: 10 * 60 * 1000 }
 
 // GET — admin list (search, filters, sort, paging; ?view=trash for the trash).
 export async function GET(request: Request) {
@@ -43,6 +51,13 @@ export async function POST(request: Request) {
             return response(false, 429, "You've sent several messages already. Please try again a little later.", {
                 retryAfter: limit.retryAfterSeconds,
             }, { headers: { "Retry-After": String(limit.retryAfterSeconds) } })
+        }
+
+        const flood = rateLimit("lead:all", GLOBAL.limit, GLOBAL.windowMs)
+        if (!flood.ok) {
+            return response(false, 429, "We're receiving a lot of messages right now. Please try again shortly.", {
+                retryAfter: flood.retryAfterSeconds,
+            }, { headers: { "Retry-After": String(flood.retryAfterSeconds) } })
         }
 
         const body = await readJsonBody(request, MAX_BODY_BYTES)
