@@ -1,0 +1,32 @@
+version: 2
+
+# The two advisories that reached production (a critical and a high) sat in the
+# lockfile with patches available. Nothing was watching for them.
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    # Patch and minor bumps arrive grouped, so routine maintenance is one PR
+    # rather than fifteen. Majors stay separate: next, react, mongoose and zod
+    # all have breaking changes worth reading about one at a time, and this
+    # project is pinned to specific Next and React versions on purpose.
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      - dependency-name: "next"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-dom"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "mongoose"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly

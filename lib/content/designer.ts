@@ -258,7 +258,7 @@ export const DESIGNER_CONTENT = {
                         tone: "teal",
                         scale: 1.206,
                         unoptimized: true,
-                        image: { src: "/img/projects/flexworx/Warm rust-toned office with MacBook 1 (2).png", alt: "", width: 1770, height: 1005 },
+                        image: { src: "/img/projects/flexworx/highlight-art.webp", alt: "", width: 1770, height: 1005 },
                     },
                 },
             },
@@ -274,11 +274,23 @@ export const DESIGNER_CONTENT = {
                 // presentation), flipped 180° and full-bleed, as the design
                 // has it here; its own wider, more gradual fade never fully
                 // clears on the right.
+                //
+                // The only slide here NOT marked `unoptimized`, and the reason
+                // is the source: it is the case study's 2760×1406 lossless PNG,
+                // 9.0 MB, shared rather than exported again. The case study has
+                // always sent it through the optimizer; this slide did not, so
+                // the home page was serving all 9.0 MB raw — on its own more
+                // than the four PNG slides that were just converted, and more
+                // than the rest of the page's images put together. The reason
+                // the others stay unoptimized (keeping marble and photo grain
+                // out of a second lossy pass) does not apply here either: this
+                // copy is rotated 180°, decorative, `aria-hidden`, and sits
+                // under a gradient that covers its first 30% outright.
                 visual: {
                     kind: "art",
                     fit: "full",
                     fade: 100,
-                    art: { motif: "rings", tone: "amber", rotate: 180, unoptimized: true, image: { src: "/img/projects/tata-tiscon/results-chamber.png", alt: "", width: 2760, height: 1406 } },
+                    art: { motif: "rings", tone: "amber", rotate: 180, image: { src: "/img/projects/tata-tiscon/results-chamber.png", alt: "", width: 2760, height: 1406 } },
                 },
             },
             {
@@ -301,7 +313,7 @@ export const DESIGNER_CONTENT = {
                         scale: 1.145,
                         offsetX: 7.12,
                         unoptimized: true,
-                        image: { src: "/img/projects/urban-guest/Warm rust-toned office with MacBook 1 (3).png", alt: "", width: 1770, height: 1005 },
+                        image: { src: "/img/projects/urban-guest/highlight-art.webp", alt: "", width: 1770, height: 1005 },
                     },
                 },
             },
@@ -323,7 +335,7 @@ export const DESIGNER_CONTENT = {
                         motif: "rings",
                         tone: "blue",
                         unoptimized: true,
-                        image: { src: "/img/projects/gridline-film-festival/ChatGPT Image Sep 14, 2026 at 06_33_11 PM 4.png", alt: "", width: 1770, height: 1005 },
+                        image: { src: "/img/projects/gridline-film-festival/highlight-art.webp", alt: "", width: 1770, height: 1005 },
                     },
                 },
             },
@@ -345,7 +357,7 @@ export const DESIGNER_CONTENT = {
                         motif: "chevron",
                         tone: "amber",
                         unoptimized: true,
-                        image: { src: "/img/projects/emf-tiles/Hero.png", alt: "", width: 1770, height: 1005 },
+                        image: { src: "/img/projects/emf-tiles/highlight-art.webp", alt: "", width: 1770, height: 1005 },
                     },
                 },
             },

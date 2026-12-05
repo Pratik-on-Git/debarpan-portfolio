@@ -80,12 +80,22 @@ export async function POST(request: Request) {
             return response(true, 200, "Message received.", { ticketId: duplicate.ticketId, duplicate: true })
         }
 
-        const lead = await createLead(form, {
+        const result = await createLead(form, {
             source,
             fingerprint,
             ipHash: hashIp(ip),
             userAgent: request.headers.get("user-agent") ?? "",
         })
+
+        // Two requests carrying the same message overlapped and the other one
+        // was written first. The unique index caught what the window check
+        // above could not see yet, so the visitor gets the same answer they
+        // would have got a moment later — their original reference, and no
+        // second alert email for a message the owner already has.
+        if (!result.created) {
+            return response(true, 200, "Message received.", { ticketId: result.ticketId, duplicate: true })
+        }
+        const lead = result.lead
 
         after(async () => {
             const recipients = leadNotificationRecipients()

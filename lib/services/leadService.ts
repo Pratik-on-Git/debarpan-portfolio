@@ -15,6 +15,7 @@ import {
     type LeadSource,
     type LeadStatus,
 } from "@/lib/leadConfig"
+import { LEAD_COLLATED_SORTS, LEAD_NAME_COLLATION, LEAD_SORT_KEYS } from "@/lib/leadIndexes"
 import type { LeadFormValues } from "@/lib/zodSchema"
 import LeadModel, { type Lead } from "@/models/Lead.model"
 
@@ -94,26 +95,62 @@ export async function findRecentDuplicate(fingerprint: string) {
         .lean()
 }
 
+// Which DUPLICATE_WINDOW_MS-wide slice of time a lead was created in. With the
+// fingerprint it forms the unique index LEAD_DUPLICATE_INDEX, which is what
+// makes the duplicate guard a rule rather than a hope: the check above reads
+// and then the insert writes, and between those two steps a second request
+// carrying the same message can pass the same check — a double-click on a slow
+// connection, or a client retry, is enough.
+//
+// A bucket is exactly one window wide, so two leads inside one bucket are
+// always less than one window apart. That is the point: the index can only
+// ever reject a submission that findRecentDuplicate should have caught and
+// missed because two requests overlapped. A real second enquiry weeks later
+// lands in a different bucket and is accepted as a new lead, which is the
+// behaviour this project wants — a portfolio would rather hold two copies of
+// one message than silently swallow a returning client's second approach.
+export function duplicateBucket(at: Date = new Date()) {
+    return Math.floor(at.getTime() / DUPLICATE_WINDOW_MS)
+}
+
 type CreateMeta = { source?: LeadSource; ipHash: string; userAgent: string; fingerprint: string }
 
-export async function createLead(input: LeadFormValues, meta: CreateMeta) {
+// Either the lead that was written, or the ticket of the one that won the race.
+export type CreateLeadResult = { created: true; lead: Lead } | { created: false; ticketId: string }
+
+export async function createLead(input: LeadFormValues, meta: CreateMeta): Promise<CreateLeadResult> {
     const now = new Date()
     // Ticket ids are random; retry the rare collision instead of failing.
     for (let attempt = 0; attempt < 5; attempt += 1) {
         try {
-            return await LeadModel.create({
+            const lead = await LeadModel.create({
                 ...input,
                 ticketId: generateTicketId(LEAD_TICKET_PREFIX),
                 source: meta.source ?? "",
                 status: "new",
                 statusHistory: [{ status: "new", at: now }],
                 fingerprint: meta.fingerprint,
+                duplicateBucket: duplicateBucket(now),
                 ipHash: meta.ipHash,
                 userAgent: meta.userAgent.slice(0, 300),
             })
+            return { created: true, lead: lead as Lead }
         } catch (error) {
             const err = error as { code?: number; keyPattern?: Record<string, unknown> }
-            if (err.code === 11000 && err.keyPattern?.ticketId) continue
+            if (err.code !== 11000) throw error
+            // Two random ticket ids collided: allocate another one.
+            if (err.keyPattern?.ticketId) continue
+            if (err.keyPattern?.fingerprint) {
+                // The other request got there first. Hand back its reference,
+                // which is what the visitor would have been shown had the
+                // window check seen it.
+                const winner = await findRecentDuplicate(meta.fingerprint)
+                if (winner) return { created: false, ticketId: winner.ticketId }
+                // It was created and then permanently deleted in the moment
+                // between: nothing to point at, so let the next attempt write a
+                // new lead rather than failing the visitor.
+                continue
+            }
             throw error
         }
     }
@@ -181,31 +218,46 @@ export function buildLeadQuery(params: Pick<LeadListParams, "view" | "q" | "stat
         })
     }
 
-    const sort: Record<string, SortOrder> =
-        params.sort === "oldest"
-            ? { createdAt: 1, _id: 1 }
-            : params.sort === "name"
-              ? { name: 1, createdAt: -1, _id: -1 }
-              : { createdAt: -1, _id: -1 }
+    // Declared in lib/leadIndexes.ts, beside the indexes that serve them.
+    const sort: Record<string, SortOrder> = LEAD_SORT_KEYS[params.sort]
 
-    return { filter, sort }
+    // Only the "Name A-Z" sort needs a collation, and asking for one anywhere
+    // else is expensive: a collated query cannot take its ordering from a
+    // simple-collation index, so MongoDB adds a blocking in-memory SORT and
+    // reads every matching document before the page limit can apply. This was
+    // on every list query, including the default one the admin table polls
+    // every 60 seconds. Measured with explain("executionStats") on the real
+    // collection — a sort of {createdAt: -1} on {deletedAt: null}:
+    //
+    //   with the collation:     SORT <- FETCH <- IXSCAN(lead_live_recent)
+    //   without the collation:  LIMIT <- FETCH <- IXSCAN(lead_live_recent)
+    //
+    // Dropping it does not change which leads match. Collation affects string
+    // comparison, and the only string predicates here are the search regexes
+    // (MongoDB does not apply collation to $regex at all) and $in sets of
+    // status / inquiryType, whose members are enum values this application
+    // writes itself, never visitor text — so there is no casing for a
+    // case-insensitive comparison to fold. It only ever changed the order.
+    const collation = LEAD_COLLATED_SORTS.includes(params.sort) ? LEAD_NAME_COLLATION : undefined
+
+    return { filter, sort, collation }
 }
 
 export async function listLeads(params: LeadListParams) {
-    const { filter, sort } = buildLeadQuery(params)
+    const { filter, sort, collation } = buildLeadQuery(params)
     const total = await LeadModel.countDocuments(filter)
     const pageCount = Math.max(1, Math.ceil(total / params.size))
     // A deleted last row or a stale bookmark can point past the end: serve the
     // last real page instead of an empty one.
     const page = Math.min(params.page, pageCount)
 
-    const items = await LeadModel.find(filter)
+    const query = LeadModel.find(filter)
         .sort(sort)
         .skip((page - 1) * params.size)
         .limit(params.size)
         .select(LEAD_LIST_FIELDS)
-        .collation({ locale: "en", strength: 2 })
-        .lean()
+    if (collation) query.collation(collation)
+    const items = await query.lean()
 
     return {
         items: items.map((lead) => serializeLead(lead as Lead)),

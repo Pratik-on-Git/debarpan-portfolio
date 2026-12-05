@@ -1,0 +1,74 @@
+name: CI
+
+# Four quality gates already existed and all four passed — and nothing ran
+# them. Any push could break main, and the dependency advisories that reached
+# production (1 critical, 1 high) would have been caught by a scheduled audit
+# long before a human thought to run one.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Advisories appear without anyone touching the repository, so the audit is
+  # also time-based rather than only change-based.
+  schedule:
+    - cron: "0 7 * * 1"
+
+# A newer push to the same branch makes an in-flight run irrelevant.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          # Matches engines.node in package.json. The repo relies on Node's
+          # built-in TypeScript type stripping for scripts and tests, which
+          # needs >= 22.18.
+          node-version: "22.18"
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        # Route types (PageProps, LayoutProps, RouteContext) are generated into
+        # the dist dir, so tsc cannot resolve them on a clean checkout. The
+        # build below regenerates them too, but typecheck runs first to fail
+        # fast on a type error.
+        run: |
+          npx next typegen
+          npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        # NEXT_PUBLIC_SITE_URL is required at BUILD time (see lib/env.ts): it is
+        # inlined into every prerendered page, so a build without it bakes in
+        # the wrong origin. VERCEL_ENV is deliberately NOT set, so the strict
+        # production origin rules do not apply to a CI build.
+        env:
+          NEXT_PUBLIC_SITE_URL: https://ci.invalid
+        run: npx next build
+
+      - name: Audit production dependencies
+        # Scoped to --omit=dev because that is what a deploy installs. The dev
+        # toolchain is audited separately below and does not block.
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Audit dev dependencies (advisory only)
+        continue-on-error: true
+        run: npm audit --audit-level=high

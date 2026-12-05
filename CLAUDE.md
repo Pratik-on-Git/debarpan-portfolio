@@ -146,7 +146,7 @@ Pixel work is checked against the Figma by screenshotting a production build: `N
 - Fields: name, email, inquiry type, optional `company` (≤120, one line; shown on the lead page, alert email and CSV), message; `phone` stays optional in the schema/model.
 - Topics (`INQUIRY_TYPES`, in tag order): Hire Me Full-Time (`hire`), UI/UX design (`uiux`), Visual design (`visual`), Design system (`system`), then Music & features, Booking & shows, Brand collaboration, Something else. `design` ("Design project") is retired from the form (`LEGACY_INQUIRY_TYPES`) but stays valid so stored leads still validate, filter and export.
 - Form UX: draft kept in sessionStorage, `?for=designer|rapper` pre-selects the topic (designer → "Hire Me Full-Time", rapper → music), server field errors mapped inline, reference shown on success.
-- Admin list: URL-synced search/filters/sort/page (server clamps out-of-range pages), per-page selection (dropped when the page or filters change), bulk read/unread/trash/restore/delete forever, CSV export (selected or filtered, ≤5000 rows, formula-injection safe, UTF-8 BOM), 60 s polling + refetch on focus, unread badge in sidebar.
+- Admin list: URL-synced search/filters/sort/page (server clamps out-of-range pages), per-page selection (dropped when the page or filters change), bulk read/unread/trash/restore/delete forever, CSV export (selected or filtered, ≤5000 rows, formula-injection safe, UTF-8 BOM), 60 s polling + refetch on focus, unread badge in sidebar. Sorts and the indexes serving them live together in `lib/leadIndexes.ts` (`LEAD_SORT_KEYS` + `LEAD_INDEXES`) and every sort ends in an `_id` tiebreaker so paging is stable; `tests/lead-indexes.test.ts` fails if a sort is left without a covering index. The case-insensitive collation is applied **only** to the "Name A–Z" sort — on any other sort it costs a blocking in-memory sort of the whole result set, and it never changes which leads match (verified with `explain("executionStats")`). The trash view is the one list query that still sorts in memory, because `deletedAt: {$ne: null}` is a range on the index's leading field.
 - Lead page: auto-marks read, status pipeline (New → Contacted → In discussion → Booked / Closed) with history, private notes (≤4000), unsaved-changes guard, conflict detection, reply/call/WhatsApp (+91 for bare Indian mobiles), trash/restore/purge.
 
 ## Commands
@@ -154,6 +154,7 @@ Pixel work is checked against the Figma by screenshotting a production build: `N
 - `npm run dev` · `npm run build` · `npm run lint` · `npm run typecheck` · `npm test`
 - Build beside a running dev server: `NEXT_DIST_DIR=.next-check npx next build` (PowerShell: `$env:NEXT_DIST_DIR='.next-check'; npm run build`). ESLint/gitignore already ignore `.next-*`.
 - First run: copy `.env.example` → `.env.local` (or `.env`), fill it in, then `npm run admin -- create`.
+- `npm run indexes` reports the lead collection's indexes against `lib/leadIndexes.ts`; `npm run indexes -- sync` creates what's missing and drops what the list no longer declares (Mongoose's `autoIndex` only ever creates). Run it after changing that file.
 
 ## Env vars (see `.env.example`)
 
