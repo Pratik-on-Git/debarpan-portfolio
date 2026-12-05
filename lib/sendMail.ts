@@ -1,5 +1,6 @@
 import "server-only"
 import nodemailer, { type Transporter } from "nodemailer"
+import { log } from "@/lib/logger"
 import { SITE } from "@/lib/site"
 
 // SMTP mail (same approach as EnergyFlow's lib/sendMail.js): one lazily
@@ -70,7 +71,7 @@ export async function sendMail(subject: string, to: string | string[], html: str
         return { success: true, message: "Sent." }
     } catch (error) {
         const message = (error as Error)?.message || "Unknown mail error."
-        console.error("[mail] send failed:", message)
+        log.error("mail.send_failed", { recipients: Array.isArray(to) ? to.length : 1 }, error)
         return { success: false, message }
     }
 }

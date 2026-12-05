@@ -1,6 +1,7 @@
 import { configuredAdminEmail } from "@/lib/authentication"
 import { connectDB } from "@/lib/databaseConnection"
 import { catchError, readJsonBody, response, validationError } from "@/lib/helperFunction"
+import { log } from "@/lib/logger"
 import { rateLimit } from "@/lib/rateLimit"
 import { clientIp, isSameOrigin } from "@/lib/request"
 import { CHALLENGE_TTL_SECONDS } from "@/lib/session"
@@ -29,7 +30,7 @@ export async function POST(request: Request) {
 
         const allowedEmail = configuredAdminEmail()
         if (!allowedEmail) {
-            console.error("[auth] ADMIN_EMAIL is not set — admin sign-in is disabled.")
+            log.error("auth.admin_email_unset")
             return response(false, 503, "Admin sign-in isn't configured yet.")
         }
 
@@ -64,7 +65,7 @@ export async function POST(request: Request) {
                         { _id: admin._id },
                         { $set: { failedLoginCount: 0, lockedUntil: new Date(Date.now() + AUTH_POLICY.lockMinutes * 60_000) } }
                     )
-                    console.warn(`[auth] admin locked for ${AUTH_POLICY.lockMinutes} min after repeated failures`)
+                    log.warn("auth.admin_locked", { lockMinutes: AUTH_POLICY.lockMinutes, threshold: AUTH_POLICY.maxFailedLogins })
                 }
             }
             return response(false, 401, "Incorrect email or password.")

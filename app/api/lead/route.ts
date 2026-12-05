@@ -4,6 +4,7 @@ import { connectDB } from "@/lib/databaseConnection"
 import { generateTicketId } from "@/lib/generateTicketId"
 import { catchError, readJsonBody, response, validationError } from "@/lib/helperFunction"
 import { LEAD_TICKET_PREFIX, MIN_FILL_MS } from "@/lib/leadConfig"
+import { log } from "@/lib/logger"
 import { rateLimit } from "@/lib/rateLimit"
 import { clientIp, hashIp, isSameOrigin } from "@/lib/request"
 import { leadNotificationRecipients, sendMail } from "@/lib/sendMail"
@@ -14,6 +15,14 @@ import LeadModel from "@/models/Lead.model"
 
 const MAX_BODY_BYTES = 16 * 1024
 const PER_IP = { limit: 5, windowMs: 10 * 60 * 1000 }
+// A ceiling across all senders as well as per sender. The per-IP bucket is
+// the right first line of defence, but a distributed flood presents real,
+// distinct addresses, and every accepted lead costs a database write and an
+// email from the owner's SMTP quota — the same quota their sign-in codes come
+// out of. Sized far above any plausible human volume for a one-person
+// portfolio, so a legitimate burst (a post doing the rounds) still gets
+// through while a flood is capped.
+const GLOBAL = { limit: 60, windowMs: 10 * 60 * 1000 }
 
 // GET — admin list (search, filters, sort, paging; ?view=trash for the trash).
 export async function GET(request: Request) {
@@ -43,6 +52,13 @@ export async function POST(request: Request) {
             return response(false, 429, "You've sent several messages already. Please try again a little later.", {
                 retryAfter: limit.retryAfterSeconds,
             }, { headers: { "Retry-After": String(limit.retryAfterSeconds) } })
+        }
+
+        const flood = rateLimit("lead:all", GLOBAL.limit, GLOBAL.windowMs)
+        if (!flood.ok) {
+            return response(false, 429, "We're receiving a lot of messages right now. Please try again shortly.", {
+                retryAfter: flood.retryAfterSeconds,
+            }, { headers: { "Retry-After": String(flood.retryAfterSeconds) } })
         }
 
         const body = await readJsonBody(request, MAX_BODY_BYTES)
@@ -90,7 +106,7 @@ export async function POST(request: Request) {
             await LeadModel.updateOne(
                 { _id: lead._id },
                 { $set: result.success ? { notifiedAt: new Date(), notifyError: "" } : { notifyError: result.message.slice(0, 300) } }
-            ).catch((error) => console.error("[lead] notify status not saved", error?.message))
+            ).catch((error) => log.error("lead.notify_status_not_saved", { ticketId: lead.ticketId }, error))
         })
 
         return response(true, 201, "Message received.", { ticketId: lead.ticketId })
