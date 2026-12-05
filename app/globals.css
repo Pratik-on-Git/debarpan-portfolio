@@ -180,14 +180,12 @@
   --pf-type-hello: linear-gradient(97.65deg, #667cff 1.79%, #b5bffc 64.46%);
 
   /* First-visit loader (components/Application/Website/Preloader): its
-     curtain, the hairlines between the columns, the shadow each column's
-     leading edge casts on the page as it drops, and the light that grows
-     behind the name as the page loads. The curtain is the page's own canvas
-     and the hairlines the site's hairline, as pointers, so both follow the
-     theme from the one place they are defined; only the shade and the glow
-     are re-mixed per theme. */
+     curtain, the shadow each column's leading edge casts on the page as it
+     drops, and the light that grows behind the name as the page loads. The
+     curtain is the page's own canvas, as a pointer, so it follows the theme
+     from the one place it is defined; only the shade and the glow are
+     re-mixed per theme. */
   --pf-loader: var(--pf-canvas);
-  --pf-loader-line: var(--pf-line);
   --pf-loader-shade: rgba(0, 0, 0, 0.6);
   --pf-loader-glow: rgba(74, 72, 194, 0.22);
 }
@@ -1637,6 +1635,7 @@ html[data-pf-preload] .pf-loader,
   position: absolute;
   inset: 0;
   overflow: hidden;
+  contain: layout paint;
   background-color: var(--pf-loader);
 }
 /* Each column's copy of the whole screen, shifted back by its own offset. */
@@ -1648,20 +1647,6 @@ html[data-pf-preload] .pf-loader,
   height: 100cqh;
 }
 
-/* The hairline between columns draws down on load, like a grid being laid
-   out, and fades as they part. Drawn on the column's left edge, above its
-   own curtain. */
-.pf-loader-col + .pf-loader-col::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 1px;
-  background-color: var(--pf-loader-line);
-  transform-origin: top;
-  animation: pf-loader-draw-y 1.3s var(--ease-pf) calc(var(--col) * 90ms) both;
-}
 /* The shadow the leading edge casts on the page it uncovers. */
 .pf-loader-col::before {
   content: "";
@@ -1703,7 +1688,7 @@ html[data-pf-preload] .pf-loader,
   display: inline-flex;
   align-items: center;
   gap: 0.6em;
-  animation: pf-loader-rise 1s var(--ease-pf) calc(420ms + var(--k, 0) * 70ms) both;
+  animation: pf-loader-rise 1.2s var(--ease-pf) calc(420ms + var(--k, 0) * 70ms) both;
 }
 
 /* The name: Geist Semibold in caps, one compact line at the centre of the
@@ -1728,11 +1713,11 @@ html[data-pf-preload] .pf-loader,
 .pf-loader-glyph {
   display: inline-block;
   transform-origin: 0% 100%;
-  animation: pf-loader-glyph 1.1s var(--ease-pf) calc(160ms + var(--i, 0) * 52ms) both;
+  animation: pf-loader-glyph 1.3s var(--ease-pf) calc(180ms + var(--i, 0) * 55ms) both;
 }
 
-/* The counter: an odometer, one wheel a digit, each rolling to the digit
-   the progress writes into --pf-d0…2 on the loader. */
+/* The counter: a plain figure the loader counts up, in tabular figures so
+   the digits never shift sideways as they change. */
 .pf-loader-count {
   font-size: clamp(2rem, 4.2cqw, 3.75rem);
   font-weight: 300;
@@ -1743,21 +1728,6 @@ html[data-pf-preload] .pf-loader,
 .pf-loader-count .pf-loader-rise {
   gap: 0;
   align-items: flex-start;
-}
-.pf-loader-digit {
-  display: inline-block;
-  height: 1em;
-  overflow: clip;
-}
-.pf-loader-digit > span {
-  display: flex;
-  flex-direction: column;
-  transform: translate3d(0, calc(var(--d, 0) * -1em), 0);
-  transition: transform 0.55s var(--ease-pf);
-}
-.pf-loader-digit > span > span {
-  height: 1em;
-  line-height: 1;
 }
 .pf-loader-percent {
   margin-left: 0.08em;
@@ -1770,28 +1740,29 @@ html[data-pf-preload] .pf-loader,
 /* ready: before any column moves, the screen empties. The name fades out
    letter by letter, left to right, each one going soft as it goes (the
    rise played backwards: out of focus, not out of frame), while the light
-   behind it dims and the counter slips up out of its mask. 0.5s + 30ms a
-   letter — READY_MS in Preloader.tsx waits for the last one. */
+   behind it dims and the counter slips up out of its mask. An in-out curve,
+   so each letter eases away instead of snapping off. 0.6s + 32ms a letter —
+   READY_MS in Preloader.tsx waits for the last one. */
 .pf-loader:is([data-phase="ready"], [data-phase="exit"]) .pf-loader-glyph {
-  animation: pf-loader-glyph-out 0.5s cubic-bezier(0.4, 0, 0.2, 1) calc(var(--i, 0) * 30ms) forwards;
+  animation: pf-loader-glyph-out 0.6s cubic-bezier(0.65, 0, 0.35, 1) calc(var(--i, 0) * 32ms) forwards;
 }
 .pf-loader:is([data-phase="ready"], [data-phase="exit"]) .pf-loader-glow {
   opacity: 0;
-  transition: opacity 0.6s var(--ease-pf);
+  transition: opacity 0.9s cubic-bezier(0.65, 0, 0.35, 1);
 }
 .pf-loader:is([data-phase="ready"], [data-phase="exit"]) .pf-loader-rise {
-  animation: pf-loader-leave 0.55s cubic-bezier(0.7, 0, 0.84, 0) calc(var(--k, 0) * 35ms) forwards;
+  animation: pf-loader-leave 0.7s cubic-bezier(0.65, 0, 0.35, 1) calc(var(--k, 0) * 35ms) forwards;
 }
 
 /* exit: the empty columns drop, left first, on an in-out curve (a curtain
-   has weight: it gathers, falls, then eases away). 1.25s + 90ms a column —
+   has weight: it gathers, falls, then eases away). 1.4s + 70ms a column —
    EXIT_MS in Preloader.tsx. 125% so the cast shadow above each edge clears
    the viewport too. */
 .pf-loader-col {
-  transition: transform 1.25s cubic-bezier(0.76, 0, 0.24, 1) calc(var(--col) * 90ms);
+  transition: transform 1.4s cubic-bezier(0.83, 0, 0.17, 1) calc(var(--col) * 70ms);
 }
 .pf-loader-col::before {
-  transition: opacity 0.5s var(--ease-pf) calc(var(--col) * 90ms);
+  transition: opacity 0.6s var(--ease-pf) calc(var(--col) * 70ms);
 }
 .pf-loader[data-phase="exit"] .pf-loader-col {
   transform: translate3d(0, 125%, 0);
@@ -1799,24 +1770,23 @@ html[data-pf-preload] .pf-loader,
 .pf-loader[data-phase="exit"] .pf-loader-col::before {
   opacity: 1;
 }
-.pf-loader[data-phase="exit"] .pf-loader-col + .pf-loader-col::after {
-  animation: pf-loader-fade-out 0.5s ease-out forwards;
-}
 
 @keyframes pf-loader-glyph {
   from {
-    transform: translate3d(0, 115%, 0) rotate(8deg);
-    filter: blur(10px);
+    opacity: 0;
+    transform: translate3d(0, 110%, 0) rotate(4deg);
+    filter: blur(8px);
   }
-  60% {
+  55% {
+    opacity: 1;
     filter: blur(0px);
   }
 }
 @keyframes pf-loader-glyph-out {
   to {
     opacity: 0;
-    transform: translate3d(0, -0.08em, 0);
-    filter: blur(8px);
+    transform: translate3d(0, -0.12em, 0);
+    filter: blur(6px);
   }
 }
 @keyframes pf-loader-rise {
@@ -1827,16 +1797,6 @@ html[data-pf-preload] .pf-loader,
 @keyframes pf-loader-leave {
   to {
     transform: translate3d(0, -110%, 0);
-  }
-}
-@keyframes pf-loader-draw-y {
-  from {
-    transform: scaleY(0);
-  }
-}
-@keyframes pf-loader-fade-out {
-  to {
-    opacity: 0;
   }
 }
 

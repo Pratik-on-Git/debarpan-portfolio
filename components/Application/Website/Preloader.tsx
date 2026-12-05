@@ -10,11 +10,10 @@ import { SITE } from "@/lib/site"
 // first-paint motion (the hero's rack focus, the headline's line rise) plays
 // as it is uncovered. When it plays at all is lib/preloader.ts's call.
 //
-//   load   (first paint, CSS only — no wait for JS) hairlines draw down
-//          between the columns, the name's letters rise and rack into focus
-//          one after another, the counter rises. Once hydrated, the
-//          counter (and the light behind the name) follow real progress:
-//          fonts, the images on screen, window load.
+//   load   (first paint, CSS only — no wait for JS) the name's letters rise
+//          and rack into focus one after another, the counter rises. Once
+//          hydrated, the counter (and the light behind the name) follow
+//          real progress: fonts, the images on screen, window load.
 //   ready  the screen empties before anything moves: the name fades out
 //          letter by letter, left to right, going soft as it goes; the
 //          light dims and the counter slips up out of its mask.
@@ -24,8 +23,7 @@ import { SITE } from "@/lib/site"
 //   done   unmounted.
 //
 // Each column clips its own full-viewport copy of the face, offset by its
-// position, so the four read as one seamless screen with the hairlines laid
-// over it. Only CSS variables change per frame (progress, counter digits);
+// position, so the four read as one seamless screen until they part. Only CSS variables change per frame (progress, counter digits);
 // the four copies follow them for free.
 //
 // Progress is honest but never rushed: it can't get ahead of what has
@@ -40,19 +38,27 @@ import { SITE } from "@/lib/site"
 type Phase = "load" | "ready" | "exit" | "done"
 
 const COLUMNS = [0, 1, 2, 3] as const
-const DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
 
-// Timeline, in ms. Keep EXIT_MS in step with the column transition in
-// app/globals.css ("Preloader"): 1.25s + 90ms a column.
+// Timeline, in ms. Keep the fade and drop in step with app/globals.css
+// ("Preloader"): the name fades over 0.6s + 32ms a letter, a column drops
+// over 1.4s + 70ms a column.
 const MIN_MS = 2100
 const MAX_MS = 4500
-// The name's fade-out: 0.5s + 30ms a letter (globals.css), then a breath.
-const READY_MS = 500 + (SITE.name.replace(/\s+/g, "").length - 1) * 30 + 120
+// 100% holds for a beat before anything leaves, so it reads as arrived.
+const HOLD_MS = 280
+const READY_MS = 600 + (SITE.name.replace(/\s+/g, "").length - 1) * 32 + 140
 const RELEASE_MS = 90
-const EXIT_MS = 1250 + (COLUMNS.length - 1) * 90 + 80
+const EXIT_MS = 1400 + (COLUMNS.length - 1) * 70 + 80
+// How quickly the shown progress catches up with the real one: the time
+// constant of an exponential approach, so it glides the same at 60Hz and
+// 120Hz instead of a fixed share per frame.
+const CHASE_MS = 140
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value))
-const easeOut = (t: number) => 1 - (1 - t) ** 3
+// The floor's pace: an S-curve, so the count starts gently, runs through the
+// middle with the letters and settles into 100 instead of racing to 80 and
+// crawling the rest of the way.
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2)
 
 const vars = (entries: Record<string, string | number>) => entries as CSSProperties
 
@@ -90,15 +96,8 @@ function Face() {
             <div className="absolute right-6 bottom-6 sm:right-[50px] sm:bottom-9">
                 <span className="pf-loader-mask pf-loader-count font-mono text-pf-cream">
                     <span className="pf-loader-rise" style={vars({ "--k": 2 })}>
-                        {["--pf-d0", "--pf-d1", "--pf-d2"].map((digit) => (
-                            <span key={digit} className="pf-loader-digit" style={vars({ "--d": `var(${digit}, 0)` })}>
-                                <span>
-                                    {DIGITS.map((d) => (
-                                        <span key={d}>{d}</span>
-                                    ))}
-                                </span>
-                            </span>
-                        ))}
+                        {/* Written by the loader each frame (all four copies). */}
+                        <span className="pf-loader-number">000</span>
                         <span className="pf-loader-percent">%</span>
                     </span>
                 </span>
@@ -168,22 +167,26 @@ export default function Preloader() {
             }
         }
 
+        // A plain figure, counted, not rolled: wheels chasing a value that
+        // changes every frame are caught half-turned in any still frame.
+        const numbers = Array.from(root.querySelectorAll<HTMLElement>(".pf-loader-number"))
         let shown = 0
+        let last = performance.now()
         let lastPercent = -1
         const write = (value: number) => {
             root.style.setProperty("--pf-load", value.toFixed(4))
             const percent = Math.floor(value * 100 + 1e-6)
             if (percent === lastPercent) return
             lastPercent = percent
-            root.style.setProperty("--pf-d0", String(Math.floor(percent / 100)))
-            root.style.setProperty("--pf-d1", String(Math.floor(percent / 10) % 10))
-            root.style.setProperty("--pf-d2", String(percent % 10))
+            const text = String(percent).padStart(3, "0")
+            for (const number of numbers) number.textContent = text
         }
 
         // The page is still fully covered at both calls: once as the name
         // starts to fade, and again just before the first column moves, in
         // case anything late (a font swap, an image) shifted the layout.
-        const finish = () => {
+        const finish = () => timers.push(window.setTimeout(fade, HOLD_MS))
+        const fade = () => {
             settleScroll()
             setPhase("ready")
             timers.push(
@@ -204,10 +207,12 @@ export default function Preloader() {
         const tick = () => {
             const now = performance.now()
             const real = now > MAX_MS ? 1 : 0.2 * fonts + 0.55 * (images.length ? settled / images.length : 1) + 0.25 * loaded
-            const floor = easeOut(clamp01((now - 300) / (MIN_MS - 300)))
+            const floor = easeInOut(clamp01((now - 200) / (MIN_MS - 200)))
             const goal = Math.min(real, floor)
-            shown += (goal - shown) * 0.14
-            if (goal - shown < 0.0015) shown = goal
+            const step = 1 - Math.exp(-(now - last) / CHASE_MS)
+            last = now
+            shown += (goal - shown) * step
+            if (goal - shown < 0.002) shown = goal
             write(shown)
             if (shown >= 1) return finish()
             frame = requestAnimationFrame(tick)
