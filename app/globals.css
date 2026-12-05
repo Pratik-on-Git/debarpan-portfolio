@@ -178,6 +178,15 @@
   --pf-type-results-blue: linear-gradient(90deg, #ffffff 0%, #6088ff 52.11%, #ffffff 100%);
   --pf-type-figure: linear-gradient(97.57deg, #667cff 1.77%, #b5bffc 52.38%);
   --pf-type-hello: linear-gradient(97.65deg, #667cff 1.79%, #b5bffc 64.46%);
+
+  /* First-visit loader (components/Application/Website/Preloader): its
+     curtain, the hairlines between the columns, the shadow each column's
+     leading edge casts on the page as it drops, and the light that grows
+     behind the name as the page loads. */
+  --pf-loader: #141414;
+  --pf-loader-line: rgba(255, 252, 225, 0.07);
+  --pf-loader-shade: rgba(0, 0, 0, 0.6);
+  --pf-loader-glow: rgba(74, 72, 194, 0.22);
 }
 
 [data-pf-theme="light"] {
@@ -251,6 +260,11 @@
   --pf-type-results-blue: linear-gradient(90deg, #1d1d1f 0%, #3560e0 52.11%, #1d1d1f 100%);
   --pf-type-figure: linear-gradient(97.57deg, #4f5fe8 1.77%, #8b93e8 52.38%);
   --pf-type-hello: linear-gradient(97.65deg, #3f44c9 1.79%, #7f87e2 64.46%);
+
+  --pf-loader: #e4e4e8;
+  --pf-loader-line: rgba(29, 29, 31, 0.09);
+  --pf-loader-shade: rgba(29, 29, 31, 0.07);
+  --pf-loader-glow: rgba(102, 124, 255, 0.2);
 }
 
 :root {
@@ -1552,6 +1566,277 @@ html[data-pf-switching] [data-site="portfolio"] *::after {
     color 300ms var(--ease-pf),
     fill 300ms var(--ease-pf),
     outline-color 300ms var(--ease-pf) !important;
+}
+
+/* ── Preloader ───────────────────────────────────────────────────────
+   The first-visit loader (components/Application/Website/Preloader.tsx;
+   when it plays: lib/preloader.ts). Everything here is keyed off two
+   things: `html[data-pf-preload]`, set by the inline script before the
+   first paint and removed the moment the curtain starts to open, and the
+   loader's own `data-phase` (load → ready → exit).
+
+   While the attribute is on, the page is held: its first-paint keyframes
+   (data-intro, the hero lights, the device sheen) are paused at their start
+   so they play as the curtain uncovers them, and page scroll is locked —
+   with the scrollbar's gutter kept, so nothing shifts sideways when it
+   unlocks. LenisProvider's ScrollLockSync stops Lenis from the same rule. */
+html[data-pf-preload] {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+  /* The kept gutter is painted with the root's background: the curtain's. */
+  background-color: var(--pf-loader);
+}
+html[data-pf-preload] [data-site="portfolio"] > :not(.pf-loader),
+html[data-pf-preload] [data-site="portfolio"] > :not(.pf-loader) *,
+html[data-pf-preload] [data-site="portfolio"] > :not(.pf-loader) *::before,
+html[data-pf-preload] [data-site="portfolio"] > :not(.pf-loader) *::after {
+  animation-play-state: paused !important;
+}
+
+/* Hidden unless it is playing: a reload, a later visit, no JS or reduced
+   motion never see it. It stays up through ready/exit on its own phase,
+   after the page has been handed back. */
+.pf-loader {
+  display: none;
+}
+html[data-pf-preload] .pf-loader,
+.pf-loader[data-phase="ready"],
+.pf-loader[data-phase="exit"] {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  /* cqw/cqh below are the viewport the curtain covers (minus the kept
+     scrollbar gutter), which 100vw would not be. */
+  container-type: size;
+  touch-action: none;
+  overscroll-behavior: none;
+  color: var(--pf-cream);
+  -webkit-user-select: none;
+  user-select: none;
+}
+.pf-loader[data-phase="exit"] {
+  pointer-events: none;
+}
+
+/* Four columns; 1px of overlap so subpixel edges never let the page show
+   through a seam. */
+.pf-loader-col {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--col) * 25cqw);
+  width: calc(25cqw + 1px);
+  will-change: transform;
+}
+.pf-loader-col:last-child {
+  width: 25cqw;
+}
+.pf-loader-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: var(--pf-loader);
+}
+/* Each column's copy of the whole screen, shifted back by its own offset. */
+.pf-loader-face {
+  position: absolute;
+  top: 0;
+  left: calc(var(--col) * -25cqw);
+  width: 100cqw;
+  height: 100cqh;
+}
+
+/* The hairline between columns draws down on load, like a grid being laid
+   out, and fades as they part. Drawn on the column's left edge, above its
+   own curtain. */
+.pf-loader-col + .pf-loader-col::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background-color: var(--pf-loader-line);
+  transform-origin: top;
+  animation: pf-loader-draw-y 1.3s var(--ease-pf) calc(var(--col) * 90ms) both;
+}
+/* The shadow the leading edge casts on the page it uncovers. */
+.pf-loader-col::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 100%;
+  height: 16cqh;
+  pointer-events: none;
+  background-image: linear-gradient(to top, var(--pf-loader-shade), transparent);
+  opacity: 0;
+}
+
+/* Grain dithers the flat curtain like the hero's band; the glow behind the
+   name grows with progress — the room lights up as the page arrives. */
+.pf-loader-grain,
+.pf-loader-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pf-loader-grain {
+  opacity: var(--pf-grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+.pf-loader-glow {
+  background-image: radial-gradient(30% 24% at 50% 50%, var(--pf-loader-glow), transparent 72%);
+  opacity: var(--pf-load, 0);
+}
+
+/* The counter rises out of a mask. */
+.pf-loader-mask {
+  display: inline-flex;
+  overflow: clip;
+  padding-block: 0.12em;
+  margin-block: -0.12em;
+}
+.pf-loader-rise {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  animation: pf-loader-rise 1s var(--ease-pf) calc(420ms + var(--k, 0) * 70ms) both;
+}
+
+/* The name: Geist Semibold in caps, one compact line at the centre of the
+   screen. Each word is a mask; each letter rises out of it from a slight
+   tilt and racks into focus, the site's rack-focus motion at the scale of a
+   glyph. */
+.pf-loader-name {
+  display: flex;
+  gap: 0.24em;
+  font-size: clamp(2rem, 4.4cqw, 4rem);
+  font-weight: 600;
+  line-height: 0.86;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+.pf-loader-word {
+  display: inline-flex;
+  overflow: clip;
+  padding: 0.08em 0.04em 0.1em;
+  margin: -0.08em -0.04em -0.1em;
+}
+.pf-loader-glyph {
+  display: inline-block;
+  transform-origin: 0% 100%;
+  animation: pf-loader-glyph 1.1s var(--ease-pf) calc(160ms + var(--i, 0) * 52ms) both;
+}
+
+/* The counter: an odometer, one wheel a digit, each rolling to the digit
+   the progress writes into --pf-d0…2 on the loader. */
+.pf-loader-count {
+  font-size: clamp(2rem, 4.2cqw, 3.75rem);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+.pf-loader-count .pf-loader-rise {
+  gap: 0;
+  align-items: flex-start;
+}
+.pf-loader-digit {
+  display: inline-block;
+  height: 1em;
+  overflow: clip;
+}
+.pf-loader-digit > span {
+  display: flex;
+  flex-direction: column;
+  transform: translate3d(0, calc(var(--d, 0) * -1em), 0);
+  transition: transform 0.55s var(--ease-pf);
+}
+.pf-loader-digit > span > span {
+  height: 1em;
+  line-height: 1;
+}
+.pf-loader-percent {
+  margin-left: 0.08em;
+  font-size: 0.34em;
+  line-height: 1.3;
+  letter-spacing: 0;
+  color: var(--pf-muted);
+}
+
+/* ready: before any column moves, the screen empties. The name fades out
+   letter by letter, left to right, each one going soft as it goes (the
+   rise played backwards: out of focus, not out of frame), while the light
+   behind it dims and the counter slips up out of its mask. 0.5s + 30ms a
+   letter — READY_MS in Preloader.tsx waits for the last one. */
+.pf-loader:is([data-phase="ready"], [data-phase="exit"]) .pf-loader-glyph {
+  animation: pf-loader-glyph-out 0.5s cubic-bezier(0.4, 0, 0.2, 1) calc(var(--i, 0) * 30ms) forwards;
+}
+.pf-loader:is([data-phase="ready"], [data-phase="exit"]) .pf-loader-glow {
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-pf);
+}
+.pf-loader:is([data-phase="ready"], [data-phase="exit"]) .pf-loader-rise {
+  animation: pf-loader-leave 0.55s cubic-bezier(0.7, 0, 0.84, 0) calc(var(--k, 0) * 35ms) forwards;
+}
+
+/* exit: the empty columns drop, left first, on an in-out curve (a curtain
+   has weight: it gathers, falls, then eases away). 1.25s + 90ms a column —
+   EXIT_MS in Preloader.tsx. 125% so the cast shadow above each edge clears
+   the viewport too. */
+.pf-loader-col {
+  transition: transform 1.25s cubic-bezier(0.76, 0, 0.24, 1) calc(var(--col) * 90ms);
+}
+.pf-loader-col::before {
+  transition: opacity 0.5s var(--ease-pf) calc(var(--col) * 90ms);
+}
+.pf-loader[data-phase="exit"] .pf-loader-col {
+  transform: translate3d(0, 125%, 0);
+}
+.pf-loader[data-phase="exit"] .pf-loader-col::before {
+  opacity: 1;
+}
+.pf-loader[data-phase="exit"] .pf-loader-col + .pf-loader-col::after {
+  animation: pf-loader-fade-out 0.5s ease-out forwards;
+}
+
+@keyframes pf-loader-glyph {
+  from {
+    transform: translate3d(0, 115%, 0) rotate(8deg);
+    filter: blur(10px);
+  }
+  60% {
+    filter: blur(0px);
+  }
+}
+@keyframes pf-loader-glyph-out {
+  to {
+    opacity: 0;
+    transform: translate3d(0, -0.08em, 0);
+    filter: blur(8px);
+  }
+}
+@keyframes pf-loader-rise {
+  from {
+    transform: translate3d(0, 110%, 0);
+  }
+}
+@keyframes pf-loader-leave {
+  to {
+    transform: translate3d(0, -110%, 0);
+  }
+}
+@keyframes pf-loader-draw-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes pf-loader-fade-out {
+  to {
+    opacity: 0;
+  }
 }
 
 /* ── Lenis (smooth scroll) ───────────────────────────────────────────

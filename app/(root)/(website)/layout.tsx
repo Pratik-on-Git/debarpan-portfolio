@@ -2,6 +2,7 @@ import type { Viewport } from "next"
 import FocusController from "@/components/Application/Website/FocusController"
 import Footer from "@/components/Application/Website/Footer"
 import Header from "@/components/Application/Website/Header"
+import Preloader from "@/components/Application/Website/Preloader"
 import RevealController from "@/components/Application/Website/RevealController"
 
 export const viewport: Viewport = {
@@ -26,6 +27,9 @@ export const viewport: Viewport = {
 export default function WebsiteLayout({ children }: LayoutProps<"/">) {
     return (
         <div data-site="portfolio" className="flex flex-1 flex-col bg-pf-canvas text-pf-ink">
+            {/* First-visit loader (lib/preloader.ts decides; hidden otherwise).
+                First, so its markup is in the very first bytes of the page. */}
+            <Preloader />
             <Header />
             <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
                 {children}

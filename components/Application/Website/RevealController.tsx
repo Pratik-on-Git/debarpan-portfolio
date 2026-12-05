@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect } from "react"
+import { isPreloading, whenPreloadEnds } from "@/lib/preloader"
 
 // Reveals `[data-reveal]` elements as they scroll into view by adding
 // `data-revealed` (the CSS in app/globals.css does the animating). Once per
@@ -26,6 +27,10 @@ import { useEffect } from "react"
 // once a frame, which is invisible: hydration follows within a few frames.
 // If React's internal key ever changes, the fallback still reveals it after
 // HYDRATION_WAIT_MS rather than leaving content hidden.
+//
+// First visit: while the loader covers the page (lib/preloader.ts), what is
+// already in view would reveal unseen behind the curtain. Those reveals are
+// held and run together the moment it starts to open.
 const SELECTOR = "[data-reveal]:not([data-revealed])"
 const HYDRATION_WAIT_MS = 1500
 
@@ -43,10 +48,16 @@ export default function RevealController() {
         const waiting = new Map<Element, number>()
         let scanFrame = 0
         let waitFrame = 0
+        const held = new Set<Element>()
 
         const reveal = (element: Element) => {
-            element.setAttribute("data-revealed", "")
+            if (isPreloading()) held.add(element)
+            else element.setAttribute("data-revealed", "")
         }
+        const releaseHeld = whenPreloadEnds(() => {
+            for (const element of held) if (element.isConnected) element.setAttribute("data-revealed", "")
+            held.clear()
+        })
 
         const checkWaiting = () => {
             waitFrame = 0
@@ -100,6 +111,8 @@ export default function RevealController() {
             mo.disconnect()
             io.disconnect()
             waiting.clear()
+            releaseHeld()
+            held.clear()
         }
     }, [])
 

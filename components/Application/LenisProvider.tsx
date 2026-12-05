@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import { ReactLenis, useLenis } from "lenis/react"
 import type Lenis from "lenis"
 import type { LenisOptions } from "lenis"
+import { PRELOAD_ATTR } from "@/lib/preloader"
 
 // Global smooth scrolling (Lenis 1.3, https://lenis.dev). One instance on the
 // <html> scroller (`root`), shared via useLenis(); the page itself still
@@ -76,9 +77,10 @@ function ScrollLockSync() {
             else if (!locked && lenis.isStopped) lenis.start() // start() re-reads the real scroll position
         }
         const observer = new MutationObserver(sync)
-        // <html>: only style + Base UI's marker (Lenis rewrites html's class on
-        // every scroll frame, which must not trigger style reads).
-        observer.observe(document.documentElement, { attributes: true, attributeFilter: ["style", "data-base-ui-scroll-locked"] })
+        // <html>: only style, Base UI's marker and the first-visit loader's
+        // (it locks the page from CSS, see lib/preloader.ts). Lenis rewrites
+        // html's class on every scroll frame, which must not trigger style reads.
+        observer.observe(document.documentElement, { attributes: true, attributeFilter: ["style", "data-base-ui-scroll-locked", PRELOAD_ATTR] })
         // <body>: any attribute (other libraries lock via class/data-* + CSS).
         observer.observe(document.body, { attributes: true })
         sync()

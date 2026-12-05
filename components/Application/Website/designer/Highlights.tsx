@@ -71,7 +71,10 @@ export default function Highlights() {
 
     const onPointerDown = (event: PointerEvent) => {
         if (!many || (event.pointerType === "mouse" && event.button !== 0)) return
-        event.currentTarget.setPointerCapture(event.pointerId)
+        // Capture is deliberately NOT taken here: a captured pointer retargets
+        // the click to the track, so "View Project" (a descendant) never saw
+        // it. It is taken in onPointerMove, once the gesture is a real swipe.
+        draggedRef.current = false
         setDrag({ x: event.clientX, y: event.clientY, dx: 0, axis: null })
     }
     const onPointerMove = (event: PointerEvent) => {
@@ -84,6 +87,7 @@ export default function Highlights() {
         let axis = drag.axis
         if (!axis && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) axis = Math.abs(dx) > Math.abs(dy) * 1.5 ? "x" : "y"
         if (axis === "x") {
+            if (!event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.setPointerCapture(event.pointerId)
             event.preventDefault()
             draggedRef.current = true
         }

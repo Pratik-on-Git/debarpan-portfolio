@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
 import LenisProvider from "@/components/Application/LenisProvider"
 import { Toaster } from "@/components/ui/sonner"
+import { PRELOAD_SCRIPT } from "@/lib/preloader"
 import { SITE } from "@/lib/site"
 import { cn } from "@/lib/utils"
 import "./globals.css"
@@ -59,6 +60,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
             <head>
                 <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+                {/* Decides whether the first-visit loader plays, before the
+                    first paint — after the theme, which it is drawn in. */}
+                <script dangerouslySetInnerHTML={{ __html: PRELOAD_SCRIPT }} />
             </head>
             {/* min-h-svh, not min-h-full: Lenis sets html { height: auto }. */}
             <body className="flex min-h-svh flex-col bg-background font-sans text-foreground">
