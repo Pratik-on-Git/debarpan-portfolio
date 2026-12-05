@@ -154,7 +154,7 @@ Pixel work is checked against the Figma by screenshotting a production build: `N
 - `npm run dev` · `npm run build` · `npm run lint` · `npm run typecheck` · `npm test`
 - Build beside a running dev server: `NEXT_DIST_DIR=.next-check npx next build` (PowerShell: `$env:NEXT_DIST_DIR='.next-check'; npm run build`). ESLint/gitignore already ignore `.next-*`.
 - First run: copy `.env.example` → `.env.local` (or `.env`), fill it in, then `npm run admin -- create`.
-- `npm run indexes` reports the lead collection's indexes against `lib/leadIndexes.ts`; `npm run indexes -- sync` creates what's missing and drops what the list no longer declares (Mongoose's `autoIndex` only ever creates). Run it after changing that file.
+- `npm run indexes` reports the lead collection's indexes against `lib/leadIndexes.ts`; `npm run indexes -- sync` creates what's missing and drops what the list no longer declares (Mongoose's `autoIndex` only ever creates). Run it after changing that file. **`sync` is a required deploy step, not a convenience**, because the contact form's duplicate guard is the unique index `lead_fingerprint_bucket_unique` and `autoIndex` cannot be trusted with it: a unique build that meets existing duplicates fails, and the failure arrives as a model event nothing listens for (observed — every other index built, that one silently did not). `GET /api/health` reports `duplicateGuard: "enforced" | "missing"` so its absence is visible; without it the form still de-duplicates on the ordinary path and only loses the race between two overlapping submissions.
 
 ## Env vars (see `.env.example`)
 
