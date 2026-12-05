@@ -23,13 +23,22 @@
 // development remount resets <html> to its own attributes (see restoreTheme
 // in lib/theme.ts), and the loader puts the attribute back from the flag.
 //
-// Where the curtain opens: at the top of the page, or at the section a
-// `#hash` link asked for. The browser would otherwise restore the last
-// scroll position on a reload while the loader covers the page, and the
-// curtain would open mid-page. So while it plays, `history.scrollRestoration`
-// is "manual" (set by the script, before the browser's own restore runs),
-// and settleScroll() puts the page in place again under the curtain, after
-// fonts and images have moved things. endPreload() hands restoration back.
+// Where the curtain opens: always the very top of the page — the loader is
+// the page's opening, so what follows it is the page's start. Three things
+// would otherwise move it while the curtain is up, or right after:
+//   - a `#hash` in the URL (a local-nav click before a reload, a shared
+//     link): the script drops it from the URL before the body is parsed, so
+//     neither the browser's fragment scroll nor anything else can follow it;
+//   - the browser restoring the last scroll position on a reload: the
+//     script sets `history.scrollRestoration = "manual"` (endPreload() hands
+//     the old mode back), and settleScroll() puts the page at the top under
+//     the curtain, after fonts and images have moved things;
+//   - Chrome restoring late anyway, once the page has fully loaded — which
+//     on a slow connection is after the curtain has opened (MAX_MS caps the
+//     loader): guardScrollTop() resets any scroll the visitor did not make,
+//     from the moment the loader mounts until the page has loaded and the
+//     curtain has opened, plus GUARD_MS. The visitor's first wheel, touch,
+//     key or click once the page is theirs ends the guard at once.
 //
 // Two safety nets in the script, so the page can never stay covered:
 //   - no loader in the document once it has parsed (the root 404, which sits
@@ -41,6 +50,7 @@ export const PRELOAD_ATTR = "data-pf-preload"
 export const PRELOAD_KEY = "dp:intro"
 export const PRELOAD_END_EVENT = "dp:preload-end"
 const SAFETY_MS = 10000
+const GUARD_MS = 1500
 
 declare global {
     interface Window {
@@ -64,25 +74,49 @@ export function whenPreloadEnds(callback: () => void) {
     return () => window.removeEventListener(PRELOAD_END_EVENT, callback)
 }
 
-// The id a `#hash` names, if it is on this page.
-function hashTarget() {
-    try {
-        const id = decodeURIComponent(window.location.hash.slice(1))
-        return id ? document.getElementById(id) : null
-    } catch {
-        // A malformed escape (`#%`) names nothing.
-        return null
-    }
-}
-
-// Puts the page where the curtain should open: the `#hash` section (its
-// scroll-margin-top clears the header), else the very top. Programmatic
+// Puts the page at the very top, where the curtain opens. Programmatic
 // scrolling still works while the page is locked; Lenis re-reads the
 // position when it starts again.
 export function settleScroll() {
-    const target = hashTarget()
-    if (target) target.scrollIntoView({ block: "start" })
-    else window.scrollTo(0, 0)
+    if (window.scrollX !== 0 || window.scrollY !== 0) window.scrollTo(0, 0)
+}
+
+// Holds the page at the top against scrolls nobody asked for (see above).
+// A scroll event is dispatched before the frame is painted, so resetting it
+// there means the jump is never seen. Runs once per page load.
+let guarding = false
+const INTENT_EVENTS = ["wheel", "touchstart", "keydown", "pointerdown"] as const
+
+export function guardScrollTop() {
+    if (guarding) return
+    guarding = true
+
+    let done = false
+    let pending = 2 // window load + the curtain opening
+    let timer = 0
+
+    const onScroll = () => settleScroll()
+    // Input while the curtain is up is blocked anyway; only once the page is
+    // the visitor's does their own scrolling end the guard.
+    const onIntent = () => {
+        if (window.__dpPreload !== "on") stop()
+    }
+    const stop = () => {
+        if (done) return
+        done = true
+        clearTimeout(timer)
+        window.removeEventListener("scroll", onScroll)
+        for (const type of INTENT_EVENTS) window.removeEventListener(type, onIntent, true)
+    }
+    const settled = () => {
+        if (--pending === 0) timer = window.setTimeout(stop, GUARD_MS)
+    }
+
+    window.addEventListener("scroll", onScroll, { passive: true })
+    for (const type of INTENT_EVENTS) window.addEventListener(type, onIntent, { passive: true, capture: true })
+    if (document.readyState === "complete") settled()
+    else window.addEventListener("load", settled, { once: true })
+    whenPreloadEnds(settled)
 }
 
 // Hands the page back: first-paint animations resume, scroll unlocks, held
@@ -102,4 +136,4 @@ export function endPreload() {
 
 // Inline and blocking on purpose (see above). Keep it in step with the
 // constants in this file.
-export const PRELOAD_SCRIPT = `(function(){try{var w=window,d=document,r=d.documentElement;if(/^\\/(admin|auth|api)(\\/|$)/.test(location.pathname)||sessionStorage.getItem("${PRELOAD_KEY}")||matchMedia("(prefers-reduced-motion: reduce)").matches)return;w.__dpPreload="on";r.setAttribute("${PRELOAD_ATTR}","");try{w.__dpScrollRestoration=history.scrollRestoration;history.scrollRestoration="manual"}catch(e){}var off=function(){if(w.__dpPreload!=="on"||w.__dpPreloadOwned)return;w.__dpPreload="off";try{history.scrollRestoration=w.__dpScrollRestoration||"auto"}catch(e){}r.removeAttribute("${PRELOAD_ATTR}");w.dispatchEvent(new Event("${PRELOAD_END_EVENT}"))};d.addEventListener("DOMContentLoaded",function(){if(!d.querySelector("[data-pf-loader]"))off()});setTimeout(off,${SAFETY_MS})}catch(e){}})()`
+export const PRELOAD_SCRIPT = `(function(){try{var w=window,d=document,r=d.documentElement;if(/^\\/(admin|auth|api)(\\/|$)/.test(location.pathname)||sessionStorage.getItem("${PRELOAD_KEY}")||matchMedia("(prefers-reduced-motion: reduce)").matches)return;w.__dpPreload="on";r.setAttribute("${PRELOAD_ATTR}","");try{w.__dpScrollRestoration=history.scrollRestoration;history.scrollRestoration="manual";if(location.hash)history.replaceState(history.state,"",location.pathname+location.search)}catch(e){}var off=function(){if(w.__dpPreload!=="on"||w.__dpPreloadOwned)return;w.__dpPreload="off";try{history.scrollRestoration=w.__dpScrollRestoration||"auto"}catch(e){}r.removeAttribute("${PRELOAD_ATTR}");w.dispatchEvent(new Event("${PRELOAD_END_EVENT}"))};d.addEventListener("DOMContentLoaded",function(){if(!d.querySelector("[data-pf-loader]"))off()});setTimeout(off,${SAFETY_MS})}catch(e){}})()`

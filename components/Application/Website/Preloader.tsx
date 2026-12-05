@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react"
-import { endPreload, PRELOAD_ATTR, PRELOAD_KEY, settleScroll } from "@/lib/preloader"
+import { endPreload, guardScrollTop, PRELOAD_ATTR, PRELOAD_KEY, settleScroll } from "@/lib/preloader"
 import { SITE } from "@/lib/site"
 
 // The first-visit loader: a curtain in the theme's own greys, the name
@@ -32,9 +32,10 @@ import { SITE } from "@/lib/site"
 // loaded, nor of a floor that gives the letters time to land (MIN_MS from
 // navigation start), and MAX_MS caps a slow resource.
 //
-// The curtain always opens at the top of the page, or at the section a
-// `#hash` link names — never at a scroll position the browser restored on
-// reload (settleScroll, lib/preloader.ts).
+// The curtain always opens at the very top of the page — never at a `#hash`
+// section or a scroll position the browser restored, not even one restored
+// late, after the curtain is gone (settleScroll / guardScrollTop,
+// lib/preloader.ts).
 
 type Phase = "load" | "ready" | "exit" | "done"
 
@@ -137,10 +138,12 @@ export default function Preloader() {
         }
 
         // Chrome restores a reload's scroll position early, sometimes before
-        // the script's "manual" can stop it; put the page back in place now
-        // and once everything has loaded, so the on-screen images measured
-        // below are the ones the curtain will open on.
+        // the script's "manual" can stop it, and sometimes late; put the page
+        // at the top now (so the on-screen images measured below are the ones
+        // the curtain will open on) and hold it there until the page is the
+        // visitor's.
         settleScroll()
+        guardScrollTop()
 
         const timers: number[] = []
         let fonts = 0
