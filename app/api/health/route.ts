@@ -2,6 +2,7 @@ import mongoose from "mongoose"
 import { connection } from "next/server"
 import { connectDB } from "@/lib/databaseConnection"
 import { log } from "@/lib/logger"
+import { LEAD_DUPLICATE_INDEX } from "@/lib/leadIndexes"
 import { isMailConfigured } from "@/lib/sendMail"
 
 // Liveness and readiness, for an uptime monitor and for answering "is it the
@@ -23,6 +24,7 @@ export async function GET() {
 
     const startedAt = Date.now()
     let database: "up" | "down" = "down"
+    let duplicateGuard: "enforced" | "missing" | "unknown" = "unknown"
 
     try {
         await connectDB()
@@ -31,6 +33,18 @@ export async function GET() {
         // endpoint exists to catch.
         await mongoose.connection.db?.admin().ping()
         database = "up"
+
+        // Whether the contact form's duplicate guard is actually in force.
+        // It is a unique index, and Mongoose's autoIndex cannot be relied on
+        // to create it: an index build that meets existing duplicates fails,
+        // and the failure arrives as an event on the model that nothing
+        // listens for. Observed exactly that on a fresh database — every other
+        // index was built and this one silently was not, leaving the guard
+        // back to a read followed by a write with no sign anything was wrong.
+        // `npm run indexes -- sync` is what creates it; this is how its
+        // absence becomes visible instead of staying a quiet regression.
+        const names = await mongoose.connection.db?.collection("leads").indexes()
+        duplicateGuard = names?.some((index) => index.name === LEAD_DUPLICATE_INDEX) ? "enforced" : "missing"
     } catch (error) {
         log.error("health.database_unreachable", { latencyMs: Date.now() - startedAt }, error)
     }
@@ -46,6 +60,11 @@ export async function GET() {
             // sign-in (codes are emailed and there is no password reset), so it
             // is worth being able to see from outside.
             mail: isMailConfigured() ? "configured" : "missing",
+            // Not part of `ok`: without the index the form still works and
+            // still de-duplicates on the ordinary path, it just loses the race
+            // that two overlapping submissions can win. Worth seeing, not
+            // worth failing a health check over.
+            duplicateGuard,
             latencyMs: Date.now() - startedAt,
         },
         {

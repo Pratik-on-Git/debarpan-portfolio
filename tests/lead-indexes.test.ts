@@ -3,6 +3,7 @@ import assert from "node:assert/strict"
 import { LEAD_SORTS } from "../lib/leadConfig.ts"
 import {
     LEAD_COLLATED_SORTS,
+    LEAD_DUPLICATE_INDEX,
     LEAD_INDEXES,
     LEAD_NAME_COLLATION,
     LEAD_RESERVED_INDEX_NAMES,
@@ -115,4 +116,22 @@ test("servesSort rejects the shapes that forced the in-memory sort", () => {
     assert.equal(servesSort({ deletedAt: 1, createdAt: -1, _id: -1 }, { createdAt: 1, _id: 1 }), true)
     // Reversed in only some fields: it cannot.
     assert.equal(servesSort({ deletedAt: 1, createdAt: -1, _id: -1 }, { createdAt: 1, _id: -1 }), false)
+})
+
+test("the duplicate index exists, is unique, and is partial", () => {
+    const spec = LEAD_INDEXES.find((index) => index.name === LEAD_DUPLICATE_INDEX)
+    assert.ok(spec, "the duplicate guard's index is missing")
+    assert.equal(spec.unique, true, "without unique: true the index enforces nothing")
+    // Leads written before the bucket existed carry none. Without the filter
+    // they would all share the key (fingerprint, null), so two legacy leads
+    // from one sender with the same message would fail the index build.
+    assert.deepEqual(spec.partialFilterExpression, { duplicateBucket: { $type: "number" } })
+    assert.deepEqual(Object.keys(spec.key), ["fingerprint", "duplicateBucket"])
+})
+
+test("it is the only index that enforces anything", () => {
+    // Every other index here is for speed. A unique index added by accident
+    // would start rejecting writes, so this is worth pinning.
+    const unique = LEAD_INDEXES.filter((index) => index.unique).map((index) => index.name)
+    assert.deepEqual(unique, [LEAD_DUPLICATE_INDEX])
 })
