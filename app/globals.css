@@ -148,7 +148,7 @@
   --pf-glow-teal: radial-gradient(46% 68% at 100% 0%, rgba(6, 50, 76, 0.95) 0%, rgba(5, 38, 57, 0.62) 38%, rgba(4, 24, 36, 0.25) 66%, transparent 92%);
   --pf-glow-page: radial-gradient(70% 60% at 0% 100%, rgba(64, 52, 214, 0.45) 0%, transparent 70%), radial-gradient(40% 70% at 95% 0%, rgba(5, 120, 205, 0.35) 0%, transparent 75%);
   --pf-glow-slide: radial-gradient(60% 95% at 100% 75%, rgba(70, 96, 230, 0.5) 0%, rgba(55, 70, 170, 0.22) 45%, transparent 78%);
-  --pf-glow-footer: radial-gradient(48% 95% at 46% 0%, rgba(40, 58, 130, 0.32) 0%, rgba(24, 34, 84, 0.18) 45%, transparent 100%);
+  --pf-glow-footer: radial-gradient(76% 92% at 50% 0%, rgba(48, 72, 168, 0.36) 0%, rgba(30, 44, 108, 0.2) 38%, rgba(15, 22, 58, 0.06) 72%, transparent 100%);
   /* Hero lights (designer/HeroLights): aurora fields, dust motes ("r, g, b"),
      how they meet the page, the cursor light and the grain that dithers the glows' banding. */
   --pf-light-blend: screen;
@@ -161,6 +161,17 @@
   --pf-mote-alpha: 0.7;
   --pf-hero-cursor: rgba(140, 170, 255, 0.075);
   --pf-grain-opacity: 0.05;
+  /* Footer lights (FooterLights): living bluish horizon glow. */
+  --pf-footer-aurora-a: radial-gradient(closest-side, rgba(68, 114, 248, 0.23) 0%, rgba(68, 114, 248, 0.12) 38%, rgba(68, 114, 248, 0.03) 70%, transparent 100%);
+  --pf-footer-aurora-b: radial-gradient(closest-side, rgba(110, 102, 255, 0.18) 0%, rgba(110, 102, 255, 0.09) 38%, rgba(110, 102, 255, 0.02) 70%, transparent 100%);
+  --pf-footer-core: radial-gradient(closest-side, rgba(145, 178, 255, 0.27) 0%, rgba(145, 178, 255, 0.13) 38%, rgba(145, 178, 255, 0.03) 70%, transparent 100%);
+  --pf-footer-rim: rgba(168, 186, 255, 0.62);
+  --pf-footer-rim-edge: rgba(74, 108, 240, 0.24);
+  --pf-footer-rim-halo: rgba(88, 126, 255, 0.15);
+  --pf-footer-mote-a: 138, 172, 255;
+  --pf-footer-mote-b: 196, 206, 255;
+  --pf-footer-mote-alpha: 0.55;
+  --pf-footer-cursor: rgba(118, 152, 255, 0.075);
 
   /* Gradient type. The pill gradient is a fill, so it never changes. */
   --pf-type-cool: linear-gradient(90deg, #667cff 0%, #885bff 65%);
@@ -247,7 +258,17 @@
   --pf-mote-alpha: 0.5;
   --pf-hero-cursor: rgba(102, 124, 255, 0.07);
   --pf-grain-opacity: 0.025;
-  --pf-glow-footer: radial-gradient(48% 95% at 46% 0%, rgba(99, 102, 241, 0.16) 0%, rgba(99, 102, 241, 0.07) 45%, transparent 100%);
+  --pf-glow-footer: radial-gradient(76% 92% at 50% 0%, rgba(99, 112, 245, 0.16) 0%, rgba(79, 95, 232, 0.08) 38%, rgba(99, 102, 241, 0.02) 72%, transparent 100%);
+  --pf-footer-aurora-a: radial-gradient(closest-side, rgba(82, 115, 245, 0.11) 0%, rgba(82, 115, 245, 0.055) 38%, rgba(82, 115, 245, 0.015) 70%, transparent 100%);
+  --pf-footer-aurora-b: radial-gradient(closest-side, rgba(118, 98, 248, 0.09) 0%, rgba(118, 98, 248, 0.045) 38%, rgba(118, 98, 248, 0.01) 70%, transparent 100%);
+  --pf-footer-core: radial-gradient(closest-side, rgba(110, 138, 255, 0.14) 0%, rgba(110, 138, 255, 0.065) 38%, rgba(110, 138, 255, 0.015) 70%, transparent 100%);
+  --pf-footer-rim: rgba(79, 95, 232, 0.48);
+  --pf-footer-rim-edge: rgba(99, 116, 245, 0.15);
+  --pf-footer-rim-halo: rgba(99, 116, 245, 0.08);
+  --pf-footer-mote-a: 62, 92, 215;
+  --pf-footer-mote-b: 102, 112, 235;
+  --pf-footer-mote-alpha: 0.38;
+  --pf-footer-cursor: rgba(88, 112, 245, 0.06);
 
   --pf-type-cool: linear-gradient(90deg, #4f5fe8 0%, #7340e8 65%);
   --pf-type-warm: linear-gradient(90deg, #4f5fe8 0%, #7340e8 32%, #c2610a 100%);
@@ -1488,6 +1509,190 @@ html[data-pf-header="floating"] .pf-sticky-sub {
   }
   50% {
     transform: translate(calc(18% * var(--fx)), calc(-14% * var(--fy))) scale(0.85);
+    opacity: 1;
+  }
+}
+
+/* Footer lights (FooterLights). Elevates the top-center bluish glow into a
+   living horizon field: breathing base wash, orbiting aurora lobes, a crisp
+   periwinkle core, a specular top-edge rim that catches the light, drifting
+   dust motes, cursor bloom, and film grain dithering. Pauses off-screen. */
+.pf-footer-lights {
+  position: absolute;
+  inset: 0;
+  z-index: -10;
+  pointer-events: none;
+}
+.pf-footer-lights > * {
+  position: absolute;
+  inset: 0;
+}
+
+.pf-footer-base {
+  transform-origin: 50% 0%;
+}
+
+.pf-footer-aurora {
+  mix-blend-mode: var(--pf-light-blend);
+  translate: calc(var(--fx, 0) * 42px) calc(var(--fy, 0) * 10px);
+}
+.pf-footer-aurora::before,
+.pf-footer-aurora::after,
+.pf-footer-core {
+  position: absolute;
+  translate: -50% -50%;
+  border-radius: 50%;
+}
+.pf-footer-aurora::before,
+.pf-footer-aurora::after {
+  content: "";
+}
+.pf-footer-aurora::before {
+  left: 38%;
+  top: -4%;
+  width: 68%;
+  height: 105%;
+  background: var(--pf-footer-aurora-a);
+}
+.pf-footer-aurora::after {
+  left: 62%;
+  top: 2%;
+  width: 64%;
+  height: 98%;
+  background: var(--pf-footer-aurora-b);
+}
+.pf-footer-core {
+  left: 50%;
+  top: -8%;
+  width: 48%;
+  height: 68%;
+  background: var(--pf-footer-core);
+}
+
+.pf-footer-rim {
+  top: 0;
+  left: -64px;
+  right: -64px;
+  bottom: auto;
+  height: 1px;
+  translate: calc(var(--fx, 0) * 52px) 0;
+  background: linear-gradient(
+    90deg,
+    transparent 4%,
+    var(--pf-footer-rim-edge) 24%,
+    var(--pf-footer-rim) 50%,
+    var(--pf-footer-rim-edge) 76%,
+    transparent 96%
+  );
+  transform-origin: 50% 0%;
+}
+.pf-footer-rim-halo {
+  top: 0;
+  bottom: auto;
+  left: 4%;
+  right: 4%;
+  height: 24px;
+  translate: calc(var(--fx, 0) * 52px) 0;
+  mix-blend-mode: var(--pf-light-blend);
+  background: radial-gradient(50% 100% at 50% 0%, var(--pf-footer-rim-halo), transparent 100%);
+  transform-origin: 50% 0%;
+}
+
+.pf-footer-dust {
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: var(--pf-light-blend);
+}
+
+.pf-footer-cursor {
+  background: radial-gradient(500px circle at var(--cx, 50%) var(--cy, 0%), var(--pf-footer-cursor), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.9s var(--ease-pf);
+}
+.pf-footer-lights[data-pointer] .pf-footer-cursor {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pf-footer-base {
+    animation: pf-footer-breathe 13s ease-in-out infinite;
+  }
+  .pf-footer-aurora::before {
+    animation: pf-footer-orbit-a 19s ease-in-out infinite;
+  }
+  .pf-footer-aurora::after {
+    animation: pf-footer-orbit-b 23s ease-in-out -9s infinite;
+  }
+  .pf-footer-core {
+    animation: pf-footer-core-pulse 11s ease-in-out -3s infinite;
+  }
+  .pf-footer-rim,
+  .pf-footer-rim-halo {
+    animation: pf-footer-rim-shimmer 17s ease-in-out infinite;
+  }
+  .pf-footer-lights[data-paused] *,
+  .pf-footer-lights[data-paused] *::before,
+  .pf-footer-lights[data-paused] *::after {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes pf-footer-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.88;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+@keyframes pf-footer-orbit-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.94;
+  }
+  33% {
+    transform: translate3d(-11%, 8%, 0) scale(1.12, 1.05);
+    opacity: 0.72;
+  }
+  66% {
+    transform: translate3d(9%, 12%, 0) scale(0.94, 1.08);
+    opacity: 1;
+  }
+}
+@keyframes pf-footer-orbit-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.03);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate3d(-12%, 10%, 0) scale(0.9, 1.1);
+    opacity: 1;
+  }
+}
+@keyframes pf-footer-core-pulse {
+  0%,
+  100% {
+    transform: scale(1, 0.96);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.16, 1.08);
+    opacity: 1;
+  }
+}
+@keyframes pf-footer-rim-shimmer {
+  0%,
+  100% {
+    transform: scaleX(0.92);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scaleX(1.08);
     opacity: 1;
   }
 }

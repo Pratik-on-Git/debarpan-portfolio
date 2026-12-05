@@ -5,6 +5,7 @@ import { SITE } from "@/lib/site"
 import { cn } from "@/lib/utils"
 import { WEBSITE_CONTACT, WEBSITE_HOME, WEBSITE_RAPPER, WEBSITE_WORKS } from "@/routes/WebsiteRoute"
 import { PAGE_FRAME } from "./portfolio/Section"
+import FooterLights from "./FooterLights"
 import SectionLink from "./SectionLink"
 
 const LINK = "text-[13px] leading-[1.45] text-pf-muted transition-colors duration-300 hover:text-pf-ink"
@@ -25,10 +26,7 @@ const Footer = () => {
 
     return (
         <footer className="relative isolate overflow-hidden border-t border-pf-line bg-pf-canvas">
-            <div
-                aria-hidden
-                className="pf-glow-footer absolute inset-0 -z-10"
-            />
+            <FooterLights />
             <div className={cn(PAGE_FRAME, "flex flex-col gap-10 pt-16 pb-12 sm:gap-[60px]")}>
                 <div className="grid grid-cols-2 gap-x-10 gap-y-10 sm:flex sm:gap-[120px]">
                     <Column title="Navigation" index={0}>
