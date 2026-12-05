@@ -182,9 +182,12 @@
   /* First-visit loader (components/Application/Website/Preloader): its
      curtain, the hairlines between the columns, the shadow each column's
      leading edge casts on the page as it drops, and the light that grows
-     behind the name as the page loads. */
-  --pf-loader: #141414;
-  --pf-loader-line: rgba(255, 252, 225, 0.07);
+     behind the name as the page loads. The curtain is the page's own canvas
+     and the hairlines the site's hairline, as pointers, so both follow the
+     theme from the one place they are defined; only the shade and the glow
+     are re-mixed per theme. */
+  --pf-loader: var(--pf-canvas);
+  --pf-loader-line: var(--pf-line);
   --pf-loader-shade: rgba(0, 0, 0, 0.6);
   --pf-loader-glow: rgba(74, 72, 194, 0.22);
 }
@@ -261,8 +264,6 @@
   --pf-type-figure: linear-gradient(97.57deg, #4f5fe8 1.77%, #8b93e8 52.38%);
   --pf-type-hello: linear-gradient(97.65deg, #3f44c9 1.79%, #7f87e2 64.46%);
 
-  --pf-loader: #e4e4e8;
-  --pf-loader-line: rgba(29, 29, 31, 0.09);
   --pf-loader-shade: rgba(29, 29, 31, 0.07);
   --pf-loader-glow: rgba(102, 124, 255, 0.2);
 }
