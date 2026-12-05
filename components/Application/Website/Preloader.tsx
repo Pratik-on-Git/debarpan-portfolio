@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react"
-import { endPreload, PRELOAD_ATTR, PRELOAD_KEY } from "@/lib/preloader"
+import { endPreload, PRELOAD_ATTR, PRELOAD_KEY, settleScroll } from "@/lib/preloader"
 import { SITE } from "@/lib/site"
 
 // The first-visit loader: a curtain in the theme's own greys, the name
@@ -31,6 +31,10 @@ import { SITE } from "@/lib/site"
 // Progress is honest but never rushed: it can't get ahead of what has
 // loaded, nor of a floor that gives the letters time to land (MIN_MS from
 // navigation start), and MAX_MS caps a slow resource.
+//
+// The curtain always opens at the top of the page, or at the section a
+// `#hash` link names — never at a scroll position the browser restored on
+// reload (settleScroll, lib/preloader.ts).
 
 type Phase = "load" | "ready" | "exit" | "done"
 
@@ -40,7 +44,7 @@ const DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
 // Timeline, in ms. Keep EXIT_MS in step with the column transition in
 // app/globals.css ("Preloader"): 1.25s + 90ms a column.
 const MIN_MS = 2100
-const MAX_MS = 7000
+const MAX_MS = 4500
 // The name's fade-out: 0.5s + 30ms a letter (globals.css), then a breath.
 const READY_MS = 500 + (SITE.name.replace(/\s+/g, "").length - 1) * 30 + 120
 const RELEASE_MS = 90
@@ -164,10 +168,15 @@ export default function Preloader() {
             root.style.setProperty("--pf-d2", String(percent % 10))
         }
 
+        // The page is still fully covered at both calls: once as the name
+        // starts to fade, and again just before the first column moves, in
+        // case anything late (a font swap, an image) shifted the layout.
         const finish = () => {
+            settleScroll()
             setPhase("ready")
             timers.push(
                 window.setTimeout(() => {
+                    settleScroll()
                     setPhase("exit")
                     timers.push(window.setTimeout(endPreload, RELEASE_MS))
                     timers.push(

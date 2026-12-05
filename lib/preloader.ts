@@ -23,6 +23,14 @@
 // development remount resets <html> to its own attributes (see restoreTheme
 // in lib/theme.ts), and the loader puts the attribute back from the flag.
 //
+// Where the curtain opens: at the top of the page, or at the section a
+// `#hash` link asked for. The browser would otherwise restore the last
+// scroll position on a reload while the loader covers the page, and the
+// curtain would open mid-page. So while it plays, `history.scrollRestoration`
+// is "manual" (set by the script, before the browser's own restore runs),
+// and settleScroll() puts the page in place again under the curtain, after
+// fonts and images have moved things. endPreload() hands restoration back.
+//
 // Two safety nets in the script, so the page can never stay covered:
 //   - no loader in the document once it has parsed (the root 404, which sits
 //     outside the website layout) → release at DOMContentLoaded;
@@ -38,6 +46,8 @@ declare global {
     interface Window {
         __dpPreload?: "on" | "off"
         __dpPreloadOwned?: boolean
+        // history.scrollRestoration as it was before the loader took it over.
+        __dpScrollRestoration?: ScrollRestoration
     }
 }
 
@@ -54,15 +64,37 @@ export function whenPreloadEnds(callback: () => void) {
     return () => window.removeEventListener(PRELOAD_END_EVENT, callback)
 }
 
+// The id a `#hash` names, if it is on this page.
+function hashTarget() {
+    const id = decodeURIComponent(window.location.hash.slice(1))
+    return id ? document.getElementById(id) : null
+}
+
+// Puts the page where the curtain should open: the `#hash` section (its
+// scroll-margin-top clears the header), else the very top. Programmatic
+// scrolling still works while the page is locked; Lenis re-reads the
+// position when it starts again.
+export function settleScroll() {
+    const target = hashTarget()
+    if (target) target.scrollIntoView({ block: "start" })
+    else window.scrollTo(0, 0)
+}
+
 // Hands the page back: first-paint animations resume, scroll unlocks, held
-// reveals run. Idempotent.
+// reveals run, and the browser's scroll restoration is back as it was (for
+// back/forward later). Idempotent.
 export function endPreload() {
     if (window.__dpPreload !== "on") return
     window.__dpPreload = "off"
+    try {
+        if (window.__dpScrollRestoration) history.scrollRestoration = window.__dpScrollRestoration
+    } catch {
+        // Not settable here: nothing was changed either.
+    }
     document.documentElement.removeAttribute(PRELOAD_ATTR)
     window.dispatchEvent(new Event(PRELOAD_END_EVENT))
 }
 
 // Inline and blocking on purpose (see above). Keep it in step with the
 // constants in this file.
-export const PRELOAD_SCRIPT = `(function(){try{var w=window,d=document,r=d.documentElement;if(/^\\/(admin|auth|api)(\\/|$)/.test(location.pathname)||sessionStorage.getItem("${PRELOAD_KEY}")||matchMedia("(prefers-reduced-motion: reduce)").matches)return;w.__dpPreload="on";r.setAttribute("${PRELOAD_ATTR}","");var off=function(){if(w.__dpPreload!=="on"||w.__dpPreloadOwned)return;w.__dpPreload="off";r.removeAttribute("${PRELOAD_ATTR}");w.dispatchEvent(new Event("${PRELOAD_END_EVENT}"))};d.addEventListener("DOMContentLoaded",function(){if(!d.querySelector("[data-pf-loader]"))off()});setTimeout(off,${SAFETY_MS})}catch(e){}})()`
+export const PRELOAD_SCRIPT = `(function(){try{var w=window,d=document,r=d.documentElement;if(/^\\/(admin|auth|api)(\\/|$)/.test(location.pathname)||sessionStorage.getItem("${PRELOAD_KEY}")||matchMedia("(prefers-reduced-motion: reduce)").matches)return;w.__dpPreload="on";r.setAttribute("${PRELOAD_ATTR}","");try{w.__dpScrollRestoration=history.scrollRestoration;history.scrollRestoration="manual"}catch(e){}var off=function(){if(w.__dpPreload!=="on"||w.__dpPreloadOwned)return;w.__dpPreload="off";try{history.scrollRestoration=w.__dpScrollRestoration||"auto"}catch(e){}r.removeAttribute("${PRELOAD_ATTR}");w.dispatchEvent(new Event("${PRELOAD_END_EVENT}"))};d.addEventListener("DOMContentLoaded",function(){if(!d.querySelector("[data-pf-loader]"))off()});setTimeout(off,${SAFETY_MS})}catch(e){}})()`
