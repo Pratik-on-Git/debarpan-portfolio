@@ -1118,7 +1118,7 @@ export const PROJECTS: Project[] = [
         name: "EMF Tiles",
         tag: "Web · Website",
         category: "website",
-        art: img("emf-tiles", "Hero.png", 1770, 1005),
+        art: img("emf-tiles", "highlight-art.webp", 1770, 1005),
     },
     {
         slug: "the-qa",
