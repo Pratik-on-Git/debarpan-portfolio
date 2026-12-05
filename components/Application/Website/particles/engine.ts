@@ -120,15 +120,33 @@ const toUnits = (hex: string) => [1, 3, 5].map((start) => parseInt(hex.slice(sta
 
 function createProgram(gl: WebGL2RenderingContext) {
     const program = gl.createProgram()
+    // The two shaders are only needed until the program is linked, and the
+    // driver keeps its own copy of the compiled code. Holding them alive did
+    // nothing but pin GPU memory, once per tile, for as long as the page lived.
+    const shaders: WebGLShader[] = []
     for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX_SHADER], [gl.FRAGMENT_SHADER, FRAGMENT_SHADER]] as const) {
         const shader = gl.createShader(type)
-        if (!shader) return null
+        if (!shader) {
+            for (const created of shaders) gl.deleteShader(created)
+            gl.deleteProgram(program)
+            return null
+        }
         gl.shaderSource(shader, source)
         gl.compileShader(shader)
         gl.attachShader(program, shader)
+        shaders.push(shader)
     }
     gl.linkProgram(program)
-    return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null
+    const linked = gl.getProgramParameter(program, gl.LINK_STATUS)
+    for (const shader of shaders) {
+        gl.detachShader(program, shader)
+        gl.deleteShader(shader)
+    }
+    if (!linked) {
+        gl.deleteProgram(program)
+        return null
+    }
+    return program
 }
 
 // Draws a graphic on the canvas and brings it to life, and returns the function that
@@ -170,6 +188,9 @@ export function animateGraphic(
     gl.enable(gl.BLEND)
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
 
+    // The handles are kept, not dropped on the floor: every one of these is a
+    // GPU allocation that only `delete*` frees, and the teardown below cannot
+    // release what it was never given.
     const createTexture = (unit: number) => {
         const texture = gl.createTexture()
         gl.activeTexture(unit)
@@ -178,12 +199,14 @@ export function animateGraphic(
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+        return texture
     }
-    createTexture(gl.TEXTURE0)
-    createTexture(gl.TEXTURE1)
+    const coverageTexture = createTexture(gl.TEXTURE0)
+    const nodeTexture = createTexture(gl.TEXTURE1)
 
     const particleBuffer = gl.createBuffer()
-    gl.bindVertexArray(gl.createVertexArray())
+    const vertexArray = gl.createVertexArray()
+    gl.bindVertexArray(vertexArray)
     gl.bindBuffer(gl.ARRAY_BUFFER, particleBuffer)
     const pointAttribute = (name: string, components: number, offset: number) => {
         const location = gl.getAttribLocation(program, name)
@@ -577,6 +600,28 @@ export function animateGraphic(
         card?.removeEventListener("pointerleave", deactivate)
         card?.removeEventListener("focusin", activate)
         card?.removeEventListener("focusout", deactivate)
+        // Before losing the context, below: loseContext() fires
+        // webglcontextlost, and that handler calls back into React to swap in
+        // the static image — which is the last thing an unmounting tile should
+        // do.
         canvas.removeEventListener("webglcontextlost", onContextLost)
+
+        // Nothing above gives the GPU anything back. A browser allows only a
+        // small number of live WebGL contexts (around 16 in Chrome) and drops
+        // the oldest when a new one passes the cap, so four tiles that are
+        // never released accumulate across client-side navigation — home, a
+        // case study, back — until the garbage collector happens to run. Once
+        // over the cap the browser takes a live context away, which lands in
+        // onContextLost and leaves a tile showing its static image for the
+        // rest of the visit. Deleting the objects and asking for the context
+        // to be lost deliberately hands it all back at unmount instead.
+        gl.deleteBuffer(particleBuffer)
+        gl.deleteVertexArray(vertexArray)
+        gl.deleteTexture(coverageTexture)
+        gl.deleteTexture(nodeTexture)
+        gl.deleteProgram(program)
+        // An extension, so it is absent on some drivers; the deletes above
+        // still stand on their own there.
+        gl.getExtension("WEBGL_lose_context")?.loseContext()
     }
 }
