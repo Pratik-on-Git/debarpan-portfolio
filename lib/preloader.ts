@@ -66,8 +66,13 @@ export function whenPreloadEnds(callback: () => void) {
 
 // The id a `#hash` names, if it is on this page.
 function hashTarget() {
-    const id = decodeURIComponent(window.location.hash.slice(1))
-    return id ? document.getElementById(id) : null
+    try {
+        const id = decodeURIComponent(window.location.hash.slice(1))
+        return id ? document.getElementById(id) : null
+    } catch {
+        // A malformed escape (`#%`) names nothing.
+        return null
+    }
 }
 
 // Puts the page where the curtain should open: the `#hash` section (its

@@ -136,11 +136,20 @@ export default function Preloader() {
             // Storage blocked: the script would not have started it anyway.
         }
 
+        // Chrome restores a reload's scroll position early, sometimes before
+        // the script's "manual" can stop it; put the page back in place now
+        // and once everything has loaded, so the on-screen images measured
+        // below are the ones the curtain will open on.
+        settleScroll()
+
         const timers: number[] = []
         let fonts = 0
         let loaded = document.readyState === "complete" ? 1 : 0
         void document.fonts.ready.then(() => (fonts = 1))
-        const onLoad = () => (loaded = 1)
+        const onLoad = () => {
+            loaded = 1
+            settleScroll()
+        }
         window.addEventListener("load", onLoad, { once: true })
 
         // The images the visitor will see the moment the curtain opens;
