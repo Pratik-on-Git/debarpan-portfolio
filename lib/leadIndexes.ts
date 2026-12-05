@@ -42,7 +42,20 @@ export type LeadIndexSpec = {
     // scripts/indexes.mts can match on names rather than key shapes.
     name: string
     collation?: typeof LEAD_NAME_COLLATION
+    unique?: true
+    // Only for the unique one: see LEAD_DUPLICATE_INDEX below.
+    partialFilterExpression?: Record<string, unknown>
 }
+
+// The duplicate guard's index, and the one index here that enforces something
+// rather than making a query faster. See `duplicateBucket` and `createLead` in
+// lib/services/leadService.ts.
+//
+// Partial, so it applies only to leads that carry a bucket. Leads written
+// before this existed have none, and without the filter they would all share
+// the key (fingerprint, null) — two legacy leads from one sender with the same
+// message would collide on the index build and the build would fail.
+export const LEAD_DUPLICATE_INDEX = "lead_fingerprint_bucket_unique"
 
 // Every sort the admin list can ask for ends in an `_id` tiebreaker, so that
 // paging is stable when several leads share a createdAt. MongoDB can only skip
@@ -76,6 +89,19 @@ export const LEAD_INDEXES: readonly LeadIndexSpec[] = [
     // "Name A-Z". Built with the collation above, which is the only way a
     // case-insensitive sort can come off an index instead of out of memory.
     { key: { deletedAt: 1, name: 1, createdAt: -1, _id: -1 }, name: "lead_live_name_ci", collation: LEAD_NAME_COLLATION },
+    // The duplicate guard, enforced by the database rather than by a read
+    // followed by a write. A bucket is DUPLICATE_WINDOW_MS wide, so two leads
+    // that land in the same bucket are always less than that window apart —
+    // which is why this index can only ever reject a submission the window
+    // check in the route should have caught and missed because two requests
+    // raced. A genuine re-enquiry weeks later falls in a different bucket and
+    // is accepted as a new lead, exactly as before.
+    {
+        key: { fingerprint: 1, duplicateBucket: 1 },
+        name: LEAD_DUPLICATE_INDEX,
+        unique: true,
+        partialFilterExpression: { duplicateBucket: { $type: "number" } },
+    },
     // Duplicate guard on submit: newest match for a fingerprint.
     //
     // These last two keep MongoDB's generated names rather than readable ones,

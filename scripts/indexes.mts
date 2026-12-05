@@ -83,12 +83,16 @@ for (const index of live) {
           : wantedKeys.has(signature(index.key))
             ? "RENAMED"
             : "OBSOLETE"
-    console.log(`  ${tag.padEnd(9)} ${name.padEnd(26)} ${JSON.stringify(index.key)}${index.collation ? " [collated]" : ""}`)
+    const notes = [index.collation ? "collated" : "", index.unique ? "unique" : "", index.partialFilterExpression ? "partial" : ""].filter(Boolean)
+    console.log(`  ${tag.padEnd(9)} ${name.padEnd(30)} ${JSON.stringify(index.key)}${notes.length ? ` [${notes.join(", ")}]` : ""}`)
 }
 
 if (missing.length) {
     console.log("\nDeclared by the schema but not in the database:")
-    for (const spec of missing) console.log(`  ${spec.name.padEnd(26)} ${JSON.stringify(spec.key)}${spec.collation ? " [collated]" : ""}`)
+    for (const spec of missing) {
+        const notes = [spec.collation ? "collated" : "", spec.unique ? "unique" : "", spec.partialFilterExpression ? "partial" : ""].filter(Boolean)
+        console.log(`  ${spec.name.padEnd(30)} ${JSON.stringify(spec.key)}${notes.length ? ` [${notes.join(", ")}]` : ""}`)
+    }
 }
 
 if (renamed.length) {
@@ -117,7 +121,12 @@ if (command === "list") {
 // left with a redundant index rather than without one the list queries need.
 for (const spec of missing) {
     console.log(`\n→ creating ${spec.name}`)
-    await leads.createIndex(spec.key, spec.collation ? { name: spec.name, collation: spec.collation } : { name: spec.name })
+    await leads.createIndex(spec.key, {
+        name: spec.name,
+        ...(spec.collation ? { collation: spec.collation } : {}),
+        ...(spec.unique ? { unique: true } : {}),
+        ...(spec.partialFilterExpression ? { partialFilterExpression: spec.partialFilterExpression } : {}),
+    })
 }
 
 for (const name of obsolete) {

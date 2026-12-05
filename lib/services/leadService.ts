@@ -95,26 +95,62 @@ export async function findRecentDuplicate(fingerprint: string) {
         .lean()
 }
 
+// Which DUPLICATE_WINDOW_MS-wide slice of time a lead was created in. With the
+// fingerprint it forms the unique index LEAD_DUPLICATE_INDEX, which is what
+// makes the duplicate guard a rule rather than a hope: the check above reads
+// and then the insert writes, and between those two steps a second request
+// carrying the same message can pass the same check — a double-click on a slow
+// connection, or a client retry, is enough.
+//
+// A bucket is exactly one window wide, so two leads inside one bucket are
+// always less than one window apart. That is the point: the index can only
+// ever reject a submission that findRecentDuplicate should have caught and
+// missed because two requests overlapped. A real second enquiry weeks later
+// lands in a different bucket and is accepted as a new lead, which is the
+// behaviour this project wants — a portfolio would rather hold two copies of
+// one message than silently swallow a returning client's second approach.
+export function duplicateBucket(at: Date = new Date()) {
+    return Math.floor(at.getTime() / DUPLICATE_WINDOW_MS)
+}
+
 type CreateMeta = { source?: LeadSource; ipHash: string; userAgent: string; fingerprint: string }
 
-export async function createLead(input: LeadFormValues, meta: CreateMeta) {
+// Either the lead that was written, or the ticket of the one that won the race.
+export type CreateLeadResult = { created: true; lead: Lead } | { created: false; ticketId: string }
+
+export async function createLead(input: LeadFormValues, meta: CreateMeta): Promise<CreateLeadResult> {
     const now = new Date()
     // Ticket ids are random; retry the rare collision instead of failing.
     for (let attempt = 0; attempt < 5; attempt += 1) {
         try {
-            return await LeadModel.create({
+            const lead = await LeadModel.create({
                 ...input,
                 ticketId: generateTicketId(LEAD_TICKET_PREFIX),
                 source: meta.source ?? "",
                 status: "new",
                 statusHistory: [{ status: "new", at: now }],
                 fingerprint: meta.fingerprint,
+                duplicateBucket: duplicateBucket(now),
                 ipHash: meta.ipHash,
                 userAgent: meta.userAgent.slice(0, 300),
             })
+            return { created: true, lead: lead as Lead }
         } catch (error) {
             const err = error as { code?: number; keyPattern?: Record<string, unknown> }
-            if (err.code === 11000 && err.keyPattern?.ticketId) continue
+            if (err.code !== 11000) throw error
+            // Two random ticket ids collided: allocate another one.
+            if (err.keyPattern?.ticketId) continue
+            if (err.keyPattern?.fingerprint) {
+                // The other request got there first. Hand back its reference,
+                // which is what the visitor would have been shown had the
+                // window check seen it.
+                const winner = await findRecentDuplicate(meta.fingerprint)
+                if (winner) return { created: false, ticketId: winner.ticketId }
+                // It was created and then permanently deleted in the moment
+                // between: nothing to point at, so let the next attempt write a
+                // new lead rather than failing the visitor.
+                continue
+            }
             throw error
         }
     }
