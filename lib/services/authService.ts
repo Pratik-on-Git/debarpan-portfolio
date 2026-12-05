@@ -67,6 +67,14 @@ export class MailDeliveryError extends Error {}
 // Email the code. Without working SMTP in development the code is printed to
 // the server console so the portal stays usable locally; in production a
 // failed send is an error (the admin must not be told a code is on its way).
+// The two console.warn calls below deliberately print a live sign-in code, and
+// are the only logging in the app that does NOT go through lib/logger.ts. That
+// is on purpose: the logger's contract is that nothing it emits may contain a
+// secret, because its output is meant to be shipped to an aggregator. These
+// lines are a development affordance for a human reading their own terminal,
+// they are unreachable in production (both are behind NODE_ENV !== production),
+// and routing them through the logger would make a structured, collectable
+// record of a working credential.
 export async function deliverCode(email: string, code: string, userAgent: string) {
     const html = adminOtpEmail({ code, minutes: CHALLENGE_TTL_SECONDS / 60, at: new Date(), userAgent })
 

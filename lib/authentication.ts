@@ -3,6 +3,7 @@ import { cookies } from "next/headers"
 import { connection } from "next/server"
 import { connectDB } from "@/lib/databaseConnection"
 import { response } from "@/lib/helperFunction"
+import { log } from "@/lib/logger"
 import { isSameOrigin } from "@/lib/request"
 import { SESSION_COOKIE, verifySession } from "@/lib/session"
 import AdminModel from "@/models/Admin.model"
@@ -57,7 +58,7 @@ export async function getCurrentAdmin(): Promise<CurrentAdmin | null> {
             sessionVersion: admin.sessionVersion ?? 1,
         }
     } catch (error) {
-        console.error("[auth] session check failed", (error as Error)?.message)
+        log.error("auth.session_check_failed", {}, error)
         return null
     }
 }

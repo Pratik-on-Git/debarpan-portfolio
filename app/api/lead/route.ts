@@ -4,6 +4,7 @@ import { connectDB } from "@/lib/databaseConnection"
 import { generateTicketId } from "@/lib/generateTicketId"
 import { catchError, readJsonBody, response, validationError } from "@/lib/helperFunction"
 import { LEAD_TICKET_PREFIX, MIN_FILL_MS } from "@/lib/leadConfig"
+import { log } from "@/lib/logger"
 import { rateLimit } from "@/lib/rateLimit"
 import { clientIp, hashIp, isSameOrigin } from "@/lib/request"
 import { leadNotificationRecipients, sendMail } from "@/lib/sendMail"
@@ -105,7 +106,7 @@ export async function POST(request: Request) {
             await LeadModel.updateOne(
                 { _id: lead._id },
                 { $set: result.success ? { notifiedAt: new Date(), notifyError: "" } : { notifyError: result.message.slice(0, 300) } }
-            ).catch((error) => console.error("[lead] notify status not saved", error?.message))
+            ).catch((error) => log.error("lead.notify_status_not_saved", { ticketId: lead.ticketId }, error))
         })
 
         return response(true, 201, "Message received.", { ticketId: lead.ticketId })

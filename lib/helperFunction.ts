@@ -1,6 +1,7 @@
 import { unstable_rethrow } from "next/navigation"
 import { NextResponse } from "next/server"
 import type { ZodError } from "zod"
+import { log } from "@/lib/logger"
 
 // One JSON envelope for every API route: { success, statusCode, message, data }.
 // Unlike EnergyFlow's older routes, the HTTP status always matches statusCode,
@@ -50,7 +51,7 @@ export function catchError(error: unknown, customMessage?: string) {
     // must keep propagating, not become a 500 JSON body.
     unstable_rethrow(error)
     const err = (error ?? {}) as MongoLikeError
-    console.error("[api]", err?.name ?? "Error", err?.message ?? error)
+    log.error("api.unhandled", {}, error)
 
     if (err.code === 11000) {
         const keys = Object.keys(err.keyPattern ?? {}).join(", ")
