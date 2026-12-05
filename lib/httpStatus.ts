@@ -181,6 +181,40 @@ export function resolveHttpStatus(error: unknown, fallback: HttpErrorCode = 500)
     return HTTP_STATUS_CATALOG[fallback]
 }
 
+// Database errors that mean "try again shortly", not "your request was wrong":
+// the server is fine, it just cannot reach MongoDB. They map to 503 with a
+// Retry-After rather than a 500.
+//
+// Both the driver-level names and the Mongoose-level wrappers are listed.
+// Mongoose 9 re-throws a connection failure as MongooseServerSelectionError —
+// note the double "o" — so a list carrying only the driver's
+// MongoServerSelectionError made the 503 path unreachable in practice: an
+// unreachable database produced a generic 500 with no Retry-After, while
+// /api/health correctly reported "degraded" at the same moment.
+//
+// Every name here is verified against the installed packages
+// (node_modules/mongodb/lib/error.js, node_modules/mongoose/lib/error/).
+const SERVICE_UNAVAILABLE_ERROR_NAMES: ReadonlySet<string> = new Set([
+    "MongoServerSelectionError",
+    "MongooseServerSelectionError",
+    "MongoNetworkError",
+    "MongoNetworkTimeoutError",
+    "MongoWaitQueueTimeoutError",
+    "MongoTopologyClosedError",
+    "MongoNotConnectedError",
+])
+
+// A missing MONGODB_URI counts too: the cause is configuration, but the
+// honest answer to the caller is still "this service cannot serve you now".
+const MISSING_URI_MARKER = "MONGODB_URI is not set"
+
+export function isServiceUnavailableError(error: unknown): boolean {
+    if (!error || typeof error !== "object") return false
+    const { name, message } = error as { name?: unknown; message?: unknown }
+    if (typeof name === "string" && SERVICE_UNAVAILABLE_ERROR_NAMES.has(name)) return true
+    return typeof message === "string" && message.includes(MISSING_URI_MARKER)
+}
+
 // Human-friendly fallback message when a fetch fails without a JSON envelope
 // (e.g. a reverse proxy 502/503/504 HTML page or a framework 405).
 export function defaultStatusMessage(status: number): string {

@@ -1,6 +1,7 @@
 import { unstable_rethrow } from "next/navigation"
 import { NextResponse } from "next/server"
 import type { ZodError } from "zod"
+import { isServiceUnavailableError } from "@/lib/httpStatus"
 import { log } from "@/lib/logger"
 
 // One JSON envelope for every API route: { success, statusCode, message, data }.
@@ -37,13 +38,6 @@ export function validationError(error: ZodError) {
 
 type MongoLikeError = { code?: number; keyPattern?: Record<string, unknown>; message?: string; name?: string }
 
-const SERVICE_UNAVAILABLE_ERRORS = new Set([
-    "MongoServerSelectionError",
-    "MongoNetworkError",
-    "MongoNetworkTimeoutError",
-    "MongoWaitQueueTimeoutError",
-])
-
 // Last-resort handler. Raw errors (stack traces, connection strings, query
 // shapes) are only returned in development.
 export function catchError(error: unknown, customMessage?: string) {
@@ -60,10 +54,10 @@ export function catchError(error: unknown, customMessage?: string) {
 
     const isDev = process.env.NODE_ENV === "development"
 
-    if (
-        (err.name && SERVICE_UNAVAILABLE_ERRORS.has(err.name)) ||
-        (typeof err.message === "string" && err.message.includes("MONGODB_URI is not set"))
-    ) {
+    // The name list lives in lib/httpStatus.ts, which is a pure module and so
+    // can be unit tested — this branch was silently unreachable before, and a
+    // list of magic strings with no test is exactly how that happens again.
+    if (isServiceUnavailableError(error)) {
         return response(
             false,
             503,
