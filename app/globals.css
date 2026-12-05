@@ -1748,6 +1748,14 @@ html[data-pf-header="floating"] .pf-sticky-sub {
    sign-in keep the light theme whatever the visitor picked here. */
 html:has([data-site="portfolio"]) {
   background-color: var(--color-pf-canvas);
+  /* Chrome saves a scroll anchor with the history entry and, on reload,
+     re-places the page relative to it. With sticky bars on the page (the
+     header, the local nav) it picks one as the anchor and restores to a
+     position that is ~260px further down every time, even if you reloaded
+     from the very top. Without anchoring Chrome restores the plain scroll
+     offset. Nothing here relies on anchoring: Lenis and ScrollTrigger own
+     the scroll, and media is sized before it loads. */
+  overflow-anchor: none;
 }
 html[data-pf-theme="dark"]:has([data-site="portfolio"]) {
   color-scheme: dark;
