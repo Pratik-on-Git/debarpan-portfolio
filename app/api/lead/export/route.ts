@@ -16,7 +16,7 @@ export async function GET(request: Request) {
 
         const searchParams = new URL(request.url).searchParams
         const params = parseLeadListParams(searchParams)
-        const { filter, sort } = buildLeadQuery(params)
+        const { filter, sort, collation } = buildLeadQuery(params)
 
         const rawIds = searchParams.get("ids")?.trim() ?? ""
         if (rawIds) {
@@ -36,7 +36,16 @@ export async function GET(request: Request) {
             return response(false, 413, `That's ${total} leads — narrow the filters to ${LEAD_LIMITS.exportMax} or fewer to export.`)
         }
 
-        const leads = await LeadModel.find(filter).sort(sort).lean()
+        // The export has to agree with what the owner is looking at. It was
+        // sorting without the list's collation, so "Name A-Z" on screen was
+        // case-insensitive while the CSV of that same view was not, and in a
+        // mixed-case list the two orders differed. `limit` is belt and braces
+        // behind the count check above: leads can arrive between counting and
+        // reading, and the ids branch has already been clamped to the same
+        // ceiling.
+        const exportQuery = LeadModel.find(filter).sort(sort).limit(LEAD_LIMITS.exportMax)
+        if (collation) exportQuery.collation(collation)
+        const leads = await exportQuery.lean()
         const csv = toCsv(
             ["Reference", "Received (UTC)", "Name", "Email", "Phone", "Company", "About", "From page", "Status", "Read", "Message", "Notes"],
             leads.map((lead) => [

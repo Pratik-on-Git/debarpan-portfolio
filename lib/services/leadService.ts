@@ -15,6 +15,7 @@ import {
     type LeadSource,
     type LeadStatus,
 } from "@/lib/leadConfig"
+import { LEAD_COLLATED_SORTS, LEAD_NAME_COLLATION, LEAD_SORT_KEYS } from "@/lib/leadIndexes"
 import type { LeadFormValues } from "@/lib/zodSchema"
 import LeadModel, { type Lead } from "@/models/Lead.model"
 
@@ -181,31 +182,46 @@ export function buildLeadQuery(params: Pick<LeadListParams, "view" | "q" | "stat
         })
     }
 
-    const sort: Record<string, SortOrder> =
-        params.sort === "oldest"
-            ? { createdAt: 1, _id: 1 }
-            : params.sort === "name"
-              ? { name: 1, createdAt: -1, _id: -1 }
-              : { createdAt: -1, _id: -1 }
+    // Declared in lib/leadIndexes.ts, beside the indexes that serve them.
+    const sort: Record<string, SortOrder> = LEAD_SORT_KEYS[params.sort]
 
-    return { filter, sort }
+    // Only the "Name A-Z" sort needs a collation, and asking for one anywhere
+    // else is expensive: a collated query cannot take its ordering from a
+    // simple-collation index, so MongoDB adds a blocking in-memory SORT and
+    // reads every matching document before the page limit can apply. This was
+    // on every list query, including the default one the admin table polls
+    // every 60 seconds. Measured with explain("executionStats") on the real
+    // collection — a sort of {createdAt: -1} on {deletedAt: null}:
+    //
+    //   with the collation:     SORT <- FETCH <- IXSCAN(lead_live_recent)
+    //   without the collation:  LIMIT <- FETCH <- IXSCAN(lead_live_recent)
+    //
+    // Dropping it does not change which leads match. Collation affects string
+    // comparison, and the only string predicates here are the search regexes
+    // (MongoDB does not apply collation to $regex at all) and $in sets of
+    // status / inquiryType, whose members are enum values this application
+    // writes itself, never visitor text — so there is no casing for a
+    // case-insensitive comparison to fold. It only ever changed the order.
+    const collation = LEAD_COLLATED_SORTS.includes(params.sort) ? LEAD_NAME_COLLATION : undefined
+
+    return { filter, sort, collation }
 }
 
 export async function listLeads(params: LeadListParams) {
-    const { filter, sort } = buildLeadQuery(params)
+    const { filter, sort, collation } = buildLeadQuery(params)
     const total = await LeadModel.countDocuments(filter)
     const pageCount = Math.max(1, Math.ceil(total / params.size))
     // A deleted last row or a stale bookmark can point past the end: serve the
     // last real page instead of an empty one.
     const page = Math.min(params.page, pageCount)
 
-    const items = await LeadModel.find(filter)
+    const query = LeadModel.find(filter)
         .sort(sort)
         .skip((page - 1) * params.size)
         .limit(params.size)
         .select(LEAD_LIST_FIELDS)
-        .collation({ locale: "en", strength: 2 })
-        .lean()
+    if (collation) query.collation(collation)
+    const items = await query.lean()
 
     return {
         items: items.map((lead) => serializeLead(lead as Lead)),
