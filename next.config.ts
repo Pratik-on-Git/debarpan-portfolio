@@ -1,4 +1,30 @@
 import type { NextConfig } from "next"
+import { loadEnvConfig } from "@next/env"
+import { validateBuildEnv } from "./lib/env.ts"
+
+// next.config.ts is evaluated BEFORE Next loads .env / .env.local, so
+// process.env is still bare here. This is Next's own loader, so the values the
+// check sees are exactly the ones the build will inline. Idempotent: Next calls
+// it again itself a moment later.
+loadEnvConfig(process.cwd(), isDevPhase())
+
+function isDevPhase() {
+    return process.env.NODE_ENV !== "production" && process.env.NEXT_PHASE !== "phase-production-build"
+}
+
+// Checked HERE, not in instrumentation.ts, because `register()` is not called
+// during `next build` (verified against Next 16.4.6: an unconditional throw in
+// it does not fail a build) — whereas this file is evaluated for every build,
+// dev server and start, so a throw stops a bad build before it writes anything.
+//
+// It has to be caught at build time: every public page is prerendered, so
+// NEXT_PUBLIC_SITE_URL is inlined into the HTML and is already fixed by the
+// time a server boots. Setting it only in the host's runtime environment is
+// too late. That was a live defect — the deployed site served
+// `<link rel="canonical" href="http://localhost:3000"/>` and a sitemap of
+// localhost URLs, because .env is gitignored and the variable was never set in
+// the project's settings.
+validateBuildEnv()
 
 const isDev = process.env.NODE_ENV !== "production"
 
