@@ -274,11 +274,23 @@ export const DESIGNER_CONTENT = {
                 // presentation), flipped 180° and full-bleed, as the design
                 // has it here; its own wider, more gradual fade never fully
                 // clears on the right.
+                //
+                // The only slide here NOT marked `unoptimized`, and the reason
+                // is the source: it is the case study's 2760×1406 lossless PNG,
+                // 9.0 MB, shared rather than exported again. The case study has
+                // always sent it through the optimizer; this slide did not, so
+                // the home page was serving all 9.0 MB raw — on its own more
+                // than the four PNG slides that were just converted, and more
+                // than the rest of the page's images put together. The reason
+                // the others stay unoptimized (keeping marble and photo grain
+                // out of a second lossy pass) does not apply here either: this
+                // copy is rotated 180°, decorative, `aria-hidden`, and sits
+                // under a gradient that covers its first 30% outright.
                 visual: {
                     kind: "art",
                     fit: "full",
                     fade: 100,
-                    art: { motif: "rings", tone: "amber", rotate: 180, unoptimized: true, image: { src: "/img/projects/tata-tiscon/results-chamber.png", alt: "", width: 2760, height: 1406 } },
+                    art: { motif: "rings", tone: "amber", rotate: 180, image: { src: "/img/projects/tata-tiscon/results-chamber.png", alt: "", width: 2760, height: 1406 } },
                 },
             },
             {

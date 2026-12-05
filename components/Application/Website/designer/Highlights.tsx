@@ -271,7 +271,22 @@ function CardVisual({ slide }: { slide: HighlightSlide }) {
                     <Artwork
                         art={visual.art}
                         id={`highlight-${slide.id}`}
-                        sizes={full ? "(min-width: 768px) 100vw, 100vw" : "(min-width: 768px) 75vw, 100vw"}
+                        // What the picture actually occupies, so the browser
+                        // picks the right derivative. These only matter for an
+                        // art image the optimizer handles (an `unoptimized`
+                        // one ships its source with no srcset at all), and the
+                        // card is never wider than 1180px — PAGE_FRAME caps at
+                        // 1280 with 50px gutters. Declaring 100vw had the
+                        // browser fetch the 1920-wide copy of the chamber
+                        // photo, 903 KB, to paint 1180px of card; the honest
+                        // figure gets the 1200-wide one at 422 KB. Below `md`
+                        // the visual stacks and fills the card, so it is the
+                        // full width at every size.
+                        sizes={
+                            full
+                                ? "(min-width: 1280px) 1180px, (min-width: 640px) calc(100vw - 100px), 100vw"
+                                : "(min-width: 1280px) 885px, (min-width: 768px) calc(74.96vw - 75px), (min-width: 640px) calc(100vw - 100px), 100vw"
+                        }
                         grain={1.6}
                         className="absolute inset-0 h-full w-full"
                     />
