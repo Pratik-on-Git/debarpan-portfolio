@@ -126,8 +126,10 @@ export default function ExperienceTabs({ items }: { items: Experience[] }) {
             nearest = distances.reduce((best, distance, index) => (distance < distances[best] ? index : best), 0)
             tabs.forEach((tab, index) => {
                 if (!tab) return
-                // A tab's own width away is fully out of focus.
-                const focus = index === nearest ? 0 : Math.min(1, distances[index] / (tab.offsetWidth || 1))
+                // Two tabs away is fully out of focus, so the one either side
+                // of the middle is only half out of it and sharpens the whole
+                // way in as it is swiped towards the middle.
+                const focus = index === nearest ? 0 : Math.min(1, distances[index] / (2 * (tab.offsetWidth || 1)))
                 tab.style.setProperty("--tab-focus", String(focus))
             })
         }
@@ -210,7 +212,7 @@ export default function ExperienceTabs({ items }: { items: Experience[] }) {
                         "[scrollbar-width:none] @max-2xl/screen:-mx-4 @max-2xl/screen:overflow-x-auto @max-2xl/screen:px-4 [&::-webkit-scrollbar]:hidden",
                         // The out-of-focus tabs melt into the panel at both
                         // edges instead of being cut off by it.
-                        carousel && "snap-x snap-mandatory overscroll-x-contain [mask-image:linear-gradient(to_right,transparent,#000_18%,#000_82%,transparent)]"
+                        carousel && "snap-x snap-mandatory overscroll-x-contain [mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)]"
                     )}
                 >
                     <div
@@ -306,9 +308,9 @@ export default function ExperienceTabs({ items }: { items: Experience[] }) {
 // the middle of the row, 1 = a tab's width or more away from it). CSS does the
 // mixing, so the scroll handler only ever writes one number per tab.
 const FOCUS_FALLOFF = {
-    filter: "blur(calc(var(--tab-focus, 0) * 3px))",
-    opacity: "calc(1 - var(--tab-focus, 0) * 0.55)",
-    scale: "calc(1 - var(--tab-focus, 0) * 0.08)",
+    filter: "blur(calc(var(--tab-focus, 0) * 1.4px))",
+    opacity: "calc(1 - var(--tab-focus, 0) * 0.35)",
+    scale: "calc(1 - var(--tab-focus, 0) * 0.05)",
     // The capsule of the wide row, carried by the tab in the middle itself:
     // it can't glide between copies of the same tab, and under the thumb it
     // belongs to wherever the row has been dragged to, not to the last tap.
