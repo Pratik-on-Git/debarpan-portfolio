@@ -44,7 +44,10 @@ export default function ProfileScreen({ variant = "responsive", decorative = fal
                 className={cn(
                     "grid grid-cols-[20.19cqw_1fr] grid-rows-[auto_auto_1fr] gap-x-[2.52cqw] px-[2.526cqw] pt-[2.526cqw]",
                     "[grid-template-areas:'photo_name'_'photo_bio'_'photo_path']",
-                    "@max-2xl/screen:grid-cols-[96px_1fr] @max-2xl/screen:grid-rows-none @max-2xl/screen:gap-x-3.5 @max-2xl/screen:px-4 @max-2xl/screen:pt-4",
+                    // The stacked layout's portrait column follows the screen below
+                    // 96px: on a 320px phone the screen is only ~240px wide, and a
+                    // fixed 96px column left too little beside it for the name.
+                    "@max-2xl/screen:grid-cols-[min(30cqw,96px)_1fr] @max-2xl/screen:grid-rows-none @max-2xl/screen:gap-x-3.5 @max-2xl/screen:px-4 @max-2xl/screen:pt-4",
                     "@max-2xl/screen:[grid-template-areas:'photo_name'_'bio_bio'_'path_path']"
                 )}
             >
@@ -57,7 +60,7 @@ export default function ProfileScreen({ variant = "responsive", decorative = fal
                     className="pf-focus-step aspect-192/206 rounded-[2.524cqw] [grid-area:photo] @max-2xl/screen:rounded-2xl"
                 />
 
-                <h2 style={focusStep(4)} className="pf-focus-step mt-[0.55cqw] text-[5.433cqw] leading-[1.15] font-normal tracking-[-0.05em] text-pf-strong [grid-area:name] @max-2xl/screen:mt-0 @max-2xl/screen:self-center @max-2xl/screen:text-[32px]">
+                <h2 style={focusStep(4)} className="pf-focus-step mt-[0.55cqw] text-[5.433cqw] leading-[1.15] font-normal tracking-[-0.05em] text-pf-strong [grid-area:name] @max-2xl/screen:mt-0 @max-2xl/screen:self-center @max-2xl/screen:text-[min(10.4cqw,32px)]">
                     {profile.name}
                 </h2>
 

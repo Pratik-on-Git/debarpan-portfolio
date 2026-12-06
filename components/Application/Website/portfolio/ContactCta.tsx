@@ -30,13 +30,15 @@ type ContactCtaProps = {
 // Motion: both headline lines rise out of their masks, then the lead and the
 // buttons fade up; button labels roll on hover.
 const ContactCta = ({ source, title, accent, lead, label, band = "default" }: ContactCtaProps) => (
-    <section aria-labelledby={`cta-${source}`} className={band === "tight" ? "py-24 sm:py-32 lg:py-[150px]" : "py-32 sm:py-40 lg:py-[200px]"}>
+    <section aria-labelledby={`cta-${source}`} className={band === "tight" ? "py-16 sm:py-32 lg:py-[150px]" : "py-20 sm:py-40 lg:py-[200px]"}>
         <div className={`${PAGE_FRAME} flex flex-col items-center gap-7 text-center sm:gap-9`}>
             <RevealLines
                 id={`cta-${source}`}
                 lines={[title, <span key="accent" className="pf-text-gradient-warm pb-[0.08em]">{accent}</span>]}
                 lineClassName="w-fit mx-auto"
-                className="text-[clamp(3rem,7.5vw,6rem)] leading-none font-medium tracking-[-0.04em] text-balance text-pf-ink"
+                // 2.75rem, not 3: "feel effortless." needs ~6.2× the font size in
+                // width, which at 48px is wider than a 320px screen's content box.
+                className="text-[clamp(2.75rem,7.5vw,6rem)] leading-none font-medium tracking-[-0.04em] text-balance text-pf-ink"
             />
             {lead && (
                 <p data-reveal="up" style={revealDelay(220)} className="max-w-[620px] text-[clamp(1.125rem,1.9vw,1.5rem)] leading-[1.25] tracking-[-0.015em] text-pretty text-pf-muted">

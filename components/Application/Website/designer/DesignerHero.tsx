@@ -45,7 +45,14 @@ export default function DesignerHero() {
                             <Emphasis key={line} text={line} />
                         ))}
                         style={{ ...revealDelay(120), ...focusStep(1) }}
-                        className="pf-focus-step max-w-[11em] text-[clamp(2rem,4.4cqw,3.25rem)] leading-[1.15] font-normal tracking-[-0.03em] text-pf-ink/48"
+                        // Phones size the headline off the card itself (min(), so it
+                        // stops growing before `sm` takes over) rather than off a
+                        // fixed minimum: at 32px the design's three lines each wrapped
+                        // again on a 375px screen and "E." was left alone on a fifth.
+                        // The 11em measure is a desktop device — below `sm` the card is
+                        // already narrower than that, and keeping it only forced an
+                        // earlier wrap.
+                        className="pf-focus-step text-[min(7.1cqw,1.75rem)] leading-[1.15] font-normal tracking-[-0.03em] text-pf-ink/48 sm:max-w-[11em] sm:text-[clamp(2rem,4.4cqw,3.25rem)]"
                     />
 
                     <div style={focusStep(2)} className="pf-focus-step mt-10 sm:mx-auto sm:mt-[8.9cqw] sm:w-[83.9cqw]">

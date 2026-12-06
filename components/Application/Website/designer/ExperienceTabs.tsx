@@ -256,7 +256,11 @@ export default function ExperienceTabs({ items }: { items: Experience[] }) {
                                         onKeyDown={real ? onKeyDown : undefined}
                                         className={cn(
                                             "relative h-[3.684cqw] rounded-[0.842cqw] px-[2.526cqw] text-[1.684cqw] whitespace-nowrap transition-colors duration-300",
-                                            "@max-2xl/screen:h-[35px] @max-2xl/screen:rounded-lg @max-2xl/screen:px-4 @max-2xl/screen:text-[15px]",
+                                            // 44px on the stacked (phone) screen: the
+                                            // design's 35px row is under the comfortable
+                                            // tap size, and these are the screen's only
+                                            // controls.
+                                            "@max-2xl/screen:h-11 @max-2xl/screen:rounded-lg @max-2xl/screen:px-4 @max-2xl/screen:text-[15px]",
                                             "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pf-lilac",
                                             selected ? "text-pf-cream" : "text-pf-dim hover:text-pf-cream",
                                             !carousel && selected && !capsule && "bg-pf-raised",

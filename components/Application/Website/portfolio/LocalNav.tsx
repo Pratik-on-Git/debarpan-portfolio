@@ -50,6 +50,11 @@ const ACTIVE_LINE = 0.35
 export default function LocalNav({ label, title, back, items, cta, ctaVariant = "primary", ctaFloatMobile, filter }: LocalNavProps) {
     const [current, setCurrent] = useState<string | undefined>(items[0]?.id)
     const [stuck, setStuck] = useState(false)
+    // True in the last stretch of the page, where the closing CTA and the
+    // footer carry the same action (and their own contact details): the
+    // floating phone CTA steps out of the way there instead of sitting on top
+    // of the copyright line.
+    const [atEnd, setAtEnd] = useState(false)
     // A zero-height marker where the bar sits in the flow. The bar itself
     // can't be measured for this: it is translated out of view while the
     // header floats over it, which would move its own rect.
@@ -61,6 +66,13 @@ export default function LocalNav({ label, title, back, items, cta, ctaVariant = 
         const update = () => {
             frame = 0
             if (sentinel.current) setStuck(sentinel.current.getBoundingClientRect().top < 0)
+            // One viewport-ish from the bottom is where the closing CTA has
+            // come into view on every page that floats the CTA.
+            // The page has to be long enough for "the end" to mean anything —
+            // on a short one the whole document is already that last stretch,
+            // and the pill would never show at all.
+            const page = document.documentElement.scrollHeight
+            setAtEnd(page > window.innerHeight * 2 && window.scrollY + window.innerHeight >= page - window.innerHeight * 0.75)
             if (!spy) return
             const line = window.innerHeight * ACTIVE_LINE
             let next: string | undefined = items[0]?.id
@@ -90,7 +102,15 @@ export default function LocalNav({ label, title, back, items, cta, ctaVariant = 
             {items.map((item) => {
                 const active = item.id === (filter ? filter.selected : current)
                 const className = cn(
-                    "block rounded-md px-1.5 py-1 text-sm leading-[1.45] whitespace-nowrap transition-colors duration-200 sm:px-0",
+                    // Phones give each link the bar's full 44px height to tap;
+                    // from `sm` it goes back to the design's inline text.
+                    // `relative`: RollText's `sr-only` copy is absolutely
+                    // positioned, so without a containing block here it resolved
+                    // against the sticky bar — outside the scroller — and so
+                    // escaped its clip, widening the document by however far the
+                    // last link sat past the right edge (38px on a 375px phone
+                    // with a case study's longer nav).
+                    "relative flex min-h-11 items-center rounded-md px-1.5 text-sm leading-[1.45] whitespace-nowrap transition-colors duration-200 sm:min-h-0 sm:px-0 sm:py-1",
                     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pf-lilac",
                     active ? "text-pf-ink" : "text-pf-muted hover:text-pf-ink"
                 )
@@ -133,7 +153,13 @@ export default function LocalNav({ label, title, back, items, cta, ctaVariant = 
         ? renderAction(
               cn(
                   pillClassName({ variant: ctaVariant, size: "sm" }),
-                  "fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 shadow-lg shadow-black/25 sm:hidden"
+                  // 44px tall on a phone, and it fades out over the closing
+                  // CTA and footer so it never covers them.
+                  "fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 h-11 px-5 shadow-lg shadow-black/25 sm:hidden",
+                  // `visibility` is in the transition so the hidden pill leaves
+                  // the tab order only once it has faded, not the moment it starts.
+                  "transition-[opacity,translate,visibility] duration-500 ease-(--ease-pf)",
+                  atEnd && "invisible translate-y-4 opacity-0"
               )
           )
         : null

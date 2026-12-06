@@ -81,7 +81,9 @@ export function ProjectButton({
 
 // "View case study ›" text link; same coming-soon treatment without an href.
 export function ChevronLink({ href, children, className }: { href?: string; children: ReactNode; className?: string }) {
-    const classes = cn("inline-flex items-center gap-1 text-lg tracking-[-0.015em] text-pf-lilac", className)
+    // `py-2.5 -my-2.5` grows the hit area of an 18px text link to ~46px tall
+    // without changing where it sits in a row.
+    const classes = cn("inline-flex items-center gap-1 py-2.5 -my-2.5 text-lg tracking-[-0.015em] text-pf-lilac", className)
     if (!href) {
         return (
             <span aria-disabled="true" title="Coming soon" className={cn(classes, "opacity-60")}>

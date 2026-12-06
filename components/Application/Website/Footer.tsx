@@ -8,7 +8,9 @@ import { PAGE_FRAME } from "./portfolio/Section"
 import FooterLights from "./FooterLights"
 import SectionLink from "./SectionLink"
 
-const LINK = "text-[13px] leading-[1.45] text-pf-muted transition-colors duration-300 hover:text-pf-ink"
+// On phones each link gets a 44px row to tap (the list closes up to keep the
+// column about as tall); from `sm` it is the design's plain 13px line again.
+const LINK = "inline-flex min-h-11 items-center text-[13px] leading-[1.45] text-pf-muted transition-colors duration-300 hover:text-pf-ink sm:min-h-0"
 
 // Site footer from the design: a full-width hairline on top, then
 // Navigation / Studio / Connect columns (120px apart), an 1180px hairline and
@@ -89,7 +91,7 @@ const Footer = () => {
                 </div>
 
                 <hr className="border-pf-line" />
-                <div className="flex flex-col gap-2 text-[13px] leading-[1.45] text-pf-subtle sm:flex-row sm:justify-between">
+                <div className="flex flex-col gap-2 pb-[env(safe-area-inset-bottom)] text-[13px] leading-[1.45] text-pf-subtle sm:flex-row sm:justify-between sm:pb-0">
                     <p>
                         Copyright © {SITE.copyrightYear} {SITE.name}. All rights reserved.
                     </p>
@@ -104,7 +106,7 @@ function Column({ title, index, children }: { title: string; index: number; chil
     return (
         <nav aria-label={title} data-reveal="up" style={revealDelay(index * STAGGER_MS)}>
             <h2 className="text-[13px] leading-[1.45] font-medium text-pf-ink">{title}</h2>
-            <ul className="mt-3 flex flex-col gap-3 text-[13px] leading-[1.45]">{children}</ul>
+            <ul className="mt-1 flex flex-col text-[13px] leading-[1.45] sm:mt-3 sm:gap-3">{children}</ul>
         </nav>
     )
 }

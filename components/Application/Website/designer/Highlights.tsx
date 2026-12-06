@@ -153,11 +153,15 @@ export default function Highlights() {
 
                 {many && (
                     <div data-reveal="up" onKeyDown={onKeyDown} className="mt-8 flex justify-center sm:mt-[50px]">
-                        <div className="flex items-center gap-[11px]">
+                        {/* Phones shrink the whole pager (44px controls, a tighter
+                            dot rack): at the design's 54px it needed 316px of row,
+                            more than a 320px screen has, and the arrows were cut
+                            off by the section's own clip. */}
+                        <div className="flex items-center gap-2 sm:gap-[11px]">
                             <PagerButton label="Previous project" disabled={current === 0} onClick={() => go(current - 1)}>
                                 <ChevronLeftIcon className="size-5 transition-transform duration-300 ease-(--ease-pf) group-enabled:group-hover:-translate-x-0.5" strokeWidth={2.5} />
                             </PagerButton>
-                            <div className="flex h-[54px] items-center gap-2 rounded-[28px] bg-pf-chip px-5 backdrop-blur-[2px]">
+                            <div className="flex h-11 items-center gap-1.5 rounded-[28px] bg-pf-chip px-3 backdrop-blur-[2px] sm:h-[54px] sm:gap-2 sm:px-5">
                                 {slides.map((slide, dot) => (
                                     <button
                                         key={slide.id}
@@ -166,8 +170,15 @@ export default function Highlights() {
                                         aria-label={`Show ${slide.name}`}
                                         aria-current={dot === current ? "true" : undefined}
                                         className={cn(
-                                            "h-2 rounded-full transition-[width,background-color] duration-500 ease-(--ease-pf) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pf-lilac",
-                                            dot === current ? "w-[50px] bg-pf-chip-ink" : "w-2 bg-pf-chip-dim hover:bg-[var(--pf-chip-dim-hover)]"
+                                            // The dot is 8px tall by design, which is
+                                            // far too small to tap: an invisible
+                                            // pseudo-element gives it a 44px-tall hit
+                                            // area without moving anything.
+                                            "relative h-2 rounded-full transition-[width,background-color] duration-500 ease-(--ease-pf) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pf-lilac",
+                                            // 3px, so neighbouring hit areas meet without
+                                            // overlapping at the 6px phone gap.
+                                            "after:absolute after:-inset-x-[3px] after:-inset-y-[18px] after:content-['']",
+                                            dot === current ? "w-8 bg-pf-chip-ink sm:w-[50px]" : "w-2 bg-pf-chip-dim hover:bg-[var(--pf-chip-dim-hover)]"
                                         )}
                                     />
                                 ))}
@@ -189,7 +200,10 @@ export default function Highlights() {
 const ENTER = "transition-[opacity,translate] duration-700 ease-(--ease-pf) group-data-[active=false]/card:translate-y-6 group-data-[active=false]/card:opacity-0 group-data-[active=false]/card:delay-0"
 
 // One 1180 × 670 card. Positions are the design's, in cqw of the card
-// (px ÷ 11.8); phones stack the copy above a cropped visual. The design's
+// (px ÷ 11.8); phones and tablets stack the copy above a cropped visual — the
+// designed absolute layout starts at `lg`, because scaled down to a 768px
+// tablet the 1180/670 frame crowded the copy into the "View Project" pill.
+// The design's
 // 50px gaps are measured between cap heights (leading-trim), so as CSS
 // margins between 60px line boxes they come out at ~27px.
 function HighlightCard({ slide, active, position, many }: { slide: HighlightSlide; active: boolean; position: string; many: boolean }) {
@@ -202,13 +216,13 @@ function HighlightCard({ slide, active, position, many }: { slide: HighlightSlid
             data-active={active}
             className={cn(
                 CARD,
-                "group/card relative isolate flex w-full shrink-0 flex-col overflow-clip transition-opacity duration-700 md:block md:aspect-1180/670",
+                "group/card relative isolate flex w-full shrink-0 flex-col overflow-clip transition-opacity duration-700 lg:block lg:aspect-1180/670",
                 active ? "opacity-100" : "opacity-40"
             )}
         >
             <CardVisual slide={slide} />
 
-            <div className="relative z-10 px-6 pt-10 md:absolute md:top-[7.4cqw] md:left-[4.27cqw] md:w-[43cqw] md:p-0">
+            <div className="relative z-10 px-6 pt-10 lg:absolute lg:top-[7.4cqw] lg:left-[4.27cqw] lg:w-[43cqw] lg:p-0">
                 <h3 style={focusStep(1)} className={cn(ENTER, "pf-focus-step text-[clamp(2rem,4.4cqw,3.25rem)] leading-[1.15] font-medium tracking-[-0.03em] text-pf-strong delay-100")}>
                     {slide.heading.map((line) => (
                         <span key={line} className="block">
@@ -221,7 +235,7 @@ function HighlightCard({ slide, active, position, many }: { slide: HighlightSlid
                         style={focusStep(2)}
                         className={cn(
                             ENTER,
-                            "pf-focus-step mt-6 pb-[0.1em] text-[clamp(2rem,4.4cqw,3.25rem)] leading-[1.15] font-medium tracking-[-0.03em] pf-text-gradient delay-200 md:mt-[2.33cqw]"
+                            "pf-focus-step mt-6 pb-[0.1em] text-[clamp(2rem,4.4cqw,3.25rem)] leading-[1.15] font-medium tracking-[-0.03em] pf-text-gradient delay-200 lg:mt-[2.33cqw]"
                         )}
                     >
                         {slide.accent}
@@ -232,7 +246,7 @@ function HighlightCard({ slide, active, position, many }: { slide: HighlightSlid
                     style={{ ...focusStep(3), ["--desc-w" as string]: `${slide.descriptionWidth ?? 37.3}cqw` } as CSSProperties}
                     className={cn(
                         ENTER,
-                        "pf-focus-step mt-6 max-w-[440px] whitespace-pre-line text-base leading-[1.3] tracking-[-0.015em] text-pf-subtle delay-300 md:mt-[2.29cqw] md:max-w-(--desc-w) md:text-[clamp(0.95rem,1.7cqw,1.25rem)]"
+                        "pf-focus-step mt-6 max-w-[440px] whitespace-pre-line text-base leading-[1.3] tracking-[-0.015em] text-pf-subtle delay-300 lg:mt-[2.29cqw] lg:max-w-(--desc-w) lg:text-[clamp(0.95rem,1.7cqw,1.25rem)]"
                     )}
                 >
                     <span className="sr-only">{slide.name}: </span>
@@ -240,7 +254,7 @@ function HighlightCard({ slide, active, position, many }: { slide: HighlightSlid
                 </p>
             </div>
 
-            <div style={focusStep(4)} className={cn(ENTER, "pf-focus-step relative z-10 mx-6 mt-8 flex flex-wrap items-center gap-3 self-start delay-[400ms] sm:gap-4 md:absolute md:top-[47.8cqw] md:left-[4.24cqw] md:m-0")}>
+            <div style={focusStep(4)} className={cn(ENTER, "pf-focus-step relative z-10 mx-6 mt-8 flex flex-wrap items-center gap-3 self-start delay-[400ms] sm:gap-4 lg:absolute lg:top-[47.8cqw] lg:left-[4.24cqw] lg:m-0")}>
                 <ProjectButton href={slide.href} label={highlights.cta} pendingLabel={highlights.pendingCta} />
                 {!slide.href && (
                     <Link href={SEE_ALL_HREF} className={pillClassName({ variant: "ghost" })}>
@@ -261,11 +275,11 @@ function CardVisual({ slide }: { slide: HighlightSlide }) {
         const full = visual.fit === "full"
         const fade = visual.fade ?? 78.42
         return (
-            <div aria-hidden className="relative order-last mt-8 aspect-square md:absolute md:inset-0 md:mt-0 md:aspect-auto">
+            <div aria-hidden className="relative order-last mt-8 aspect-square lg:absolute lg:inset-0 lg:mt-0 lg:aspect-auto">
                 <div
                     className={cn(
                         "absolute inset-0 transition-[scale] duration-[1400ms] ease-(--ease-pf) group-data-[active=false]/card:scale-105",
-                        !full && "md:left-auto md:w-[74.96cqw]"
+                        !full && "lg:left-auto lg:w-[74.96cqw]"
                     )}
                 >
                     <Artwork
@@ -279,13 +293,13 @@ function CardVisual({ slide }: { slide: HighlightSlide }) {
                         // 1280 with 50px gutters. Declaring 100vw had the
                         // browser fetch the 1920-wide copy of the chamber
                         // photo, 903 KB, to paint 1180px of card; the honest
-                        // figure gets the 1200-wide one at 422 KB. Below `md`
+                        // figure gets the 1200-wide one at 422 KB. Below `lg`
                         // the visual stacks and fills the card, so it is the
                         // full width at every size.
                         sizes={
                             full
                                 ? "(min-width: 1280px) 1180px, (min-width: 640px) calc(100vw - 100px), 100vw"
-                                : "(min-width: 1280px) 885px, (min-width: 768px) calc(74.96vw - 75px), (min-width: 640px) calc(100vw - 100px), 100vw"
+                                : "(min-width: 1280px) 885px, (min-width: 1024px) calc(74.96vw - 75px), (min-width: 640px) calc(100vw - 100px), 100vw"
                         }
                         grain={1.6}
                         className="absolute inset-0 h-full w-full"
@@ -293,7 +307,7 @@ function CardVisual({ slide }: { slide: HighlightSlide }) {
                 </div>
                 <div
                     className={cn(
-                        "absolute inset-0 bg-[linear-gradient(180deg,var(--fade-color)_0%,transparent_55%)] md:right-auto md:w-(--fade) md:bg-[linear-gradient(90deg,var(--fade-color)_30.43%,transparent_100%)]",
+                        "absolute inset-0 bg-[linear-gradient(180deg,var(--fade-color)_0%,transparent_55%)] lg:right-auto lg:w-(--fade) lg:bg-[linear-gradient(90deg,var(--fade-color)_30.43%,transparent_100%)]",
                         full ? "[--fade-color:var(--color-pf-canvas)] pf-light:[--fade-color:var(--color-pf-card)]" : "[--fade-color:var(--color-pf-card)]"
                     )}
                     style={{ ["--fade" as string]: `${fade}cqw` } as CSSProperties}
@@ -303,14 +317,14 @@ function CardVisual({ slide }: { slide: HighlightSlide }) {
     }
     if (visual.renders) return <PhoneRenderVisual renders={visual.renders} />
     return (
-        <div aria-hidden className="relative order-last mt-8 h-[110cqw] overflow-hidden md:absolute md:inset-0 md:mt-0 md:h-auto">
+        <div aria-hidden className="relative order-last mt-8 h-[110cqw] overflow-hidden lg:absolute lg:inset-0 lg:mt-0 lg:h-auto">
             {/* Periwinkle → cobalt glow from the right (a gradient: the design's 330px blur is costly to paint). */}
             <div className="pf-glow-slide absolute inset-0" />
-            <div className="absolute top-[-62cqw] left-[6cqw] w-[60cqw] transition-[opacity,translate] duration-[1100ms] ease-(--ease-pf) group-data-[active=false]/card:-translate-y-8 group-data-[active=false]/card:opacity-0 md:top-[-37.99cqw] md:left-[54.25cqw] md:w-[37.3cqw]">
-                <PhoneMockup screen={visual.back} label={slide.name} variant="back" sizes="(min-width: 768px) 38vw, 60vw" />
+            <div className="absolute top-[-62cqw] left-[6cqw] w-[60cqw] transition-[opacity,translate] duration-[1100ms] ease-(--ease-pf) group-data-[active=false]/card:-translate-y-8 group-data-[active=false]/card:opacity-0 lg:top-[-37.99cqw] lg:left-[54.25cqw] lg:w-[37.3cqw]">
+                <PhoneMockup screen={visual.back} label={slide.name} variant="back" sizes="(min-width: 1024px) 38vw, 60vw" />
             </div>
-            <div className="absolute top-[16cqw] left-[38cqw] w-[58cqw] transition-[opacity,translate] delay-150 duration-[1100ms] ease-(--ease-pf) group-data-[active=false]/card:translate-x-12 group-data-[active=false]/card:translate-y-10 group-data-[active=false]/card:opacity-0 group-data-[active=false]/card:delay-0 md:top-[21.02cqw] md:left-[67.73cqw] md:w-[35.68cqw]">
-                <PhoneMockup screen={visual.front} label={slide.name} sizes="(min-width: 768px) 36vw, 58vw" />
+            <div className="absolute top-[16cqw] left-[38cqw] w-[58cqw] transition-[opacity,translate] delay-150 duration-[1100ms] ease-(--ease-pf) group-data-[active=false]/card:translate-x-12 group-data-[active=false]/card:translate-y-10 group-data-[active=false]/card:opacity-0 group-data-[active=false]/card:delay-0 lg:top-[21.02cqw] lg:left-[67.73cqw] lg:w-[35.68cqw]">
+                <PhoneMockup screen={visual.front} label={slide.name} sizes="(min-width: 1024px) 36vw, 58vw" />
             </div>
         </div>
     )
@@ -318,23 +332,23 @@ function CardVisual({ slide }: { slide: HighlightSlide }) {
 
 // The design's own phone renders. Both files are already cut by the card's
 // top, right and bottom edges, so they're placed in one box — the card's
-// right-hand 556 × 670px (from x = 624) — in % of that box: from `md` the box
+// right-hand 556 × 670px (from x = 624) — in % of that box: from `lg` the box
 // sits there on the card, below it the same box spans the card's width, so
 // the composition (and its crops) stays exactly the design's. Measured from
 // the files: back phone body 440px wide = 869 image px, its left edge at
 // 640px; front phone body at (799, 248), 2× its file.
-const RENDER_BOX = "relative aspect-[556/670] w-full md:absolute md:top-0 md:right-0 md:aspect-auto md:h-full md:w-[47.12cqw]"
+const RENDER_BOX = "relative aspect-[556/670] w-full lg:absolute lg:top-0 lg:right-0 lg:aspect-auto lg:h-full lg:w-[47.12cqw]"
 
 function PhoneRenderVisual({ renders }: { renders: PhoneRenders }) {
     return (
-        <div aria-hidden className="relative order-last mt-8 md:absolute md:inset-0 md:mt-0">
+        <div aria-hidden className="relative order-last mt-8 lg:absolute lg:inset-0 lg:mt-0">
             <div className="pf-glow-slide absolute inset-0" />
             <div className={RENDER_BOX}>
                 <div className="absolute top-0 left-[0.17%] w-[89.28%] transition-[opacity,translate] duration-[1100ms] ease-(--ease-pf) group-data-[active=false]/card:-translate-y-8 group-data-[active=false]/card:opacity-0">
-                    <Image src={renders.back.src} alt="" width={renders.back.width} height={renders.back.height} draggable={false} sizes="(min-width: 768px) 42vw, 90vw" className="h-auto w-full" />
+                    <Image src={renders.back.src} alt="" width={renders.back.width} height={renders.back.height} draggable={false} sizes="(min-width: 1024px) 42vw, 90vw" className="h-auto w-full" />
                 </div>
                 <div className="absolute top-[34.93%] left-[28.99%] w-[70.95%] transition-[opacity,translate] delay-150 duration-[1100ms] ease-(--ease-pf) group-data-[active=false]/card:translate-x-12 group-data-[active=false]/card:translate-y-10 group-data-[active=false]/card:opacity-0 group-data-[active=false]/card:delay-0">
-                    <Image src={renders.front.src} alt="" width={renders.front.width} height={renders.front.height} draggable={false} sizes="(min-width: 768px) 34vw, 71vw" className="h-auto w-full" />
+                    <Image src={renders.front.src} alt="" width={renders.front.width} height={renders.front.height} draggable={false} sizes="(min-width: 1024px) 34vw, 71vw" className="h-auto w-full" />
                 </div>
             </div>
         </div>
@@ -352,7 +366,7 @@ function PagerButton({ label, disabled, onClick, children }: { label: string; di
             onClick={onClick}
             disabled={disabled}
             aria-label={label}
-            className="group flex size-[54px] items-center justify-center rounded-full bg-pf-strong text-pf-canvas backdrop-blur-[2px] transition-[background-color,color,scale] duration-300 ease-(--ease-pf) hover:bg-pf-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pf-lilac active:scale-95 disabled:cursor-default disabled:bg-pf-chip disabled:text-pf-chip-dim disabled:hover:bg-pf-chip disabled:active:scale-100"
+            className="group flex size-11 items-center justify-center rounded-full bg-pf-strong sm:size-[54px] text-pf-canvas backdrop-blur-[2px] transition-[background-color,color,scale] duration-300 ease-(--ease-pf) hover:bg-pf-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pf-lilac active:scale-95 disabled:cursor-default disabled:bg-pf-chip disabled:text-pf-chip-dim disabled:hover:bg-pf-chip disabled:active:scale-100"
         >
             {children}
         </button>
