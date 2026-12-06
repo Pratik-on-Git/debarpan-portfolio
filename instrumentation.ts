@@ -7,7 +7,7 @@ import type { Instrumentation } from "next"
 // or wrong environment variables produced a site that looked completely healthy
 // and then failed — sometimes silently and wrongly — at first use. See lib/env.ts.
 export async function register() {
-    const { validateBuildEnv, validateRuntimeEnv } = await import("@/lib/env")
+    const { validateBuildEnv, EnvironmentError, runtimeEnvReport } = await import("@/lib/env")
 
     // Verified against Next 16.4.6: `register` is NOT called during
     // `next build`, so the build-time check lives in next.config.ts instead.
@@ -17,7 +17,54 @@ export async function register() {
         return
     }
 
-    validateRuntimeEnv()
+    let report
+    try {
+        report = runtimeEnvReport()
+    } catch (error) {
+        // The checker itself failing must not be the thing that takes the site
+        // down either — that is the whole point of what follows.
+        await reportBadEnvironment(error, [])
+        return
+    }
+    if (report.ok) return
+
+    await reportBadEnvironment(new EnvironmentError(report.problems), report.keys)
+}
+
+// Why a misconfigured deploy no longer refuses to serve in production.
+//
+// `register()` used to call validateRuntimeEnv(), which throws. That throw is
+// not scoped to the thing that is missing: Next awaits instrumentation before
+// it runs ANY server code, and — verified in
+// node_modules/next/dist/build/templates/middleware.js — the Node-runtime
+// proxy awaits it too. So one unset variable in the host's project settings
+// took down every request that reaches a function: /works/<slug>, /admin/*,
+// /auth/* (matched by proxy.ts) and every /api route, as an opaque
+// "Internal Server Error" with no clue on the page. Only the prerendered
+// pages the CDN serves without invoking anything stayed up, which is why the
+// site looked half-alive rather than broken. That was a live outage: every
+// case study 500ed while the home page was fine.
+//
+// The build-time gate in next.config.ts is unchanged and still hard-fails —
+// that is where a bad value can still be caught before anything is written.
+// At runtime the rule is instead: fail where the missing thing is actually
+// needed. connectDB(), secretKey() and configuredAdminEmail() each already
+// check their own variable and fail on use ("defence in depth", lib/env.ts),
+// so admin and the lead API still refuse to work with a bad config — while
+// the public portfolio, which needs none of them, keeps serving.
+//
+// The cost of not throwing is that a bad deploy no longer announces itself by
+// dying, so it has to announce itself some other way: one structured error log
+// per server instance, and `configuration: "invalid"` from GET /api/health
+// (which also turns 503, so an uptime monitor catches it).
+async function reportBadEnvironment(error: unknown, keys: string[]) {
+    const { log } = await import("@/lib/logger")
+    // Names only, never values — the same rule the health endpoint follows.
+    log.error("env.invalid", { keys: keys.join(",") || null }, error)
+
+    // On a developer's machine the old behaviour is the useful one: stop now,
+    // with the list, instead of letting them chase a 500 later.
+    if (process.env.NODE_ENV !== "production") throw error
 }
 
 // Every server-side error Next catches, as one structured line. Without this,

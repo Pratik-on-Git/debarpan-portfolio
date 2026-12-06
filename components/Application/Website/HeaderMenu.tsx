@@ -109,6 +109,11 @@ function Menu({ pathname }: { pathname: string | null }) {
                             return (
                                 <li key={item.href}>
                                     <SheetClose
+                                        // It renders the <Link> (an <a>), not a
+                                        // <button>, so Base UI has to add the
+                                        // button semantics itself rather than
+                                        // assume the element already has them.
+                                        nativeButton={false}
                                         render={
                                             <Link
                                                 href={item.href}

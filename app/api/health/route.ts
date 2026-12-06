@@ -1,6 +1,7 @@
 import mongoose from "mongoose"
 import { connection } from "next/server"
 import { connectDB } from "@/lib/databaseConnection"
+import { runtimeEnvReport } from "@/lib/env"
 import { log } from "@/lib/logger"
 import { LEAD_DUPLICATE_INDEX } from "@/lib/leadIndexes"
 import { isMailConfigured } from "@/lib/sendMail"
@@ -15,14 +16,18 @@ import { isMailConfigured } from "@/lib/sendMail"
 // scope and `robots.ts` already disallows /api/, so it is neither indexed nor
 // protected: it just says nothing worth stealing.
 //
-// Not the same check as lib/env.ts: that one runs at boot and refuses to serve
-// at all. This one answers whether a server that did boot can still reach its
-// dependencies right now.
+// Not the same check as lib/env.ts: that one runs at boot. Since a bad
+// environment no longer kills the server (instrumentation.ts explains why),
+// this is where it becomes visible from outside — by NAME only, never by
+// value. The names are all in .env.example in the repo, so they give an
+// attacker nothing; without them the owner's only way to tell a missing
+// variable from a broken database is the host's function logs.
 export async function GET() {
     // Never prerendered or cached: a stale "ok" is worse than no check.
     await connection()
 
     const startedAt = Date.now()
+    const environment = runtimeEnvReport()
     let database: "up" | "down" = "down"
     let duplicateGuard: "enforced" | "missing" | "unknown" = "unknown"
 
@@ -49,12 +54,17 @@ export async function GET() {
         log.error("health.database_unreachable", { latencyMs: Date.now() - startedAt }, error)
     }
 
-    const ok = database === "up"
+    const ok = database === "up" && environment.ok
 
     return Response.json(
         {
             status: ok ? "ok" : "degraded",
             database,
+            // "invalid" means the deploy is missing or mis-setting one of the
+            // variables in .env.example. The public pages still serve; admin
+            // sign-in and the lead API do not.
+            configuration: environment.ok ? "ok" : "invalid",
+            ...(environment.ok ? {} : { misconfigured: environment.keys }),
             // Mail being unconfigured is not "degraded" — it is a working state
             // in development. But it is the single point of failure for admin
             // sign-in (codes are emailed and there is no password reset), so it

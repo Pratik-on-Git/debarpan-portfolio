@@ -11,6 +11,24 @@ const VALID_CASE_STUDIES = new Set<string>(CASE_STUDY_SLUGS)
 //   - /works/*: validates known case-study slugs before streaming starts so
 //     unknown slugs return a real HTTP 404 instead of streaming a 200 shell.
 export async function proxy(request: NextRequest) {
+    try {
+        return await route(request)
+    } catch (error) {
+        // The proxy sits in front of prerendered public pages that need
+        // nothing from it, so anything thrown here must not become their 500.
+        // (/works/<slug> went down this way once already — see
+        // instrumentation.ts.) Public paths are let through to the page they
+        // were going to; /admin fails closed, to sign-in, because the real
+        // check is requireAdmin() on the server anyway.
+        console.error(JSON.stringify({ level: "error", event: "proxy.error", time: new Date().toISOString(), errorMessage: error instanceof Error ? error.message : String(error) }))
+        if (request.nextUrl.pathname.startsWith("/admin")) {
+            return NextResponse.redirect(new URL("/auth/login", request.url))
+        }
+        return NextResponse.next()
+    }
+}
+
+async function route(request: NextRequest) {
     const { pathname, search } = request.nextUrl
 
     if (pathname === "/works") {
