@@ -108,29 +108,34 @@ function Menu({ pathname }: { pathname: string | null }) {
                             const active = isActive(pathname, item.href)
                             return (
                                 <li key={item.href}>
-                                    <SheetClose
-                                        // It renders the <Link> (an <a>), not a
-                                        // <button>, so Base UI has to add the
-                                        // button semantics itself rather than
-                                        // assume the element already has them.
-                                        nativeButton={false}
-                                        render={
-                                            <Link
-                                                href={item.href}
-                                                aria-current={active ? "page" : undefined}
-                                                className={cn(
-                                                    "flex items-center justify-between rounded-2xl px-4 py-3.5 text-xl tracking-[-0.015em] transition-colors duration-200",
-                                                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pf-lilac",
-                                                    active ? "bg-pf-raised font-medium text-pf-cream" : "text-pf-dim hover:bg-pf-pill hover:text-pf-cream"
-                                                )}
-                                            />
-                                        }
+                                    {/* A plain <Link>, not SheetClose. SheetClose is a
+                                        button, and giving it a <Link> to render made Base
+                                        UI either warn that the element it was handed is
+                                        not a native <button>, or — with nativeButton
+                                        false — put role="button" on the <a>, which takes
+                                        the link out of the accessibility tree as a link:
+                                        a screen reader would announce "Home, button",
+                                        and aria-current="page" would sit on a button.
+                                        Navigating already closes the drawer by itself
+                                        (the derived `open` above), so the only thing the
+                                        close was still buying is the tap that doesn't
+                                        navigate — the current page's own link — and that
+                                        is one onClick. */}
+                                    <Link
+                                        href={item.href}
+                                        aria-current={active ? "page" : undefined}
+                                        onClick={() => setState({ open: false, at: pathname })}
+                                        className={cn(
+                                            "flex items-center justify-between rounded-2xl px-4 py-3.5 text-xl tracking-[-0.015em] transition-colors duration-200",
+                                            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pf-lilac",
+                                            active ? "bg-pf-raised font-medium text-pf-cream" : "text-pf-dim hover:bg-pf-pill hover:text-pf-cream"
+                                        )}
                                     >
                                         {item.label}
                                         {/* A lilac dot marks the current page, since
                                             the raised capsule alone is subtle here. */}
                                         {active ? <span aria-hidden className="size-1.5 rounded-full bg-pf-lilac" /> : null}
-                                    </SheetClose>
+                                    </Link>
                                 </li>
                             )
                         })}
