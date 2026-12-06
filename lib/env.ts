@@ -139,31 +139,58 @@ export function validateBuildEnv(): void {
     if (problems.length) throw new EnvironmentError(problems)
 }
 
-// Checks everything, including the secrets a build has no reason to hold.
-// Throws EnvironmentError listing every problem at once, so one restart tells
-// you all of them rather than one variable per attempt.
-export function validateRuntimeEnv(): void {
-    const parsed = schema.safeParse(process.env)
-    const problems = parsed.success
-        ? []
-        : parsed.error.issues.map((issue) => `${issue.path.join(".") || "env"}: ${issue.message}`)
+// Every runtime problem at once, as both prose (for a log line a human reads)
+// and the variable names behind them (for /api/health, which has to say what
+// is wrong without ever printing a value).
+//
+// Split out of validateRuntimeEnv() because a missing runtime secret must be
+// REPORTABLE as well as fatal. It used to only be fatal, and in exactly the
+// wrong place: see instrumentation.ts.
+export type RuntimeEnvReport = { ok: boolean; keys: string[]; problems: string[] }
 
-    if (parsed.success && isLiveDeploy()) {
+export function runtimeEnvReport(): RuntimeEnvReport {
+    const parsed = schema.safeParse(process.env)
+    const keys = new Set<string>()
+    const problems: string[] = []
+
+    if (!parsed.success) {
+        for (const issue of parsed.error.issues) {
+            const key = String(issue.path[0] ?? "env")
+            keys.add(key)
+            problems.push(`${key}: ${issue.message}`)
+        }
+    } else if (isLiveDeploy()) {
         const { NODEMAILER_HOST, NODEMAILER_EMAIL, NODEMAILER_PASSWORD, NEXT_PUBLIC_SITE_URL } = parsed.data
 
         // There is no forgot-password route by design, so mail that does not
         // work means the owner cannot sign in at all.
         if (!NODEMAILER_HOST || !NODEMAILER_EMAIL || !NODEMAILER_PASSWORD) {
+            for (const key of ["NODEMAILER_HOST", "NODEMAILER_EMAIL", "NODEMAILER_PASSWORD"] as const) {
+                if (!process.env[key]) keys.add(key)
+            }
             problems.push(
                 "NODEMAILER_HOST, NODEMAILER_EMAIL and NODEMAILER_PASSWORD are all required for a production " +
                     "deploy: admin sign-in codes are emailed, and there is no password-reset route.",
             )
         }
 
-        problems.push(...originProblems(NEXT_PUBLIC_SITE_URL))
+        const origin = originProblems(NEXT_PUBLIC_SITE_URL)
+        if (origin.length) keys.add("NEXT_PUBLIC_SITE_URL")
+        problems.push(...origin)
     }
 
-    if (problems.length) throw new EnvironmentError(problems)
+    return { ok: problems.length === 0, keys: [...keys], problems }
+}
+
+// Checks everything, including the secrets a build has no reason to hold.
+// Throws EnvironmentError listing every problem at once, so one restart tells
+// you all of them rather than one variable per attempt.
+//
+// Still the right behaviour for a developer's machine and for the admin CLI.
+// It is NOT the right behaviour for a running deploy — see instrumentation.ts.
+export function validateRuntimeEnv(): void {
+    const { ok, problems } = runtimeEnvReport()
+    if (!ok) throw new EnvironmentError(problems)
 }
 
 // Back-compat alias for the common case (server start).
