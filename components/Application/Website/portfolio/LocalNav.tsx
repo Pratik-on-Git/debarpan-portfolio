@@ -21,6 +21,12 @@ export type LocalNavProps = {
     cta: { label: string; href: string }
     // "solid" = the Home design's #1D1AEB pill; "primary" = the gradient one.
     ctaVariant?: "primary" | "solid"
+    // On phones the inline CTA crowds the section links (they scroll under it
+    // and the last one clips). When set, the CTA is lifted out of the bar
+    // below `sm` and floated as a fixed pill at the bottom-right instead, so
+    // the links get the full width and the action stays reachable while
+    // scrolling.
+    ctaFloatMobile?: boolean
     // Filter mode (Works): the items are toggle buttons that pick what the
     // list below shows (`controls` = its id) instead of links to sections,
     // so there's no scroll-spy and `items[].id` are filter values.
@@ -41,7 +47,7 @@ const ACTIVE_LINE = 0.35
 // current section is tracked from scroll position (one rAF-batched read per
 // frame) and exposed as aria-current. The CTA is a plain <a> for mailto: /
 // external links and same-page anchors, a <Link> for site routes.
-export default function LocalNav({ label, title, back, items, cta, ctaVariant = "primary", filter }: LocalNavProps) {
+export default function LocalNav({ label, title, back, items, cta, ctaVariant = "primary", ctaFloatMobile, filter }: LocalNavProps) {
     const [current, setCurrent] = useState<string | undefined>(items[0]?.id)
     const [stuck, setStuck] = useState(false)
     // A zero-height marker where the bar sits in the flow. The bar itself
@@ -105,17 +111,32 @@ export default function LocalNav({ label, title, back, items, cta, ctaVariant = 
         </ul>
     )
 
-    const ctaClass = pillClassName({ variant: ctaVariant, size: "sm" })
-    // Same-page anchors ("#next-project") stay plain <a> so Lenis glides.
-    const action = /^(mailto:|tel:|https?:|#)/.test(cta.href) ? (
-        <a href={cta.href} className={ctaClass}>
-            <PillLabel>{cta.label}</PillLabel>
-        </a>
-    ) : (
-        <Link href={cta.href} className={ctaClass}>
-            <PillLabel>{cta.label}</PillLabel>
-        </Link>
-    )
+    // Same-page anchors ("#next-project") stay plain <a> so Lenis glides;
+    // mailto:/tel:/external links too. Site routes use <Link>.
+    const renderAction = (className: string) =>
+        /^(mailto:|tel:|https?:|#)/.test(cta.href) ? (
+            <a href={cta.href} className={className}>
+                <PillLabel>{cta.label}</PillLabel>
+            </a>
+        ) : (
+            <Link href={cta.href} className={className}>
+                <PillLabel>{cta.label}</PillLabel>
+            </Link>
+        )
+
+    // Inline CTA in the bar. When it floats on phones, hide this copy there.
+    const action = renderAction(cn(pillClassName({ variant: ctaVariant, size: "sm" }), ctaFloatMobile && "hidden sm:inline-flex"))
+
+    // Floating copy: fixed at the bottom-right on phones only, cleared of the
+    // safe-area inset, with a soft shadow so it reads above the content.
+    const floatingAction = ctaFloatMobile
+        ? renderAction(
+              cn(
+                  pillClassName({ variant: ctaVariant, size: "sm" }),
+                  "fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 shadow-lg shadow-black/25 sm:hidden"
+              )
+          )
+        : null
 
     return (
         <>
@@ -143,6 +164,7 @@ export default function LocalNav({ label, title, back, items, cta, ctaVariant = 
                     )}
                 </nav>
             </div>
+            {floatingAction}
         </>
     )
 }

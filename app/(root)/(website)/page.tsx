@@ -30,6 +30,7 @@ export default function HomePage() {
                 items={content.localNav.items}
                 cta={{ label: content.localNav.cta, href: WEBSITE_CONTACT_FOR("designer") }}
                 ctaVariant="solid"
+                ctaFloatMobile
             />
             <DesignerHero />
             <ExperienceStats />

@@ -2,13 +2,15 @@ import { Suspense } from "react"
 import Link from "next/link"
 import { SITE } from "@/lib/site"
 import { WEBSITE_HOME } from "@/routes/WebsiteRoute"
+import HeaderMenu from "./HeaderMenu"
 import HeaderNav from "./HeaderNav"
 import HeaderShell from "./HeaderShell"
 import ThemeToggle from "./ThemeToggle"
 
 // Site header from the design (98px on desktop): name + email · pill nav ·
-// light/dark toggle, on a faint full-width band. Phones: name and toggle on
-// the first row, the nav pill full width below.
+// light/dark toggle, on a faint full-width band. Below `lg` the pill and the
+// toggle move into a drawer behind a three-line button (HeaderMenu), so the
+// bar stays a single row — name + email on the left, the button on the right.
 //
 // Two looks, switched by scroll (see HeaderShell / useScrollHeader):
 // - At the top of the page: the design's band (grey tint + blur).
@@ -17,10 +19,10 @@ import ThemeToggle from "./ThemeToggle"
 //   scrolling down and drops back in on the first scroll up.
 //
 // The capsule is a layer behind the controls, inset 8px around them, so its
-// radius is concentric with the 56px nav pill (28 + 8 = 36 = fully rounded on
-// one row; 24 + 8 = 32px on the two-row phone layout). Morphing in is
-// opacity + scale on that layer and a small nudge of the row — transforms
-// only, nothing reflows.
+// radius is concentric with the 56px nav pill (28 + 8 = 36 = fully rounded).
+// The bar is one row at every width now, so it is fully rounded throughout.
+// Morphing in is opacity + scale on that layer and a small nudge of the
+// row — transforms only, nothing reflows.
 //
 // The header ignores pointer events so its see-through parts never block
 // clicks on the page below; only its controls take clicks.
@@ -42,7 +44,7 @@ const Header = () => (
                 <span
                     aria-hidden
                     className={[
-                        "pointer-events-none absolute -inset-2 origin-top rounded-[2rem] sm:rounded-[2.25rem] lg:rounded-full",
+                        "pointer-events-none absolute -inset-2 origin-top rounded-full",
                         "bg-[var(--pf-capsule)] ring-1 ring-[var(--pf-ring)] backdrop-blur-xl backdrop-saturate-150",
                         "shadow-[var(--pf-capsule-shadow)]",
                         "scale-x-[0.985] scale-y-90 opacity-0 transition-[opacity,scale] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
@@ -63,14 +65,22 @@ const Header = () => (
                         </a>
                     </div>
 
-                    <div className="pointer-events-auto col-span-2 row-start-2 lg:col-span-1 lg:col-start-2 lg:row-start-1">
+                    {/* Nav pill and switch are the one-row desktop layout;
+                        below `lg` the drawer carries both. */}
+                    <div className="pointer-events-auto col-start-2 row-start-1 hidden lg:block">
                         <Suspense fallback={<HeaderNav pathname={null} />}>
                             <HeaderNav />
                         </Suspense>
                     </div>
 
-                    <div className="col-start-2 row-start-1 flex justify-end lg:col-start-3">
+                    <div className="col-start-3 row-start-1 hidden justify-end lg:flex">
                         <ThemeToggle className="pointer-events-auto" />
+                    </div>
+
+                    <div className="col-start-2 row-start-1 flex justify-end lg:hidden">
+                        <Suspense fallback={<HeaderMenu pathname={null} />}>
+                            <HeaderMenu />
+                        </Suspense>
                     </div>
                 </div>
             </div>

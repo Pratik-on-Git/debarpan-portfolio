@@ -9,7 +9,7 @@ import { WEBSITE_CONTACT, WEBSITE_HOME, WEBSITE_WORKS } from "@/routes/WebsiteRo
 // The pill's items, in the design's order. Everything downstream (the grid,
 // the active capsule, the phone layout) is derived from this list, so adding
 // or removing an entry is the only edit a nav change needs.
-const NAV = [
+export const NAV = [
     { href: WEBSITE_HOME, label: "Home" },
     { href: WEBSITE_WORKS, label: "Works" },
     { href: WEBSITE_CONTACT, label: "Contact" },
@@ -18,7 +18,7 @@ const NAV = [
 // A nav item owns its own path and everything below it ("/works" stays lit on
 // "/works/hibiscus-district"). The home page is the one exception: "/" is a
 // prefix of every path, so it only matches itself.
-const isActive = (pathname: string | null, href: string) => {
+export const isActive = (pathname: string | null, href: string) => {
     if (!pathname) return false
     if (href === WEBSITE_HOME) return pathname === WEBSITE_HOME
     return pathname === href || pathname.startsWith(`${href}/`)
@@ -35,8 +35,9 @@ function LiveNav() {
 }
 
 // Equal segments in a dark pill (#161616); the active one is a raised
-// #212121 capsule in cream. Fits phones too (≥ 320px), so there's no separate
-// mobile menu. The column count follows NAV rather than being hardcoded.
+// #212121 capsule in cream. Shown from `lg`, where the header is one row;
+// below that the same NAV is served by the drawer (HeaderMenu). The column
+// count follows NAV rather than being hardcoded.
 function NavPill({ pathname }: { pathname: string | null }) {
     return (
         <nav aria-label="Main" className="w-full lg:w-[30.6rem]">
